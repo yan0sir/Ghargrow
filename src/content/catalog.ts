@@ -155,7 +155,13 @@ export type Product = {
   highlights?: Highlight[];
   hotspots?: Hotspot[];
   specsSource?: L;
+  /** richer product story (CropTab-style page): big figures, a statement, feature chapters with photos */
+  stats?: { value: string; label: L }[];
+  statement?: L;
+  features?: { key: string; title: L; body: L; points?: L[]; image: string }[];
 };
+
+const claas = (path: string) => `https://www.claas.com/caas/v1/media/${path}`;
 
 const claasSource: L = {
   en: "Source: CLAAS product portfolio 2024. Figures are approximate; local specification may vary.",
@@ -171,59 +177,136 @@ export const products: Product[] = [
     name: "AXION 820",
     type: { en: "Tractor", ar: "جرار" },
     summary: {
-      en: "A six-cylinder all-rounder for heavy tillage, transport and PTO work — comfortable on long days, frugal on fuel.",
-      ar: "جرار سداسي الأسطوانات متعدد المهام للحراثة الثقيلة والنقل وأعمال عمود الإدارة — مريح في الأيام الطويلة واقتصادي في الوقود.",
+      en: "Packed with power. Up to 197 hp, 35 hp of extra boost when the work gets heavy and a 10-tonne rear lift, with an engine that keeps fuel use low whatever the job.",
+      ar: "قوة كاملة في جرار واحد. حتى 197 حصاناً، و35 حصاناً إضافية عند الأحمال الثقيلة، ورافعة خلفية بقدرة 10 أطنان، ومحرك يُبقي استهلاك الوقود منخفضاً مهما كانت المهمة.",
     },
     image: m("img/axion-road.webp"),
     card: m("img/og-p-axion-820.webp"),
     cutout: m("cutout/axion.webp"),
-    gallery: [m("img/axion-road.webp"), m("img/axion-cab.webp"), m("img/disco-field.webp"), m("img/field-aerial.webp")],
+    gallery: [
+      claas("753330/data/0f17024ecd84014743e970c684f6f236/335450.jpg"),
+      claas("751482/data/2822aa674c87a4fc9edc4ebd4c1b7073/335897.jpg"),
+      claas("753124/data/0fcf43a138818811cf9a961d1ebf6708/335042.jpg"),
+      claas("753112/data/40e9f703257d25a17312e6454617b9db/334988.jpg"),
+    ],
     video: m("video/axion-field.mp4"),
     sequence: { name: "axion", frames: 67 },
     flagship: true,
-    keySpec: { en: "189 hp · HEXASHIFT 24/24", ar: "189 حصان · HEXASHIFT 24/24" },
-    specs: [
-      { label: { en: "Engine", ar: "المحرك" }, value: { en: "6-cylinder, 6.8 l", ar: "6 أسطوانات، 6.8 لتر" } },
-      { label: { en: "Rated power (ECE R120)", ar: "القدرة المقننة (ECE R120)" }, value: "139 kW / 189 hp" },
-      { label: { en: "Rated power (ECE R24)", ar: "القدرة المقننة (ECE R24)" }, value: "135 kW / 183 hp" },
-      { label: { en: "Transmission", ar: "ناقل الحركة" }, value: "HEXASHIFT 24/24" },
-      { label: { en: "Hydraulics", ar: "الهيدروليك" }, value: "150 l/min" },
+    keySpec: { en: "197 hp max · HEXASHIFT 24/24", ar: "197 حصاناً كحد أقصى · HEXASHIFT 24/24" },
+    stats: [
+      { value: "197 hp", label: { en: "Maximum output (ECE R 120)", ar: "أقصى قدرة (ECE R 120)" } },
+      { value: "+35 hp", label: { en: "Extra boost with CLAAS POWER MANAGEMENT", ar: "قوة إضافية مع CLAAS POWER MANAGEMENT" } },
+      { value: "10 t", label: { en: "Rear linkage lift capacity", ar: "قدرة رفع الوصلة الخلفية" } },
+      { value: "50/50", label: { en: "Front / rear weight split with ballast", ar: "توزيع الوزن أمامي / خلفي مع الأثقال" } },
     ],
-    highlights: [
+    statement: {
+      en: "The lifting power of a 300 hp tractor in a compact, long-wheelbase body, and the only tractor in its class with a fully suspended cab.",
+      ar: "قدرة رفع جرار بقوة 300 حصان في هيكل مدمج بقاعدة عجلات طويلة، والجرار الوحيد في فئته بكابينة معلّقة بالكامل.",
+    },
+    features: [
       {
-        key: "power",
-        title: { en: "Power", ar: "القوة" },
+        key: "engine",
+        title: { en: "Plenty of power under the hood", ar: "قوة وفيرة تحت الغطاء" },
         body: {
-          en: "A 6.8-litre six-cylinder engine delivers 189 hp for ploughing, cultivating and pulling heavy trailers.",
-          ar: "محرك سداسي الأسطوانات سعة 6.8 لتر بقوة 189 حصاناً للحراثة والتجهيز وسحب المقطورات الثقيلة.",
+          en: "A 6.8-litre six-cylinder DPS engine with a variable-geometry turbo gives high torque even at low revs, so there is no turbo lag. When the job gets heavier, CLAAS POWER MANAGEMENT releases up to 35 hp of extra power in six steps, never more than the work needs.",
+          ar: "محرك DPS سداسي الأسطوانات سعة 6.8 لتر مع شاحن توربيني متغيّر الهندسة يمنح عزماً عالياً حتى عند السرعات المنخفضة، دون تأخر في الاستجابة. وعند ازدياد الحمل، يطلق نظام CLAAS POWER MANAGEMENT حتى 35 حصاناً إضافية على ست مراحل، دون أن يتجاوز ما يحتاجه العمل.",
         },
-        image: m("img/axion-road.webp"),
+        points: [
+          { en: "Up to 40% torque rise", ar: "زيادة في العزم حتى 40%" },
+          { en: "Boost from 6 km/h in tillage, PTO, transport and baling", ar: "قوة إضافية من 6 كم/س في الحراثة وعمود الإدارة والنقل والكبس" },
+          { en: "500-hour oil-change interval", ar: "تغيير الزيت كل 500 ساعة" },
+        ],
+        image: claas("669644/data/38a72f9d27cc4dc4c0995b8af0910ce9/axion-800-engine-image-01.jpg"),
       },
       {
-        key: "comfort",
-        title: { en: "Comfort", ar: "الراحة" },
+        key: "transmission",
+        title: { en: "HEXASHIFT at your fingertips", ar: "HEXASHIFT بين أصابعك" },
         body: {
-          en: "A quiet, spacious cab with intuitive controls keeps operators focused through long Libyan harvest days.",
-          ar: "كابينة هادئة وواسعة بأدوات تحكم سهلة تُبقي السائق مركزاً طوال أيام الحصاد الطويلة.",
+          en: "Six powershift speeds across four ranges, all shifted with your fingertips on the DRIVESTICK, or fully automatic with HEXACTIV. No clutch when changing range, and the engine turns slower at top road speed to save fuel.",
+          ar: "ست سرعات تبديل تحت الحمل عبر أربع مجموعات، تُبدَّل بأطراف الأصابع عبر DRIVESTICK أو تلقائياً بالكامل مع HEXACTIV. لا حاجة للقابض عند تغيير المجموعة، ويدور المحرك أبطأ عند السرعة القصوى على الطريق لتوفير الوقود.",
         },
-        image: m("img/axion-cab.webp"),
+        points: [
+          { en: "24/24 gears with REVERSHIFT shuttle", ar: "24/24 سرعة مع عاكس الحركة REVERSHIFT" },
+          { en: "40 or 50 km/h at reduced engine speed", ar: "40 أو 50 كم/س بسرعة محرك منخفضة" },
+          { en: "Optional creep gears down to 400 m/h", ar: "سرعات زحف اختيارية حتى 400 م/س" },
+        ],
+        image: claas("669730/data/3b039fd84398691b8277f2d8bfd11acf/hexashift-image-01.jpg"),
       },
       {
-        key: "versatility",
-        title: { en: "Versatility", ar: "تعدد الاستخدامات" },
+        key: "linkage",
+        title: { en: "The lifting power of a 300 hp tractor", ar: "قدرة رفع جرار بقوة 300 حصان" },
         body: {
-          en: "Front and rear linkage plus 150 l/min hydraulics run mowers, balers and seed drills from the same tractor.",
-          ar: "وصلات أمامية وخلفية وهيدروليك بتدفق 150 لتر/دقيقة لتشغيل المحشات والمكابس والبذارات بنفس الجرار.",
+          en: "The rear linkage lifts up to 10 tonnes, with draught, position and wheel-slip control. A fully integrated front linkage with front PTO comes from the factory, so heavy front implements and the CLAAS front loader fit without retrofitting.",
+          ar: "ترفع الوصلة الخلفية حتى 10 أطنان، مع تحكم بالسحب والموضع وانزلاق العجلات. وتأتي وصلة أمامية مدمجة بالكامل مع عمود إدارة أمامي من المصنع، لتركيب المعدات الأمامية الثقيلة والمحمّل الأمامي من CLAAS دون تعديلات.",
         },
-        image: m("img/disco-field.webp"),
+        points: [
+          { en: "Front linkage: 3.3 t or 5.4 t", ar: "الوصلة الأمامية: 3.3 أو 5.4 طن" },
+          { en: "Long 2.98 m wheelbase for stability and traction", ar: "قاعدة عجلات طويلة 2.98 م للثبات وقوة الجر" },
+          { en: "Up to 900 kg factory front ballast", ar: "أثقال أمامية من المصنع حتى 900 كغ" },
+        ],
+        image: claas("669622/data/6114f2235e96f433b3869bb5b62a5fb1/flp-image-01.jpg"),
       },
+      {
+        key: "hydraulics",
+        title: { en: "The right connection for every implement", ar: "الوصلة المناسبة لكل معدة" },
+        body: {
+          en: "Load-sensing hydraulics deliver 110 l/min, or 150 l/min for oil-hungry implements, through up to six spool valves. PTO speeds of 540 and 1000 rpm come as standard, with automatic engage and disengage linked to the rear linkage height.",
+          ar: "نظام هيدروليك حساس للحمل بتدفق 110 لتر/دقيقة، أو 150 لتر/دقيقة للمعدات كثيرة الاستهلاك، عبر حتى ست صمامات تحكم. سرعات عمود الإدارة 540 و1000 دورة/دقيقة قياسية، مع تشغيل وإيقاف تلقائي مرتبط بارتفاع الوصلة الخلفية.",
+        },
+        points: [
+          { en: "540 ECO and front 1000 rpm PTO available", ar: "عمود إدارة 540 ECO وأمامي 1000 دورة متاح" },
+          { en: "Power Beyond connections at the rear", ar: "وصلات Power Beyond في الخلف" },
+          { en: "ISOBUS ready, front and rear", ar: "جاهز لـ ISOBUS في الأمام والخلف" },
+        ],
+        image: claas("669712/data/796e2425ed586cdc17fc0520c9e64d04/pto-image-01.jpg"),
+      },
+      {
+        key: "cab",
+        title: { en: "Nothing can shake the driver", ar: "لا شيء يهزّ السائق" },
+        body: {
+          en: "The only tractor in its class with a 4-point fully suspended cab, plus a sprung front axle and air-suspended seat. The multifunction armrest puts the DRIVESTICK and linkage controls under one hand, and up to 14 work lights turn night into day.",
+          ar: "الجرار الوحيد في فئته بكابينة معلّقة على أربع نقاط، مع محور أمامي مرن ومقعد بتعليق هوائي. يضع مسند الذراع متعدد الوظائف عصا DRIVESTICK وأدوات الوصلة تحت يد واحدة، وحتى 14 مصباح عمل تحوّل الليل إلى نهار.",
+        },
+        points: [
+          { en: "7-inch colour CIS display", ar: "شاشة CIS ملونة 7 بوصات" },
+          { en: "GPS PILOT automatic steering", ar: "توجيه آلي GPS PILOT" },
+          { en: "Up to 7% savings with parallel guidance", ar: "توفير حتى 7% مع التوجيه المتوازي" },
+        ],
+        image: claas("669684/data/b35a41bf06ed9c9c488105ff423a0167/cabine-image-01.jpg"),
+      },
+      {
+        key: "maintenance",
+        title: { en: "Shorter service, longer intervals", ar: "صيانة أقصر وفترات أطول" },
+        body: {
+          en: "A one-piece bonnet opens up every service point. Oil checks, air filters, radiators and fuel filters are all within easy reach, and our workshops in Benghazi, Sabha and Jalu keep genuine parts in stock.",
+          ar: "غطاء محرك من قطعة واحدة يكشف كل نقاط الصيانة. فحص الزيت وفلاتر الهواء والمبردات وفلتر الوقود جميعها في متناول اليد، وتحتفظ ورشنا في بنغازي وسبها وجالو بقطع الغيار الأصلية.",
+        },
+        image: claas("669708/data/2e2f271d0a053b62230284fe8cefd17f/maintenance-image-01.jpg"),
+      },
+    ],
+    specs: [
+      { label: { en: "Engine", ar: "المحرك" }, value: { en: "DPS 6-cylinder, 6.8 l, Stage IIIA", ar: "DPS سداسي الأسطوانات، 6.8 لتر، Stage IIIA" } },
+      { label: { en: "Rated / max output (ECE R 120)", ar: "القدرة المقننة / القصوى (ECE R 120)" }, value: "189 / 197 hp" },
+      { label: { en: "CPM boost", ar: "القوة الإضافية CPM" }, value: { en: "Up to +35 hp", ar: "حتى +35 حصاناً" } },
+      { label: { en: "Transmission", ar: "ناقل الحركة" }, value: "HEXASHIFT 24/24 + REVERSHIFT" },
+      { label: { en: "Top speed", ar: "السرعة القصوى" }, value: { en: "40 or 50 km/h", ar: "40 أو 50 كم/س" } },
+      { label: { en: "Hydraulics", ar: "الهيدروليك" }, value: { en: "110 l/min (150 l/min optional)", ar: "110 لتر/د (150 لتر/د اختياري)" } },
+      { label: { en: "Rear lift capacity", ar: "قدرة الرفع الخلفية" }, value: { en: "10 t", ar: "10 طن" } },
+      { label: { en: "Front lift capacity", ar: "قدرة الرفع الأمامية" }, value: { en: "3.3 or 5.4 t", ar: "3.3 أو 5.4 طن" } },
+      { label: { en: "PTO", ar: "عمود الإدارة" }, value: { en: "540/1000 rpm, front 1000 rpm", ar: "540/1000 دورة، أمامي 1000 دورة" } },
+      { label: { en: "Wheelbase", ar: "قاعدة العجلات" }, value: "2.98 m" },
+      { label: { en: "Weight-to-power", ar: "نسبة الوزن إلى القدرة" }, value: "33 kg/hp" },
+      { label: { en: "Cab", ar: "الكابينة" }, value: { en: "4-point suspended", ar: "معلّقة على 4 نقاط" } },
     ],
     hotspots: [
-      { x: 62, y: 28, title: { en: "Cab", ar: "الكابينة" }, body: { en: "Panoramic visibility and climate control.", ar: "رؤية بانورامية وتحكم بالمناخ." } },
-      { x: 24, y: 55, title: { en: "Engine", ar: "المحرك" }, body: { en: "6-cylinder, 6.8 l, 189 hp rated.", ar: "6 أسطوانات، 6.8 لتر، 189 حصاناً." } },
-      { x: 75, y: 72, title: { en: "Rear axle & linkage", ar: "المحور والوصلة الخلفية" }, body: { en: "Built to carry heavy mounted implements.", ar: "مصممة لحمل المعدات الثقيلة المعلقة." } },
+      { x: 62, y: 28, title: { en: "Cab", ar: "الكابينة" }, body: { en: "4-point suspended, 7-inch CIS display, up to 14 work lights.", ar: "معلّقة على 4 نقاط، شاشة CIS بحجم 7 بوصات، حتى 14 مصباح عمل." } },
+      { x: 24, y: 55, title: { en: "Engine", ar: "المحرك" }, body: { en: "6.8 l six-cylinder, up to 197 hp plus 35 hp CPM boost.", ar: "6.8 لتر سداسي الأسطوانات، حتى 197 حصاناً مع 35 حصاناً إضافية." } },
+      { x: 75, y: 72, title: { en: "Rear linkage", ar: "الوصلة الخلفية" }, body: { en: "Lifts up to 10 tonnes, with draught and slip control.", ar: "ترفع حتى 10 أطنان، مع تحكم بالسحب والانزلاق." } },
     ],
-    specsSource: claasSource,
+    specsSource: {
+      en: "Source: CLAAS AXION 850/820 product page (UAE). Figures to ECE R 120; local specification may vary.",
+      ar: "المصدر: صفحة منتج CLAAS AXION 850/820 (الإمارات). القيم وفق ECE R 120، وقد تختلف المواصفات المحلية.",
+    },
   },
   {
     slug: "claas-arion-640c",
