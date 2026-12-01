@@ -156,14 +156,15 @@ export type Product = {
   hotspots?: Hotspot[];
   specsSource?: L;
   /** richer product story (CropTab-style page): big figures, a statement, feature chapters with photos */
-  stats?: { value: string; label: L }[];
+  stats?: { value: string; label: L; note?: L }[];
   statement?: L;
+  statementBody?: L[];
   features?: { key: string; title: L; body: L; points?: L[]; image: string }[];
   /** work it does, shown as photo cards with a figure badge */
   apps?: { title: L; stat: string; body: L; image: string }[];
   faq?: { q: L; a: L }[];
   /** story page photos: a wide landscape for the closing banner, a photo beside the spec list */
-  storyPhotos?: { wide: string; specs: string; statement: string };
+  storyPhotos?: { hero?: string; wide: string; specs: string; statement: string };
 };
 
 const claas = (path: string) => `https://www.claas.com/caas/v1/media/${path}`;
@@ -199,15 +200,36 @@ export const products: Product[] = [
     flagship: true,
     keySpec: { en: "197 hp max · HEXASHIFT 24/24", ar: "197 حصاناً كحد أقصى · HEXASHIFT 24/24" },
     stats: [
-      { value: "197 hp", label: { en: "Maximum output (ECE R 120)", ar: "أقصى قدرة (ECE R 120)" } },
-      { value: "+35 hp", label: { en: "Extra boost with CLAAS POWER MANAGEMENT", ar: "قوة إضافية مع CLAAS POWER MANAGEMENT" } },
-      { value: "10 t", label: { en: "Rear linkage lift capacity", ar: "قدرة رفع الوصلة الخلفية" } },
-      { value: "50/50", label: { en: "Front / rear weight split with ballast", ar: "توزيع الوزن أمامي / خلفي مع الأثقال" } },
+      {
+        value: "197 hp",
+        label: { en: "of maximum output", ar: "أقصى قدرة" },
+        note: { en: "Rated 189 hp to ECE R 120, from a 6.8 l six-cylinder engine.", ar: "قدرة مقننة 189 حصاناً وفق ECE R 120، من محرك سداسي سعة 6.8 لتر." },
+      },
+      {
+        value: "+35 hp",
+        label: { en: "of boost on demand", ar: "قوة إضافية عند الحاجة" },
+        note: { en: "CLAAS POWER MANAGEMENT releases it in six steps, only when the work needs it.", ar: "يطلقها نظام CLAAS POWER MANAGEMENT على ست مراحل، فقط عندما يحتاجها العمل." },
+      },
+      {
+        value: "10 t",
+        label: { en: "of rear lift capacity", ar: "قدرة رفع خلفية" },
+        note: { en: "The lifting power of a 300 hp tractor, with up to 5.4 t at the front.", ar: "قدرة رفع جرار بقوة 300 حصان، وحتى 5.4 طن في الأمام." },
+      },
     ],
     statement: {
       en: "The lifting power of a 300 hp tractor in a compact, long-wheelbase body, and the only tractor in its class with a fully suspended cab.",
       ar: "قدرة رفع جرار بقوة 300 حصان في هيكل مدمج بقاعدة عجلات طويلة، والجرار الوحيد في فئته بكابينة معلّقة بالكامل.",
     },
+    statementBody: [
+      {
+        en: "A long 2.98 m wheelbase gives stability, traction and a high lifting power, while the short overall length keeps it easy to turn and to hitch. With front ballast, weight sits 50/50 front and rear.",
+        ar: "قاعدة عجلات طويلة بطول 2.98 م تمنح الثبات وقوة الجر وقدرة رفع عالية، بينما يبقيه الطول الإجمالي القصير سهل الدوران والربط. ومع الأثقال الأمامية يتوزع الوزن بالتساوي 50/50.",
+      },
+      {
+        en: "Powerful, frugal and comfortable, from the first pass of the season to the last load on the road.",
+        ar: "قوي واقتصادي ومريح، من أول عملية في الموسم حتى آخر حمولة على الطريق.",
+      },
+    ],
     features: [
       {
         key: "engine",
@@ -309,7 +331,8 @@ export const products: Product[] = [
       { x: 75, y: 72, title: { en: "Rear linkage", ar: "الوصلة الخلفية" }, body: { en: "Lifts up to 10 tonnes, with draught and slip control.", ar: "ترفع حتى 10 أطنان، مع تحكم بالسحب والانزلاق." } },
     ],
     storyPhotos: {
-      wide: claas("375114/data/c8317ead8171b65a60ee08de7df5a6d8/334830.jpg"),
+      hero: claas("375114/data/c8317ead8171b65a60ee08de7df5a6d8/334830.jpg"),
+      wide: claas("753124/data/0fcf43a138818811cf9a961d1ebf6708/335042.jpg"),
       specs: claas("753112/data/40e9f703257d25a17312e6454617b9db/334988.jpg"),
       statement: claas("753330/data/0f17024ecd84014743e970c684f6f236/335450.jpg"),
     },

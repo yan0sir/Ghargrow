@@ -18,6 +18,13 @@ import { ProductCard } from "@/components/ui/ProductCard";
  *  7. full-bleed closing banner, FAQ, related machines
  */
 const OLIVE = "#5b6b34";
+
+/* small line icons for the three figures: power, boost, lift */
+const ICONS = [
+  <svg key="p" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>,
+  <svg key="b" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M7 12h10" /></svg>,
+  <svg key="l" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 5 10h4v5h6v-5h4l-7-7zM5 18h14v3H5z" /></svg>,
+];
 const val = (v: string | L, lang: Locale) => (typeof v === "string" ? v : v[lang]);
 
 export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale; d: Dict; related: Product[] }) {
@@ -25,7 +32,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
   const t = {
     request: ar ? "اطلب عرض سعر" : "Request a quote",
     diffTitle: ar ? `ما يميّز ${p.name}` : `The ${p.name} difference`,
-    diffSub: ar ? "أرقام CLAAS الرسمية" : "Official CLAAS figures",
+    diffSub: ar ? "جرار CLAAS بقوة حصانية عالية وكابينة معلّقة بالكامل، بأرقام CLAAS الرسمية." : "A high-horsepower CLAAS tractor with a fully suspended cab. Official CLAAS figures.",
     howTitle: ar ? "كيف يعمل" : "How it works",
     howSub: ar ? "أربعة أنظمة تعمل معاً، من المحرك إلى الكابينة." : "Four systems working together, from the engine to the cab.",
     builtTitle: ar ? "مصمم لكل أعمال الموسم." : "Built for the whole season.",
@@ -44,63 +51,66 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="relative isolate overflow-hidden" style={{ background: "linear-gradient(180deg,#d6dbbf 0%,#a9b27f 55%,#7f8c52 100%)" }}>
-        <div className="wrap grid min-h-svh gap-10 pt-32 pb-14 md:grid-cols-12 md:items-center md:pt-36">
-          <div className="relative z-10 md:col-span-5">
-            <nav className="flex flex-wrap gap-2 text-[13px] text-ink-900/60" aria-label="Breadcrumb">
-              <Link href={href("/products", lang)} className="hover:text-ink-900">{d.products.title}</Link>/
-              <Link href={href(`/products/${p.category}`, lang)} className="hover:text-ink-900">{p.type[lang]}</Link>
+      {/* 1. Hero: full-width field photo, one screen tall */}
+      <section data-tone="dark" className="relative isolate h-svh min-h-[640px] overflow-hidden text-sand-50">
+        <Image src={p.storyPhotos?.hero ?? p.image} alt={`${p.name} at work in the field`} fill priority sizes="100vw" className="-z-10 object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/35 to-transparent rtl:bg-gradient-to-l" />
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/45 to-transparent" />
+        <div className="wrap flex h-full flex-col justify-end pt-32 pb-14 md:pb-20">
+          <div className="max-w-[620px]">
+            <nav className="flex flex-wrap gap-2 text-[13px] text-sand-50/75" aria-label="Breadcrumb">
+              <Link href={href("/products", lang)} className="hover:text-sand-50">{d.products.title}</Link>/
+              <Link href={href(`/products/${p.category}`, lang)} className="hover:text-sand-50">{p.type[lang]}</Link>
             </nav>
-            <h1 className="mt-4 border-b border-ink-900/25 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em] text-ink-900">
-              {p.name}
-            </h1>
-            <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em] text-ink-900">{ar ? "قوة كاملة في جرار واحد." : "Packed with power."}</p>
-            <p className="mt-4 max-w-[440px] text-[16px] leading-[1.55] text-ink-900/80">{p.summary[lang]}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <h1 className="mt-4 border-b border-sand-50/35 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{p.name}</h1>
+            <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">{ar ? "قوة كاملة في جرار واحد." : "Packed with power."}</p>
+            <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] text-sand-50/90">{p.summary[lang]}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <ContactButton topic={{ label: p.name, kind: "quote" }}>{t.request}</ContactButton>
               <WhatsAppButton label={p.name} />
             </div>
-            <AddToCart slug={p.slug} className="mt-5" />
-          </div>
-          <div className="relative md:col-span-7">
-            {p.cutout && (
-              <Image src={p.cutout} alt={p.name} width={1600} height={1289} priority sizes="(max-width:768px) 92vw, 58vw" className="relative z-10 h-auto w-full drop-shadow-[0_50px_40px_rgba(30,40,10,0.35)]" />
-            )}
-            <div aria-hidden className="absolute inset-x-[8%] bottom-[2%] h-[10%] rounded-[50%] bg-black/25 blur-2xl" />
+            <AddToCart slug={p.slug} className="mt-4 [&_button]:bg-sand-50 [&_button]:text-ink-900 [&_div]:border-sand-50/50" />
           </div>
         </div>
       </section>
 
-      {/* 2. The difference: three figures, then photo + statement */}
-      <section className="bg-sand-50">
-        <div className="wrap grid gap-10 py-16 md:grid-cols-12 md:py-24">
-          <div className="md:col-span-4">
-            <h2 className="text-[clamp(30px,3vw,44px)] leading-[1.02] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>{t.diffTitle}</h2>
-            <p className="mt-3 font-mono text-[11px] tracking-[0.14em] text-ink-900/60 uppercase">{t.diffSub}</p>
-          </div>
-          <dl className="grid gap-10 sm:grid-cols-3 md:col-span-8">
-            {stats.slice(0, 3).map((s) => (
-              <div key={s.value} className="border-t border-ink-900/15 pt-5">
-                <dd className="text-[clamp(32px,3.4vw,52px)] leading-none font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>{s.value}</dd>
-                <dt className="mt-3 font-mono text-[11px] leading-[1.5] tracking-[0.12em] text-ink-900/70 uppercase">{s.label[lang]}</dt>
+      {/* 2. The difference: title + caps line, then three icon / figure / caps-note columns */}
+      <section className="bg-[#f6f3ef]">
+        <div className="wrap py-16 md:py-24">
+          <h2 className="max-w-[12ch] text-[clamp(40px,4.4vw,68px)] leading-[1.02] font-medium tracking-[-0.035em]" style={{ color: OLIVE }}>{t.diffTitle}</h2>
+          <p className="mt-6 max-w-[520px] text-[15px] leading-[1.6] tracking-[0.02em] uppercase" style={{ color: OLIVE }}>{t.diffSub}</p>
+          <dl className="mt-20 grid gap-12 md:mt-36 md:grid-cols-3 md:gap-10">
+            {stats.slice(0, 3).map((s, i) => (
+              <div key={s.value} className="max-w-[340px]">
+                <span aria-hidden className="block size-7" style={{ color: OLIVE }}>{ICONS[i % ICONS.length]}</span>
+                <dt className="mt-6 text-[clamp(26px,2.3vw,34px)] leading-[1.12] font-medium tracking-[-0.02em]" style={{ color: OLIVE }}>
+                  {s.value} {s.label[lang]}
+                </dt>
+                {s.note && <dd className="mt-4 text-[14px] leading-[1.55] tracking-[0.02em] uppercase" style={{ color: OLIVE }}>{s.note[lang]}</dd>}
               </div>
             ))}
           </dl>
         </div>
-        {p.statement && p.storyPhotos && (
-          <div className="grid md:min-h-[70svh] md:grid-cols-2">
-            <div className="relative aspect-[4/3] md:aspect-auto">
-              <Image src={p.storyPhotos.statement} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-            </div>
-            <div className="flex items-center px-[var(--gutter)] py-14 md:px-14" style={{ background: "#e9e4d8" }}>
-              <p className="max-w-[22ch] text-[clamp(26px,2.6vw,40px)] leading-[1.15] font-medium tracking-[-0.02em] text-balance" style={{ color: OLIVE }}>
-                {p.statement[lang]}
-              </p>
-            </div>
-          </div>
-        )}
       </section>
+
+      {/* Statement split: photo left; big statement top, body copy bottom on the right */}
+      {p.statement && p.storyPhotos && (
+        <section className="grid bg-[#f6f3ef] md:min-h-svh md:grid-cols-2">
+          <div className="relative aspect-[4/5] md:aspect-auto">
+            <Image src={p.storyPhotos.statement} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
+          </div>
+          <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-16">
+            <p className="text-[clamp(30px,3.4vw,52px)] leading-[1.06] font-medium tracking-[-0.03em] text-balance" style={{ color: OLIVE }}>{p.statement[lang]}</p>
+            {p.statementBody && (
+              <div className="max-w-[620px] space-y-6 text-[17px] leading-[1.55] text-ink-900/85">
+                {p.statementBody.map((x) => (
+                  <p key={x.en}>{x[lang]}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 3. How it works: machine in the middle, four cards around it */}
       <section className="bg-sand-50">
