@@ -159,6 +159,11 @@ export type Product = {
   stats?: { value: string; label: L }[];
   statement?: L;
   features?: { key: string; title: L; body: L; points?: L[]; image: string }[];
+  /** work it does, shown as photo cards with a figure badge */
+  apps?: { title: L; stat: string; body: L; image: string }[];
+  faq?: { q: L; a: L }[];
+  /** story page photos: a wide landscape for the closing banner, a photo beside the spec list */
+  storyPhotos?: { wide: string; specs: string; statement: string };
 };
 
 const claas = (path: string) => `https://www.claas.com/caas/v1/media/${path}`;
@@ -302,6 +307,67 @@ export const products: Product[] = [
       { x: 62, y: 28, title: { en: "Cab", ar: "الكابينة" }, body: { en: "4-point suspended, 7-inch CIS display, up to 14 work lights.", ar: "معلّقة على 4 نقاط، شاشة CIS بحجم 7 بوصات، حتى 14 مصباح عمل." } },
       { x: 24, y: 55, title: { en: "Engine", ar: "المحرك" }, body: { en: "6.8 l six-cylinder, up to 197 hp plus 35 hp CPM boost.", ar: "6.8 لتر سداسي الأسطوانات، حتى 197 حصاناً مع 35 حصاناً إضافية." } },
       { x: 75, y: 72, title: { en: "Rear linkage", ar: "الوصلة الخلفية" }, body: { en: "Lifts up to 10 tonnes, with draught and slip control.", ar: "ترفع حتى 10 أطنان، مع تحكم بالسحب والانزلاق." } },
+    ],
+    storyPhotos: {
+      wide: claas("375114/data/c8317ead8171b65a60ee08de7df5a6d8/334830.jpg"),
+      specs: claas("753112/data/40e9f703257d25a17312e6454617b9db/334988.jpg"),
+      statement: claas("753330/data/0f17024ecd84014743e970c684f6f236/335450.jpg"),
+    },
+    apps: [
+      {
+        title: { en: "Tillage", ar: "الحراثة" },
+        stat: "+35 hp",
+        body: { en: "Boost from 6 km/h when the cultivator digs in.", ar: "قوة إضافية من 6 كم/س عندما تتعمق آلة الحراثة." },
+        image: claas("753082/data/be702a966b448b1e218a9f1ab962f856/334906.jpg"),
+      },
+      {
+        title: { en: "Drilling", ar: "البذر" },
+        stat: "1000 rpm",
+        body: { en: "Front and rear PTO for heavy seed drills.", ar: "عمود إدارة أمامي وخلفي للبذارات الثقيلة." },
+        image: claas("753022/data/bf235204da78720a12d1b6fc4673973b/334720.jpg"),
+      },
+      {
+        title: { en: "Baling", ar: "الكبس" },
+        stat: "150 l/min",
+        body: { en: "Hydraulic flow for large square balers.", ar: "تدفق هيدروليكي لمكابس البالات الكبيرة." },
+        image: claas("751482/data/2822aa674c87a4fc9edc4ebd4c1b7073/335897.jpg"),
+      },
+      {
+        title: { en: "Transport", ar: "النقل" },
+        stat: "50 km/h",
+        body: { en: "At reduced engine speed, to save fuel on the road.", ar: "بسرعة محرك منخفضة لتوفير الوقود على الطريق." },
+        image: claas("752160/data/d2964b96271f92486f584e41b54d7173/337115.jpg"),
+      },
+    ],
+    faq: [
+      {
+        q: { en: "What is the difference between the AXION 820 and 850?", ar: "ما الفرق بين AXION 820 و850؟" },
+        a: {
+          en: "Both share the 6.8 l engine and HEXASHIFT transmission. The 820 gives up to 197 hp with a 35 hp boost; the 850 goes up to 238 hp with a 30 hp boost. We'll help you choose the right one for your acreage.",
+          ar: "يشترك الطرازان في محرك 6.8 لتر وناقل HEXASHIFT. يقدم 820 حتى 197 حصاناً مع 35 حصاناً إضافية، ويصل 850 إلى 238 حصاناً مع 30 حصاناً إضافية. سنساعدك على اختيار الأنسب لمساحة أرضك.",
+        },
+      },
+      {
+        q: { en: "Can it work in Libyan heat and sand?", ar: "هل يعمل في حرارة ليبيا ورمالها؟" },
+        a: {
+          en: "Yes. Easy access to the air filter and radiators makes daily cleaning quick, and our technicians set the machine up for local conditions at delivery.",
+          ar: "نعم. سهولة الوصول إلى فلتر الهواء والمبردات تجعل التنظيف اليومي سريعاً، ويهيّئ فنيونا الآلة للظروف المحلية عند التسليم.",
+        },
+      },
+      {
+        q: { en: "Do you offer training and service?", ar: "هل تقدمون التدريب والصيانة؟" },
+        a: {
+          en: "Every AXION comes with operator training at handover, scheduled maintenance and genuine CLAAS parts from our branches in Benghazi, Sabha and Jalu.",
+          ar: "يأتي كل AXION مع تدريب المشغلين عند التسليم وصيانة دورية وقطع غيار CLAAS أصلية من فروعنا في بنغازي وسبها وجالو.",
+        },
+      },
+      {
+        q: { en: "Which implements can it run?", ar: "ما المعدات التي يمكنه تشغيلها؟" },
+        a: {
+          en: "Ploughs, cultivators, seed drills, mowers, rakes, balers and trailers. ISOBUS sockets front and rear let compatible implements be controlled from the cab.",
+          ar: "المحاريث والمحاريث القرصية والبذارات والمحشات والمكابس والمقطورات. ومقابس ISOBUS في الأمام والخلف تتيح التحكم بالمعدات المتوافقة من الكابينة.",
+        },
+      },
     ],
     specsSource: {
       en: "Source: CLAAS AXION 850/820 product page (UAE). Figures to ECE R 120; local specification may vary.",

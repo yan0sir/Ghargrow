@@ -12,6 +12,7 @@ import { FrameScrub } from "@/components/scenes/FrameScrub";
 import { HighlightTabs, Hotspots, StickyBuyBar } from "@/components/interactive/ProductBits";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { AddToCart } from "@/components/cart/Cart";
+import { ProductStory } from "@/components/product/ProductStory";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { Btn } from "@/components/ui/Btn";
 import { IconPhone } from "@/components/ui/Icons";
@@ -40,6 +41,9 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     .filter((x) => x.slug !== p.slug)
     .slice(0, 3);
   const fits = parts.filter((x) => x.fits?.toUpperCase().includes(p.name.split(" ")[0].toUpperCase()) || (p.category === "irrigation" && x.system === "pivot")).slice(0, 6);
+
+  // products with a full story get the editorial (CropTab-style) layout
+  if (p.features) return <ProductStory p={p} lang={lang} d={d} related={related} />;
 
   return (
     <>
@@ -106,62 +110,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
         </section>
       ) : null}
 
-      {/* Key figures (CropTab "difference" strip) */}
-      {p.stats && (
-        <section className="border-y border-ink-900/10 bg-sand-50">
-          <dl className="wrap grid grid-cols-2 md:grid-cols-4">
-            {p.stats.map((st, i) => (
-              <div key={st.value} className={`py-10 md:py-14 ${i % 2 ? "ps-6 md:ps-8" : "pe-6 md:pe-8"} ${i ? "md:border-s md:border-ink-900/10 md:ps-8" : ""} ${i > 1 ? "border-t border-ink-900/10 md:border-t-0" : ""}`}>
-                <dd className="font-display text-[clamp(36px,4.2vw,64px)] leading-none font-medium tracking-[-0.03em] text-green-900">{st.value}</dd>
-                <dt className="mt-3 max-w-[22ch] text-[15px] leading-[1.4] text-ink-900/70">{st.label[lang]}</dt>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
-      {/* Statement beside a photo */}
-      {p.statement && (
-        <section className="grid bg-sand-50 md:min-h-[80svh] md:grid-cols-2">
-          <div className="relative aspect-[4/3] md:aspect-auto">
-            <Image src={p.gallery[0] ?? p.image} alt={p.name} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-          </div>
-          <div className="flex items-center px-[var(--gutter)] py-14 md:px-14">
-            <p className="max-w-[24ch] text-[clamp(26px,2.6vw,40px)] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-green-900">{p.statement[lang]}</p>
-          </div>
-        </section>
-      )}
-
-      {/* Feature chapters: photo and text, alternating sides */}
-      {p.features && (
-        <section className="bg-sand-50">
-          {p.features.map((f, i) => (
-            <article key={f.key} className="wrap grid gap-8 border-t border-ink-900/10 py-14 md:grid-cols-12 md:items-center md:gap-12 md:py-20">
-              <div className={`relative aspect-[4/3] overflow-hidden rounded-[3px] bg-sand-200 md:col-span-6 ${i % 2 ? "md:order-2" : ""}`}>
-                <Image src={f.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-              </div>
-              <div className={`md:col-span-5 ${i % 2 ? "" : "md:col-start-8"}`}>
-                <p className="font-display text-[clamp(22px,1.8vw,28px)] leading-none text-green-700">{String(i + 1).padStart(2, "0")}</p>
-                <h2 className="mt-4 text-[clamp(28px,2.6vw,40px)] leading-[1.08] font-medium tracking-[-0.02em] text-balance text-green-900">{f.title[lang]}</h2>
-                <p className="mt-5 text-[17px] leading-[1.55] text-pretty text-ink-900/80">{f.body[lang]}</p>
-                {f.points && (
-                  <ul className="mt-7 divide-y divide-ink-900/10 border-y border-ink-900/10">
-                    {f.points.map((pt, k) => (
-                      <li key={k} className="flex items-center gap-4 py-3 text-[15px] text-ink-900">
-                        <span aria-hidden className="size-2 shrink-0 bg-green-700" />
-                        {pt[lang]}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
-
       {/* Highlights */}
-      {!p.features && p.highlights && (
+      {p.highlights && (
         <section className="section-y">
           <div className="wrap">
             <div className="mt-10">
