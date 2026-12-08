@@ -7,6 +7,7 @@ import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButto
 import { ProductCard } from "@/components/ui/ProductCard";
 import { AxionExplorer } from "./AxionExplorer";
 import { FeatureRail } from "./FeatureRail";
+import { SpecRecord } from "./SpecRecord";
 
 /*
  * Editorial product page, modelled on Farm Minerals' CropTab page:
@@ -148,27 +149,17 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         </section>
       )}
 
-      {/* 6. The numbers: compact two-column spec grid with a photo strip */}
-      <section className="bg-[#f6f3ee]">
-        <div className="wrap grid gap-10 py-16 md:grid-cols-12 md:items-start md:py-20">
-          <div className="md:col-span-4">
-            <h2 className="text-[clamp(34px,3.6vw,56px)] leading-none font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>{t.specTitle}</h2>
-            <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden rounded-[8px] md:block">
-              <Image src={p.storyPhotos?.specs ?? p.image} alt="" fill sizes="30vw" className="object-cover" />
-            </div>
-          </div>
-          <div className="md:col-span-8">
-            <dl className="grid border-t border-ink-900/15 sm:grid-cols-2 sm:gap-x-10">
-              {p.specs.map((s, i) => (
-                <div key={i} className="border-b border-ink-900/10 py-3.5">
-                  <dt className="text-[13px] text-ink-900/60">{s.label[lang]}</dt>
-                  <dd className="mt-1 text-[18px] leading-snug font-medium text-ink-900">{val(s.value, lang)}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
+      {/* 6. The numbers: harvest-record layout (sticky heading + scroll ticks, photo, spec table, notes) */}
+      <SpecRecord
+        olive={OLIVE}
+        rows={p.specs.map((s) => ({ label: s.label[lang], value: val(s.value, lang) }))}
+        photo={p.storyPhotos?.specs ?? p.image}
+        caption={ar ? `${p.name} · في الحقل` : `${p.name} · At work in the field`}
+        heading={ar ? { line1: `${p.specs.length} مواصفة.`, pre: "جرار", em: "واحد." } : { line1: `${p.specs.length} specs.`, pre: "One", em: "workhorse." }}
+        counter={ar ? "مواصفة" : "Spec"}
+        cols={ar ? ["المواصفة", "القيمة"] : ["Spec", "Value"]}
+        paras={(p.statementBody ?? []).map((x) => x[lang])}
+      />
 
       {/* 7. Closing banner */}
       {p.storyPhotos && (
