@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildAxion, v3 } from "@/components/farm/models";
 import type { Locale } from "@/lib/i18n";
 
@@ -87,16 +88,21 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 0.92;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xf4f1e6, 0x3a4320, 1.3));
+    // studio reflections: a soft room environment lights and reflects off the paint and metal
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    scene.add(new THREE.HemisphereLight(0xf4f1e6, 0x3a4320, 0.45));
     const key = new THREE.DirectionalLight(0xfff4e0, 2.6);
     key.position.set(6, 10, 6);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(4096, 4096);
+    key.shadow.radius = 4;
     Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
     key.shadow.bias = -0.0004;
     scene.add(key);
@@ -105,7 +111,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     scene.add(rim);
 
     // floor: soft shadow catcher + two thin rings, like a turntable
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.ShadowMaterial({ opacity: 0.45 }));
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
@@ -123,8 +129,69 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     turntable.scale.setScalar(0.7); // model 30% smaller on screen
     scene.add(turntable);
     const axion = buildAxion();
+
+    // realism pass: swap the flat materials for physically based ones (same colours, same shapes)
+    const upgraded = new Map<THREE.Material, THREE.Material>();
+    const upgrade = (m: THREE.MeshStandardMaterial) => {
+      if (upgraded.has(m)) return upgraded.get(m)!;
+      const c = m.color.clone();
+      const hsl = { h: 0, s: 0, l: 0 };
+      c.getHSL(hsl);
+      const pm = new THREE.MeshPhysicalMaterial({
+        color: c,
+        map: m.map,
+        emissive: m.emissive,
+        emissiveIntensity: m.emissiveIntensity,
+        transparent: m.transparent,
+        opacity: m.opacity,
+        side: m.side,
+        envMapIntensity: 0.65,
+      });
+      if (m.transparent && m.opacity < 0.9) {
+        // glass: glossy, slightly reflective
+        Object.assign(pm, { roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03 });
+      } else if (m.metalness >= 0.5) {
+        // steel and chrome keep their metal, a little sharper
+        Object.assign(pm, { roughness: Math.max(0.18, m.roughness * 0.8), metalness: Math.min(1, m.metalness + 0.1) });
+      } else if (hsl.l < 0.09 && m.roughness > 0.7) {
+        // rubber: matte, no coat
+        Object.assign(pm, { roughness: 0.92, metalness: 0, envMapIntensity: 0.4 });
+      } else if (hsl.l < 0.12) {
+        // black paint and plastics: satin with a light coat
+        Object.assign(pm, { roughness: 0.42, metalness: 0.1, clearcoat: 0.5, clearcoatRoughness: 0.25 });
+      } else {
+        // CLAAS lime, white roof, red rims: glossy clear-coated paint
+        Object.assign(pm, { roughness: 0.38, metalness: 0.02, clearcoat: 0.55, clearcoatRoughness: 0.14, envMapIntensity: 0.32 });
+        // the studio light lifts colours, so push the paint back to a deep CLAAS lime / signal red
+        if (hsl.s > 0.3) pm.color.offsetHSL(0, 0.3, -0.14);
+      }
+      upgraded.set(m, pm);
+      return pm;
+    };
+    axion.group.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.receiveShadow = true;
+      const mat = mesh.material;
+      if (Array.isArray(mat)) mesh.material = mat.map((x) => ((x as THREE.MeshStandardMaterial).isMeshStandardMaterial ? upgrade(x as THREE.MeshStandardMaterial) : x));
+      else if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial) mesh.material = upgrade(mat as THREE.MeshStandardMaterial);
+    });
+
+    // soft contact shadow right under the machine, so it sits on the floor
+    const cs = document.createElement("canvas");
+    cs.width = cs.height = 128;
+    const cx = cs.getContext("2d")!;
+    const grad = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, "rgba(0,0,0,0.55)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    cx.fillStyle = grad;
+    cx.fillRect(0, 0, 128, 128);
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false }));
+    contact.rotation.x = -Math.PI / 2;
+    contact.position.y = 0.01;
     axion.group.position.set(-1.85, 0, 0); // centre the 4.5 m body on the turntable
     turntable.add(axion.group);
+    turntable.add(contact);
 
     // see-through hood: give the hood (the only extruded mesh) its own material we can fade
     let hood: THREE.Mesh | null = null;
@@ -352,6 +419,8 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
+      envTex.dispose();
+      pmrem.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

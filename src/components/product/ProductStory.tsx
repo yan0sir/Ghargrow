@@ -7,6 +7,7 @@ import { AddToCart } from "@/components/cart/Cart";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { AxionExplorer } from "./AxionExplorer";
+import { FeatureRail } from "./FeatureRail";
 
 /*
  * Editorial product page, modelled on Farm Minerals' CropTab page:
@@ -121,17 +122,13 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
           <h2 className="max-w-[18ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
             {heading.join(" ")}
           </h2>
-          <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 md:mt-16">
-            {feats.map((f) => (
-              <li key={f.key}>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-white">
-                  <Image src={f.image} alt="" fill sizes="(max-width:640px) 92vw, (max-width:1024px) 46vw, 30vw" className="object-cover" />
-                </div>
-                <h3 className="mt-6 text-[22px] leading-tight font-medium text-ink-900">{f.title[lang]}</h3>
-                <p className="mt-3 text-[16px] leading-[1.55] text-pretty text-ink-900/75">{f.body[lang]}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-10 md:mt-14">
+            <FeatureRail
+              olive={OLIVE}
+              labels={{ prev: ar ? "السابق" : "Previous", next: ar ? "التالي" : "Next" }}
+              items={feats.map((f) => ({ key: f.key, title: f.title[lang], body: f.body[lang], image: f.image }))}
+            />
+          </div>
         </div>
       </section>
 
