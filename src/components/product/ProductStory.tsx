@@ -20,6 +20,8 @@ import { FeatureRail } from "./FeatureRail";
  *  7. full-bleed closing banner, FAQ, related machines
  */
 const OLIVE = "#5b6b34";
+/** first sentence only, for compact cards */
+const firstSentence = (t: string) => (t.match(/^.*?[.!?؟](\s|$)/)?.[0] ?? t).trim();
 
 /* small line icons for the three figures: power, boost, lift */
 const ICONS = [
@@ -119,7 +121,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
       <section className="bg-sand-50">
         {/* exactly one screen tall, so the heading, the cards and the arrows are all in view while you scroll the rail */}
-        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-12 md:h-svh md:min-h-[640px] md:py-10">
+        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-12 md:h-svh md:min-h-[680px] md:pt-28 md:pb-12">
           <h2 className="max-w-[22ch] text-[clamp(30px,3.2vw,48px)] leading-[1.04] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
             {heading.join(" ")}
           </h2>
@@ -127,7 +129,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
             <FeatureRail
               olive={OLIVE}
               labels={{ prev: ar ? "السابق" : "Previous", next: ar ? "التالي" : "Next" }}
-              items={feats.map((f) => ({ key: f.key, title: f.title[lang], body: f.body[lang], image: f.image }))}
+              items={feats.map((f) => ({ key: f.key, title: f.title[lang], body: firstSentence(f.body[lang]), image: f.image }))}
             />
           </div>
         </div>
@@ -175,7 +177,6 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
                 </div>
               ))}
             </dl>
-            {p.specsSource && <p className="mt-5 text-[13px] text-ink-900/60">{p.specsSource[lang]}</p>}
           </div>
         </div>
       </section>

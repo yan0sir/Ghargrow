@@ -48,17 +48,17 @@ export function FeatureRail({ items, olive, labels }: { items: Item[]; olive: st
       <ul
         ref={rail}
         data-lenis-prevent-wheel
-        className="no-scrollbar -mx-[var(--gutter)] mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] pb-4"
+        className="no-scrollbar -mx-[var(--gutter)] mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] pb-4"
       >
         {items.map((f) => (
           <li key={f.key} className="w-[min(82vw,380px)] shrink-0 snap-start">
             <article className="group flex h-full flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_1px_0_rgba(20,20,15,0.06),0_18px_40px_-24px_rgba(40,50,20,0.35)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_1px_0_rgba(20,20,15,0.06),0_28px_50px_-24px_rgba(40,50,20,0.45)]">
-              <div className="relative aspect-[16/11] overflow-hidden bg-[#f4f4f1] md:aspect-auto md:h-[min(34svh,300px)]">
+              <div className="relative aspect-[16/11] overflow-hidden bg-[#f4f4f1] md:aspect-auto md:h-[min(30svh,260px)]">
                 <Image src={f.image} alt="" fill sizes="380px" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
               </div>
-              <div className="flex flex-1 flex-col p-6">
-                <h3 className="text-[21px] leading-tight font-medium" style={{ color: olive }}>{f.title}</h3>
-                <p className="mt-3 line-clamp-5 text-[15px] leading-[1.55] text-pretty text-ink-900/75">{f.body}</p>
+              <div className="flex flex-1 flex-col px-6 pt-6 pb-7">
+                <h3 className="text-[20px] leading-[1.2] font-medium text-balance" style={{ color: olive }}>{f.title}</h3>
+                <p className="mt-3 line-clamp-3 text-[15px] leading-[1.6] text-pretty text-ink-900/75">{f.body}</p>
               </div>
             </article>
           </li>
