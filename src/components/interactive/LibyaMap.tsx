@@ -152,7 +152,7 @@ export function LibyaMap() {
           ))}
         </div>
         <div className="mt-8 border-t border-ink-900/10 pt-8">
-          <p className="eyebrow text-ink-400">{active.hq ? d.contact.hq : d.footer.branches}</p>
+          
           <p className="display mt-2">{active.city[lang]}</p>
           <p dir="ltr" className={`mt-4 font-mono text-lg text-ink-900 ${lang === "ar" ? "text-right" : ""}`}>
             {active.phoneDisplay}

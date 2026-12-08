@@ -279,7 +279,7 @@ export function Quiz() {
         <div>
           <p data-in className="display mt-4 text-white!">{t.title}</p>
           <p data-in className="lead mt-6 max-w-2xl text-white/75">{t.lead}</p>
-          <p data-in className="mt-3 font-mono text-[12px] tracking-[0.12em] text-green-300 uppercase">
+          <p data-in className="mt-3 text-[15px] text-green-300">
             {a.ha} {t.ha} · {a.goals.map((id) => GOALS.find((g) => g.id === id)?.[lang as Lang]).join(" · ")}
           </p>
 
@@ -310,7 +310,7 @@ export function Quiz() {
 
           <div data-in className="mt-10 flex flex-col gap-6 border-t border-white/15 pt-8 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="eyebrow text-white/60">{t.nearest}</p>
+              
               <p className="h2 mt-2 text-white!">{branch.city[lang]}</p>
             </div>
             <div className="flex flex-wrap gap-3">

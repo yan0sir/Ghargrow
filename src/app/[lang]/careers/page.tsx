@@ -40,7 +40,7 @@ export default async function CareersPage({ params }: PageProps<"/[lang]/careers
                   <div className="mt-8 grid gap-8 md:grid-cols-12">
                     <div className="md:col-span-6 md:col-start-1">
                       <p className="lead">{j.summary[lang]}</p>
-                      <p className="eyebrow mt-8 text-ink-400">{d.careers.duties}</p>
+                      <div className="mt-8" />
                       <ul className="mt-3 space-y-2">
                         {j.duties.map((x, i) => (
                           <li key={i} className="flex gap-3">

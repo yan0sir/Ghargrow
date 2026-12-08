@@ -79,7 +79,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       <section className="bg-[#f6f3ef]">
         <div className="wrap py-16 md:py-24">
           <h2 className="max-w-[12ch] text-[clamp(40px,4.4vw,68px)] leading-[1.02] font-medium tracking-[-0.035em]" style={{ color: OLIVE }}>{t.diffTitle}</h2>
-          <p className="mt-6 max-w-[520px] text-[15px] leading-[1.6] tracking-[0.02em] uppercase" style={{ color: OLIVE }}>{t.diffSub}</p>
+          <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55]" style={{ color: OLIVE }}>{t.diffSub}</p>
           <dl className="mt-20 grid gap-12 md:mt-36 md:grid-cols-3 md:gap-10">
             {stats.slice(0, 3).map((s, i) => (
               <div key={s.value} className="max-w-[340px]">
@@ -87,7 +87,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
                 <dt className="mt-6 text-[clamp(26px,2.3vw,34px)] leading-[1.12] font-medium tracking-[-0.02em]" style={{ color: OLIVE }}>
                   {s.value} {s.label[lang]}
                 </dt>
-                {s.note && <dd className="mt-4 text-[14px] leading-[1.55] tracking-[0.02em] uppercase" style={{ color: OLIVE }}>{s.note[lang]}</dd>}
+                {s.note && <dd className="mt-4 text-[16px] leading-[1.55]" style={{ color: OLIVE }}>{s.note[lang]}</dd>}
               </div>
             ))}
           </dl>
@@ -118,11 +118,12 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
 
       {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
       <section className="bg-sand-50">
-        <div className="wrap border-t border-ink-900/10 py-16 md:py-24">
-          <h2 className="max-w-[18ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
+        {/* exactly one screen tall, so the heading, the cards and the arrows are all in view while you scroll the rail */}
+        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-12 md:h-svh md:min-h-[640px] md:py-10">
+          <h2 className="max-w-[22ch] text-[clamp(30px,3.2vw,48px)] leading-[1.04] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
             {heading.join(" ")}
           </h2>
-          <div className="mt-10 md:mt-14">
+          <div className="mt-6 md:mt-4">
             <FeatureRail
               olive={OLIVE}
               labels={{ prev: ar ? "السابق" : "Previous", next: ar ? "التالي" : "Next" }}

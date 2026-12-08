@@ -262,7 +262,7 @@ export function FarmStory() {
         data-step
         className={`invisible absolute w-[calc(100%-2*var(--gutter))] opacity-0 md:w-[min(320px,22vw)] ${pos}`}
       >
-        <p className="font-mono text-[12px] tracking-[0.16em] text-green-700 uppercase">{String(i + 1).padStart(2, "0")}</p>
+        
         <p className="h3 mt-2 border-b border-ink-900/15 pb-5">{title}</p>
         <p className="mt-5 text-[16px] leading-[1.5] text-pretty text-ink-900/70">{body}</p>
       </div>

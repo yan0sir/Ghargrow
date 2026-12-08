@@ -57,7 +57,7 @@ export function Hotspots({ image, points }: { image: string; points: Hotspot[] }
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div>
-      <p className="eyebrow mb-4 text-ink-400">{d.products.tapPoints}</p>
+      
       <div className="relative">
         <Image src={image} alt="" width={1600} height={1289} sizes="(max-width:768px) 100vw, 70vw" className="h-auto w-full" />
         {points.map((p, k) => (

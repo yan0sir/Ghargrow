@@ -33,7 +33,7 @@ export function MiniPlanner() {
 
   return (
     <div className="border border-sand-50/15 p-5 md:p-7">
-      <p className="font-mono text-[11px] tracking-[0.16em] text-green-300 uppercase">{l === "ar" ? "ماذا تريد؟" : "What do you need?"}</p>
+      <p className="text-[14px] font-medium text-green-300">{l === "ar" ? "ماذا تريد؟" : "What do you need?"}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {GOALS.map((g) => {
           const on = goals.includes(g.id);
@@ -44,7 +44,7 @@ export function MiniPlanner() {
           );
         })}
       </div>
-      <p className="mt-6 font-mono text-[11px] tracking-[0.16em] text-green-300 uppercase">{l === "ar" ? "المحصول" : "Crop"}</p>
+      <p className="mt-6 text-[14px] font-medium text-green-300">{l === "ar" ? "المحصول" : "Crop"}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {CROPS.map((c) => (
           <button key={c.id} type="button" aria-pressed={crop === c.id} className={chip(crop === c.id)} onClick={() => setCrop(c.id)}>
@@ -53,7 +53,7 @@ export function MiniPlanner() {
         ))}
       </div>
       <div className="mt-6 flex items-baseline justify-between">
-        <p className="font-mono text-[11px] tracking-[0.16em] text-green-300 uppercase">{l === "ar" ? "المساحة" : "Land size"}</p>
+        <p className="text-[14px] font-medium text-green-300">{l === "ar" ? "المساحة" : "Land size"}</p>
         <p className="text-[22px]">
           {ha} <span className="text-[14px] text-sand-50/60">{l === "ar" ? "هكتار" : "ha"}</span>
         </p>

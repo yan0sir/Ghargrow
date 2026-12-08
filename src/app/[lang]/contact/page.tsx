@@ -44,7 +44,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <div className="wrap grid gap-px bg-ink-900/10 md:grid-cols-3">
           {branches.map((b) => (
             <div key={b.id} className="bg-sand-50 p-8 md:p-10">
-              <p className="eyebrow text-ink-400">{b.hq ? d.contact.hq : d.footer.branches}</p>
+              
               <p className="display mt-3">{b.city[lang]}</p>
               <p dir="ltr" className={`mt-6 font-mono text-ink-900 ${lang === "ar" ? "text-right" : ""}`}>
                 {b.phoneDisplay}

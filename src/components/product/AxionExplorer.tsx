@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { buildAxion, v3 } from "@/components/farm/models";
 import type { Locale } from "@/lib/i18n";
 
@@ -92,7 +96,29 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    // studio backdrop inside the scene (not CSS), so ambient occlusion and anti-aliasing blend cleanly
+    const bg = document.createElement("canvas");
+    bg.width = 512;
+    bg.height = 512;
+    const bgx = bg.getContext("2d")!;
+    const bgr = bgx.createRadialGradient(300, 310, 0, 300, 310, 420);
+    bgr.addColorStop(0, "#5d6c35");
+    bgr.addColorStop(0.55, "#323d1f");
+    bgr.addColorStop(1, "#1a2011");
+    bgx.fillStyle = bgr;
+    bgx.fillRect(0, 0, 512, 512);
+    const bgTex = new THREE.CanvasTexture(bg);
+    bgTex.colorSpace = THREE.SRGBColorSpace;
+    scene.background = bgTex;
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+    // post-processing: ambient occlusion (soft contact shading in every gap and under every part), multisampled
+    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+    composer.addPass(new RenderPass(scene, camera));
+    const gtao = new GTAOPass(scene, camera, 1, 1);
+    gtao.blendIntensity = 1;
+    gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 16 });
+    composer.addPass(gtao);
+    composer.addPass(new OutputPass());
     // studio reflections: a soft room environment lights and reflects off the paint and metal
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -285,6 +311,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         h = el.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
+      composer.setSize(w, h);
       camera.aspect = w / h;
       camera.fov = w / h < 0.9 ? 46 : 34;
       camera.updateProjectionMatrix();
@@ -402,7 +429,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         pin.style.transform = `translate3d(${((proj.x + 1) / 2) * el.clientWidth}px, ${((1 - proj.y) / 2) * el.clientHeight}px, 0)`;
       });
 
-      renderer.render(scene, camera);
+      composer.render();
     };
     tick();
 
@@ -421,6 +448,8 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       });
       envTex.dispose();
       pmrem.dispose();
+      composer.dispose();
+      bgTex.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
@@ -469,7 +498,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
             </div>
             <div className="md:col-span-4 md:col-start-9 md:text-end">
               <p className="text-[clamp(64px,8vw,132px)] leading-[0.85] font-medium tracking-[-0.05em] text-[#c6f35c]">{c.stat}</p>
-              <p className="mt-2 font-mono text-[12px] tracking-[0.14em] text-sand-50/80 uppercase">{c.statLabel[lang]}</p>
+              <p className="mt-2 text-[15px] text-sand-50/85">{c.statLabel[lang]}</p>
             </div>
           </div>
         </div>
