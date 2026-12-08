@@ -941,12 +941,12 @@ export function agWheel(radius: number, width: number) {
   spin.add(carcass);
   // chevron lugs (instanced), alternating halves
   const N = Math.round(radius * 30);
-  const lug = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, radius * 0.13, width * 0.52), rubber, N * 2);
+  const lug = new THREE.InstancedMesh(new RoundedBoxGeometry(0.06, radius * 0.07, width * 0.5, 2, 0.02), rubber, N * 2);
   const d = new THREE.Object3D();
   for (let i = 0; i < N * 2; i++) {
     const half = i % 2 ? 1 : -1;
     const a = ((Math.floor(i / 2) + (half > 0 ? 0.5 : 0)) / N) * Math.PI * 2;
-    d.position.set(Math.cos(a) * (radius + 0.015), Math.sin(a) * (radius + 0.015), half * width * 0.24);
+    d.position.set(Math.cos(a) * (radius - 0.005), Math.sin(a) * (radius - 0.005), half * width * 0.24);
     d.rotation.set(0, 0, a);
     d.rotateX(half * 0.5);
     d.updateMatrix();

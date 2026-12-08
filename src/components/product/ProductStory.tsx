@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { Product } from "@/content/catalog";
 import type { Dict } from "@/content/dict";
 import { type Locale, type L } from "@/lib/i18n";
-import { AddToCart } from "@/components/cart/Cart";
+import { QuoteButton } from "@/components/cart/Cart";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { AxionExplorer } from "./AxionExplorer";
@@ -63,11 +63,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
             <h1 className="border-b border-sand-50/35 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{p.name}</h1>
             <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">{ar ? "قوة كاملة في جرار واحد." : "Packed with power."}</p>
             <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] text-sand-50/90">{p.summary[lang]}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ContactButton topic={{ label: p.name, kind: "quote" }}>{t.request}</ContactButton>
-              <WhatsAppButton label={p.name} />
-            </div>
-            <AddToCart slug={p.slug} className="mt-4 [&_button]:bg-sand-50 [&_button]:text-ink-900 [&_div]:border-sand-50/50" />
+            <QuoteButton slug={p.slug} label={t.request} className="mt-8" />
           </div>
         </div>
       </section>
@@ -116,7 +112,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
       <section className="bg-sand-50">
         {/* exactly one screen tall, so the heading, the cards and the arrows are all in view while you scroll the rail */}
-        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-12 md:h-svh md:min-h-[680px] md:pt-28 md:pb-12">
+        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-14 md:h-svh md:min-h-[720px] md:pt-[calc(90px+3rem+31px)] md:pb-6">
           <h2 className="max-w-[22ch] text-[clamp(30px,3.2vw,48px)] leading-[1.04] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
             {heading.join(" ")}
           </h2>

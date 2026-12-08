@@ -180,14 +180,14 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
           .replace("#include <common>", "#include <common>\nvarying vec3 vDustP;")
           .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvDustP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
         sh.fragmentShader = sh.fragmentShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 vDustP;\nfloat dHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }")
+          .replace("#include <common>", "#include <common>\nvarying vec3 vDustP;\nfloat dHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }\nfloat dNoise(vec3 p){ vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(dHash(i), dHash(i + vec3(1,0,0)), f.x), mix(dHash(i + vec3(0,1,0)), dHash(i + vec3(1,1,0)), f.x), f.y), mix(mix(dHash(i + vec3(0,0,1)), dHash(i + vec3(1,0,1)), f.x), mix(dHash(i + vec3(0,1,1)), dHash(i + vec3(1,1,1)), f.x), f.y), f.z); }")
           .replace(
             "#include <color_fragment>",
             `#include <color_fragment>
-            float fleck = dHash(floor(vDustP * 38.0));
-            float blot = dHash(floor(vDustP * 6.0));
+            float fleck = dNoise(vDustP * 40.0);
+            float blot = dNoise(vDustP * 5.0) * 0.6 + dNoise(vDustP * 13.0) * 0.4;
             float low = 1.0 - smoothstep(0.05, 0.78, vDustP.y);
-            float dust = clamp(low * (0.45 + 0.55 * blot) + fleck * 0.12 * low, 0.0, 1.0) * ${amount.toFixed(2)};
+            float dust = clamp(low * (0.35 + 0.65 * blot) + (fleck - 0.5) * 0.15 * low, 0.0, 1.0) * ${amount.toFixed(2)};
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.44, 0.33), dust);`,
           )
           .replace(

@@ -48,7 +48,7 @@ export function FeatureRail({ items, olive, labels }: { items: Item[]; olive: st
       <ul
         ref={rail}
         data-lenis-prevent-wheel
-        className="no-scrollbar -mx-[var(--gutter)] mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] pb-4"
+        className="no-scrollbar -mx-[var(--gutter)] mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] pt-2 pb-14"
       >
         {items.map((f) => (
           <li key={f.key} className="w-[min(82vw,380px)] shrink-0 snap-start">

@@ -131,6 +131,24 @@ export function CartButton() {
   );
 }
 
+/** One-button call to action: adds the machine to the enquiry and opens the drawer, ready to send. */
+export function QuoteButton({ slug, label, className = "" }: { slug: string; label: string; className?: string }) {
+  const { add, setOpen } = useCart();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        add(slug, 1);
+        setOpen(true);
+      }}
+      className={`inline-flex h-14 items-center gap-3 bg-green-700 px-8 text-[16px] font-medium text-white transition hover:bg-green-800 ${className}`}
+    >
+      {label}
+      <span aria-hidden className="rtl:rotate-180">→</span>
+    </button>
+  );
+}
+
 /** Quantity stepper + "Add to enquiry" for product pages. */
 export function AddToCart({ slug, className = "" }: { slug: string; className?: string }) {
   const { add, setOpen } = useCart();
