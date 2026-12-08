@@ -115,51 +115,43 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 3. Scroll-driven 3D explorer of the machine (AXION model) */}
       {p.slug === "claas-axion-820" && <AxionExplorer lang={lang} />}
 
-      {/* 4. Multi-tone heading beside the features */}
+      {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
       <section className="bg-sand-50">
-        <div className="wrap grid gap-12 border-t border-ink-900/10 py-16 md:grid-cols-12 md:py-24">
-          <h2 className="text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em] md:sticky md:top-28 md:col-span-5 md:self-start">
-            {heading.map((w, i) => (
-              <span key={i} style={{ color: i % 2 ? `${OLIVE}80` : OLIVE }}>
-                {w}{" "}
-              </span>
-            ))}
+        <div className="wrap border-t border-ink-900/10 py-16 md:py-24">
+          <h2 className="max-w-[18ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
+            {heading.join(" ")}
           </h2>
-          <ol className="md:col-span-6 md:col-start-7">
-            {feats.map((f, i) => (
-              <li key={f.key} className="grid grid-cols-[88px_1fr] gap-5 border-t border-ink-900/10 py-7 first:border-t-0 first:pt-0 sm:grid-cols-[120px_1fr]">
-                <div className="relative aspect-square overflow-hidden rounded-[8px] bg-sand-200">
-                  <Image src={f.image} alt="" fill sizes="120px" className="object-cover" />
+          <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 md:mt-16">
+            {feats.map((f) => (
+              <li key={f.key}>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-white">
+                  <Image src={f.image} alt="" fill sizes="(max-width:640px) 92vw, (max-width:1024px) 46vw, 30vw" className="object-cover" />
                 </div>
-                <div>
-                  <p className="font-mono text-[11px] tracking-[0.14em] uppercase" style={{ color: OLIVE }}>{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-1 text-[20px] leading-tight font-medium text-ink-900">{f.title[lang]}</h3>
-                  <p className="mt-2 text-[15px] leading-[1.55] text-pretty text-ink-900/75">{f.body[lang]}</p>
-                </div>
+                <h3 className="mt-6 text-[22px] leading-tight font-medium text-ink-900">{f.title[lang]}</h3>
+                <p className="mt-3 text-[16px] leading-[1.55] text-pretty text-ink-900/75">{f.body[lang]}</p>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
-      {/* 5. Field-proven band: work photos with a figure badge */}
+      {/* 5. Work band: four equal photo cards, figure under each photo */}
       {p.apps && (
         <section data-tone="dark" className="text-sand-50" style={{ background: OLIVE }}>
           <div className="wrap py-16 md:py-24">
-            <div className="mx-auto max-w-[760px] text-center">
-              <h2 className="text-[clamp(36px,4.4vw,68px)] leading-[1.02] font-medium tracking-[-0.03em]">{t.builtTitle}</h2>
-              <p className="mt-4 font-mono text-[12px] tracking-[0.14em] text-sand-50/80 uppercase">{t.builtSub}</p>
-            </div>
-            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {p.apps.map((a, i) => (
-                <li key={a.stat} className={`relative aspect-[3/4] overflow-hidden rounded-[10px] ${i % 2 ? "lg:mt-14" : ""}`}>
-                  <Image src={a.image} alt="" fill sizes="(max-width:640px) 90vw, 25vw" className="object-cover" />
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                  <p className="absolute start-4 top-4 rounded-[6px] px-3 py-2 text-[22px] leading-none font-medium text-sand-50" style={{ background: OLIVE }}>{a.stat}</p>
-                  <div className="absolute inset-x-4 bottom-4">
-                    <p className="text-[20px] font-medium">{a.title[lang]}</p>
-                    <p className="mt-1 text-[14px] leading-[1.4] text-sand-50/85">{a.body[lang]}</p>
+            <h2 className="max-w-[16ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{t.builtTitle}</h2>
+            <p className="mt-4 max-w-[480px] text-[17px] leading-[1.5] text-sand-50/85">{t.builtSub}</p>
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {p.apps.map((a) => (
+                <li key={a.stat} className="flex flex-col">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[8px]">
+                    <Image src={a.image} alt="" fill sizes="(max-width:640px) 92vw, 25vw" className="object-cover" />
                   </div>
+                  <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-sand-50/25 pb-4">
+                    <p className="text-[20px] font-medium">{a.title[lang]}</p>
+                    <p className="text-[20px] font-medium text-[#d7e6a0]">{a.stat}</p>
+                  </div>
+                  <p className="mt-4 text-[15px] leading-[1.5] text-sand-50/85">{a.body[lang]}</p>
                 </li>
               ))}
             </ul>
@@ -167,22 +159,26 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         </section>
       )}
 
-      {/* 6. The numbers: photo left, big spec values right */}
-      <section className="grid bg-sand-50 md:grid-cols-2">
-        <div className="relative aspect-[4/3] md:aspect-auto">
-          <Image src={p.storyPhotos?.specs ?? p.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-        </div>
-        <div className="px-[var(--gutter)] py-14 md:px-14 md:py-20" style={{ background: "#f6f3ee" }}>
-          <h2 className="text-[clamp(34px,3.6vw,56px)] leading-none font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>{t.specTitle}</h2>
-          <dl className="mt-10">
-            {p.specs.map((s, i) => (
-              <div key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ink-900/15 py-4">
-                <dd className="text-[clamp(20px,1.7vw,26px)] leading-tight tracking-[-0.01em] text-ink-900">{val(s.value, lang)}</dd>
-                <dt className="font-mono text-[11px] tracking-[0.12em] text-ink-900/60 uppercase">{s.label[lang]}</dt>
-              </div>
-            ))}
-          </dl>
-          {p.specsSource && <p className="mt-6 rounded-[6px] px-4 py-3 text-[13px] text-sand-50" style={{ background: OLIVE }}>{p.specsSource[lang]}</p>}
+      {/* 6. The numbers: compact two-column spec grid with a photo strip */}
+      <section className="bg-[#f6f3ee]">
+        <div className="wrap grid gap-10 py-16 md:grid-cols-12 md:items-start md:py-20">
+          <div className="md:col-span-4">
+            <h2 className="text-[clamp(34px,3.6vw,56px)] leading-none font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>{t.specTitle}</h2>
+            <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden rounded-[8px] md:block">
+              <Image src={p.storyPhotos?.specs ?? p.image} alt="" fill sizes="30vw" className="object-cover" />
+            </div>
+          </div>
+          <div className="md:col-span-8">
+            <dl className="grid border-t border-ink-900/15 sm:grid-cols-2 sm:gap-x-10">
+              {p.specs.map((s, i) => (
+                <div key={i} className="border-b border-ink-900/10 py-3.5">
+                  <dt className="text-[13px] text-ink-900/60">{s.label[lang]}</dt>
+                  <dd className="mt-1 text-[18px] leading-snug font-medium text-ink-900">{val(s.value, lang)}</dd>
+                </div>
+              ))}
+            </dl>
+            {p.specsSource && <p className="mt-5 text-[13px] text-ink-900/60">{p.specsSource[lang]}</p>}
+          </div>
         </div>
       </section>
 

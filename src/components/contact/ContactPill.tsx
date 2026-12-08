@@ -44,11 +44,14 @@ export function ContactPill() {
         href={waLink(site.defaultWhatsapp, d.contact.waGeneral)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 bg-whatsapp px-4 py-3 text-ink-900 hover:brightness-95"
+        className="group flex items-center bg-whatsapp px-3.5 py-3 text-ink-900 hover:brightness-95 focus-visible:brightness-95"
         aria-label={d.cta.whatsapp}
       >
-        <IconWhatsApp className="size-6" />
-        <span className="hidden text-sm font-medium sm:inline">{d.cta.whatsapp}</span>
+        <IconWhatsApp className="size-6 shrink-0" />
+        {/* label hidden until hover / keyboard focus, then slides out */}
+        <span className="max-w-0 overflow-hidden text-sm font-medium whitespace-nowrap opacity-0 transition-all duration-300 group-hover:ms-2 group-hover:max-w-[120px] group-hover:opacity-100 group-focus-visible:ms-2 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100">
+          {d.cta.whatsapp}
+        </span>
       </a>
       <a href={`tel:${branches[0].phone}`} className="flex items-center bg-ink-900 px-4 text-white md:hidden" aria-label={d.cta.call}>
         <IconPhone />

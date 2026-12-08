@@ -120,6 +120,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     }
 
     const turntable = new THREE.Group();
+    turntable.scale.setScalar(0.7); // model 30% smaller on screen
     scene.add(turntable);
     const axion = buildAxion();
     axion.group.position.set(-1.85, 0, 0); // centre the 4.5 m body on the turntable
@@ -251,7 +252,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     io.observe(section);
 
     const camPos = POSES[0].pos.clone(),
-      camTgt = POSES[0].tgt.clone();
+      camTgt = POSES[0].tgt.clone().multiplyScalar(0.7);
     const tmpP = new THREE.Vector3(),
       tmpT = new THREE.Vector3(),
       proj = new THREE.Vector3();
@@ -281,7 +282,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
 
       // camera
       tmpP.copy(POSES[i0].pos).lerp(POSES[i1].pos, k);
-      tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k);
+      tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k).multiplyScalar(0.7);
       tmpP.x += tiltX * 0.5;
       tmpP.y -= tiltY * 0.3;
       const ease = 1 - Math.pow(0.0015, dt);
@@ -358,7 +359,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
 
   const c = CHAPTERS[chapter];
   return (
-    <section ref={wrap} data-tone="dark" data-immersive className="relative h-[520vh] text-sand-50" style={{ background: "#26301a" }}>
+    <section ref={wrap} data-tone="dark" data-immersive className="relative h-[400vh] text-sand-50" style={{ background: "#26301a" }}>
       <div className="sticky top-0 h-svh overflow-hidden" style={{ background: "radial-gradient(120% 90% at 60% 60%, #55642f 0%, #2f3a1d 55%, #1c2312 100%)" }}>
         <div ref={holder} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing [&>canvas]:size-full" aria-label="Interactive 3D model of the CLAAS AXION 820" role="img" />
 
@@ -385,7 +386,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         {/* chapter copy + big figure */}
         <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pt-28 pb-10 md:pb-14">
           <div className="flex items-start justify-between gap-6">
-            <p className="font-mono text-[12px] tracking-[0.16em] text-sand-50/70 uppercase">{lang === "ar" ? "استكشف بالأبعاد الثلاثة" : "Explore in 3D"}</p>
+            <span />
             <ol className="flex gap-1.5" aria-hidden>
               {CHAPTERS.map((ch, n) => (
                 <li key={ch.key} className={`h-1 rounded-full transition-all duration-500 ${n === chapter ? "w-8 bg-[#c6f35c]" : "w-3 bg-sand-50/30"}`} />
@@ -394,8 +395,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
           </div>
           <div key={c.key} className="grid items-end gap-6 [animation:axin_.7s_cubic-bezier(.2,.7,.2,1)] md:grid-cols-12">
             <div className="md:col-span-5">
-              <p className="font-mono text-[12px] tracking-[0.16em] text-[#c6f35c]">{String(chapter + 1).padStart(2, "0")} / {String(CHAPTERS.length).padStart(2, "0")}</p>
-              <h2 className="mt-3 text-[clamp(30px,3.4vw,52px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">{c.title[lang]}</h2>
+              <h2 className=" text-[clamp(30px,3.4vw,52px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">{c.title[lang]}</h2>
               <p className="mt-4 max-w-[440px] text-[16px] leading-[1.55] text-sand-50/85">{c.body[lang]}</p>
             </div>
             <div className="md:col-span-4 md:col-start-9 md:text-end">
