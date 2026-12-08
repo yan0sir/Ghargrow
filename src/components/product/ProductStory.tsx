@@ -1,8 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { Product } from "@/content/catalog";
 import type { Dict } from "@/content/dict";
-import { href, type Locale, type L } from "@/lib/i18n";
+import { type Locale, type L } from "@/lib/i18n";
 import { AddToCart } from "@/components/cart/Cart";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -61,11 +60,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/45 to-transparent" />
         <div className="wrap flex h-full flex-col justify-end pt-32 pb-14 md:pb-20">
           <div className="max-w-[620px]">
-            <nav className="flex flex-wrap gap-2 text-[13px] text-sand-50/75" aria-label="Breadcrumb">
-              <Link href={href("/products", lang)} className="hover:text-sand-50">{d.products.title}</Link>/
-              <Link href={href(`/products/${p.category}`, lang)} className="hover:text-sand-50">{p.type[lang]}</Link>
-            </nav>
-            <h1 className="mt-4 border-b border-sand-50/35 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{p.name}</h1>
+            <h1 className="border-b border-sand-50/35 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{p.name}</h1>
             <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">{ar ? "قوة كاملة في جرار واحد." : "Packed with power."}</p>
             <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] text-sand-50/90">{p.summary[lang]}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">

@@ -156,6 +156,49 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     scene.add(turntable);
     const axion = buildAxion();
 
+    // surface texture: fine grain used as a bump map (paint orange-peel, rubber, cast metal) and to vary roughness
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = grainCanvas.height = 256;
+    const gx = grainCanvas.getContext("2d")!;
+    const img = gx.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 118 + Math.random() * 20;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    gx.putImageData(img, 0, 0);
+    gx.filter = "blur(0.6px)";
+    gx.drawImage(grainCanvas, 0, 0);
+    const grain = new THREE.CanvasTexture(grainCanvas);
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+    grain.repeat.set(6, 6);
+
+    // field dust: lower parts of the machine pick up dry soil, flecked and uneven (world-height based)
+    const addDust = (mat: THREE.MeshPhysicalMaterial, amount: number) => {
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vDustP;")
+          .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvDustP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = sh.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vDustP;\nfloat dHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }")
+          .replace(
+            "#include <color_fragment>",
+            `#include <color_fragment>
+            float fleck = dHash(floor(vDustP * 38.0));
+            float blot = dHash(floor(vDustP * 6.0));
+            float low = 1.0 - smoothstep(0.05, 0.78, vDustP.y);
+            float dust = clamp(low * (0.45 + 0.55 * blot) + fleck * 0.12 * low, 0.0, 1.0) * ${amount.toFixed(2)};
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.44, 0.33), dust);`,
+          )
+          .replace(
+            "#include <roughnessmap_fragment>",
+            `#include <roughnessmap_fragment>
+            roughnessFactor = mix(roughnessFactor, 0.95, clamp((1.0 - smoothstep(0.05, 0.78, vDustP.y)) * ${amount.toFixed(2)}, 0.0, 1.0));`,
+          );
+      };
+      mat.customProgramCacheKey = () => `dust-${amount}`;
+    };
+
     // realism pass: swap the flat materials for physically based ones (same colours, same shapes)
     const upgraded = new Map<THREE.Material, THREE.Material>();
     const upgrade = (m: THREE.MeshStandardMaterial) => {
@@ -190,6 +233,15 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         Object.assign(pm, { roughness: 0.38, metalness: 0.02, clearcoat: 0.55, clearcoatRoughness: 0.14, envMapIntensity: 0.32 });
         // the studio light lifts colours, so push the paint back to a deep CLAAS lime / signal red
         if (hsl.s > 0.3) pm.color.offsetHSL(0, 0.3, -0.14);
+      }
+      // texture: grain on every opaque surface, dust on everything near the ground
+      if (!pm.transparent) {
+        pm.bumpMap = grain;
+        pm.roughnessMap = grain;
+        if (m.metalness >= 0.5) pm.bumpScale = 0.6; // cast / brushed metal
+        else if (hsl.l < 0.09) pm.bumpScale = 1.4; // rubber
+        else pm.bumpScale = 0.25; // paint orange-peel
+        addDust(pm, hsl.l < 0.09 ? 0.75 : 0.55);
       }
       upgraded.set(m, pm);
       return pm;
@@ -449,6 +501,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       envTex.dispose();
       pmrem.dispose();
       composer.dispose();
+      grain.dispose();
       bgTex.dispose();
       renderer.dispose();
       renderer.domElement.remove();

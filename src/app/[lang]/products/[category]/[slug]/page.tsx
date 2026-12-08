@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale, href, locales, type L } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
-import { brands, findCategory, findProduct, products, productsIn } from "@/content/catalog";
+import { brands, findProduct, products, productsIn } from "@/content/catalog";
 import { parts } from "@/content/more";
 import { branches } from "@/content/site";
 import { SplitHeading, Reveal } from "@/components/motion/Reveal";
@@ -35,7 +34,6 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
   const p = findProduct(slug);
   if (!hasLocale(lang) || !p || p.category !== category) notFound();
   const d = getDict(lang);
-  const c = findCategory(p.category)!;
   const brand = brands[p.brand];
   const related = productsIn(p.category)
     .filter((x) => x.slug !== p.slug)
@@ -50,16 +48,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       {/* Hero */}
       <section className="sky-gradient relative overflow-hidden">
         <div className="wrap relative pt-32 pb-12 md:pt-40">
-          <nav className="eyebrow flex flex-wrap gap-2 text-ink-400" aria-label="Breadcrumb">
-            <Link href={href("/products", lang)} className="hover:text-ink-900">
-              {d.products.title}
-            </Link>
-            /
-            <Link href={href(`/products/${c.slug}`, lang)} className="hover:text-ink-900">
-              {c.title[lang]}
-            </Link>
-          </nav>
-          <SplitHeading as="h1" immediate className="display-xl relative z-0 mt-3">
+          <SplitHeading as="h1" immediate className="display-xl relative z-0">
             {p.name}
           </SplitHeading>
           {p.cutout ? (
