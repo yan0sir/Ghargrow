@@ -6,6 +6,7 @@ import { href, type Locale, type L } from "@/lib/i18n";
 import { AddToCart } from "@/components/cart/Cart";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { AxionExplorer } from "./AxionExplorer";
 
 /*
  * Editorial product page, modelled on Farm Minerals' CropTab page:
@@ -44,8 +45,6 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
   };
   const stats = p.stats ?? [];
   const feats = p.features ?? [];
-  // the four cards pinned around the machine in "how it works"
-  const how = feats.slice(0, 4).map((f, i) => ({ f, pos: ["md:top-[6%] md:start-0", "md:top-[6%] md:end-0", "md:bottom-[4%] md:start-0", "md:bottom-[4%] md:end-0"][i] }));
   // multi-tone heading: alternate strong and soft words
   const heading = ar ? ["جرار واحد،", "ستة أسباب", "تجعله", "يستحق مكانه"] : ["One tractor,", "six reasons", "it earns", "its keep"];
 
@@ -53,7 +52,8 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
     <>
       {/* 1. Hero: full-width field photo, one screen tall */}
       <section data-tone="dark" className="relative isolate h-svh min-h-[640px] overflow-hidden text-sand-50">
-        <Image src={p.storyPhotos?.hero ?? p.image} alt={`${p.name} at work in the field`} fill priority sizes="100vw" className="-z-10 object-cover" />
+        <Image src={p.storyPhotos?.hero ?? p.image} alt={`${p.name} at work in the field`} fill priority sizes="100vw" className="-z-10 object-cover motion-safe:animate-[heroZoom_18s_ease-out_forwards]" />
+        <style>{`@keyframes heroZoom { from { transform: scale(1.14) } to { transform: scale(1) } }`}</style>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/35 to-transparent rtl:bg-gradient-to-l" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/45 to-transparent" />
         <div className="wrap flex h-full flex-col justify-end pt-32 pb-14 md:pb-20">
@@ -112,30 +112,8 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         </section>
       )}
 
-      {/* 3. How it works: machine in the middle, four cards around it */}
-      <section className="bg-sand-50">
-        <div className="wrap py-16 md:py-24">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="text-[clamp(32px,3.6vw,56px)] leading-none font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>{t.howTitle}</h2>
-            <p className="max-w-[360px] font-mono text-[11px] leading-[1.6] tracking-[0.12em] text-ink-900/70 uppercase">{t.howSub}</p>
-          </div>
-          <div className="relative mt-12 grid gap-4 sm:grid-cols-2 md:block md:aspect-[16/8]">
-            {p.cutout && (
-              <div className="relative order-first mx-auto w-[86%] sm:col-span-2 md:absolute md:inset-x-[22%] md:top-1/2 md:w-auto md:-translate-y-1/2">
-                <div aria-hidden className="absolute inset-[8%] rounded-full border border-dashed" style={{ borderColor: `${OLIVE}55` }} />
-                <Image src={p.cutout} alt="" width={1600} height={1289} sizes="(max-width:768px) 86vw, 56vw" className="relative h-auto w-full" />
-              </div>
-            )}
-            {how.map(({ f, pos }, i) => (
-              <div key={f.key} className={`rounded-[10px] border border-ink-900/10 bg-white/70 p-5 backdrop-blur md:absolute md:w-[23%] ${pos}`}>
-                <p className="font-mono text-[11px] tracking-[0.14em] uppercase" style={{ color: OLIVE }}>{String(i + 1).padStart(2, "0")}</p>
-                <p className="mt-2 text-[18px] leading-tight font-medium text-ink-900">{f.title[lang]}</p>
-                {f.points?.[0] && <p className="mt-2 text-[14px] leading-[1.45] text-ink-900/70">{f.points[0][lang]}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 3. Scroll-driven 3D explorer of the machine (AXION model) */}
+      {p.slug === "claas-axion-820" && <AxionExplorer lang={lang} />}
 
       {/* 4. Multi-tone heading beside the features */}
       <section className="bg-sand-50">
