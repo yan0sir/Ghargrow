@@ -271,6 +271,20 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     turntable.add(axion.group);
     turntable.add(contact);
 
+    // the cab as one liftable piece: every body mesh above the hood line between the rear and the bonnet
+    const cab = new THREE.Group();
+    axion.group.add(cab);
+    const box3 = new THREE.Box3();
+    const ctr = new THREE.Vector3();
+    [...axion.group.children].forEach((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m === (cab as unknown as THREE.Mesh)) return;
+      m.updateMatrix(); // positions are only baked into .matrix at first render, so bake them now
+      m.geometry.computeBoundingBox();
+      box3.copy(m.geometry.boundingBox!).applyMatrix4(m.matrix).getCenter(ctr);
+      if (ctr.y > 1.75 && ctr.x > -0.5 && ctr.x < 1.6) cab.attach(m);
+    });
+
     // see-through hood: give the hood (the only extruded mesh) its own material we can fade
     let hood: THREE.Mesh | null = null;
     axion.group.traverse((o) => {
@@ -447,23 +461,39 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         e2 = near(2),
         e3 = near(3),
         e4 = near(4);
+      // "take it out": each part lifts or slides clear of the machine at its chapter, then settles back
+      const out = (e: number) => smooth(clamp(e * 1.4)); // reaches full extraction a little before the chapter peak
+      const o1 = out(e1),
+        o2 = out(e2),
+        o3 = out(e3),
+        o4 = out(e4);
+      if (hood) {
+        (hood as THREE.Mesh).position.y = o1 * 1.5;
+        (hood as THREE.Mesh).rotation.z = o1 * 0.12;
+      }
       if (hoodMat) {
-        hoodMat.opacity = 1 - e1 * 0.85;
-        hoodMat.depthWrite = hoodMat.opacity > 0.97;
+        hoodMat.opacity = 1;
+        hoodMat.depthWrite = true;
       }
       cylinders.forEach((c, n) => {
         const fire = 0.5 + 0.5 * Math.sin(time * 9 - n * 1.9);
-        c.position.y = 1.52 + fire * 0.05 * e1;
+        c.position.y = 1.52 + o1 * 0.75 + fire * 0.05 * e1;
       });
+      block.position.y = 1.22 + o1 * 0.75;
       cylMat.opacity = e1;
       cylMat.emissiveIntensity = e1 * (0.6 + 0.4 * Math.sin(time * 9));
-      (block.material as THREE.MeshStandardMaterial).opacity = e1 * 0.6;
+      (block.material as THREE.MeshStandardMaterial).opacity = e1 * 0.85;
       gearMat.opacity = e2;
       gearMat.emissiveIntensity = e2 * 0.7;
-      gears.forEach((g, n) => (g.rotation.z = time * (n % 2 ? -2.6 : 1.8) * (n === 1 ? 1.5 : 1)));
+      gears.forEach((g, n) => {
+        g.rotation.z = time * (n % 2 ? -2.6 : 1.8) * (n === 1 ? 1.5 : 1);
+        g.position.z = 0.72 + o2 * (1.2 + n * 0.25); // gear set fans out to the side
+      });
+      arms.position.x = -0.3 - o3 * 1.1; // linkage pulls out behind
       arms.rotation.z = -0.15 - e3 * (0.35 + 0.08 * Math.sin(time * 2));
       weightMat.opacity = e3;
       weightMat.emissiveIntensity = e3 * 0.4;
+      cab.position.y = o4 * 1.35; // cab lifts off, showing the four suspension points
       springMat.opacity = e4;
       springMat.emissiveIntensity = e4 * (0.5 + 0.5 * Math.sin(time * 5));
       springs.forEach((s, n) => s.scale.setScalar(1 + e4 * 0.25 * Math.sin(time * 5 + n)));

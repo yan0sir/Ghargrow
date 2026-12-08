@@ -34,7 +34,9 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
     el.scrollBy({ left: dir * step * (rtl ? -1 : 1), behavior: "smooth" });
   };
 
-  const btn = "grid size-12 place-items-center rounded-full border transition disabled:opacity-30";
+  const btn = "grid size-12 place-items-center rounded-full border transition-colors duration-300 disabled:cursor-default";
+  // more to scroll that way: filled green; nothing left: outline only
+  const arrow = (more: boolean) => (more ? { background: olive, borderColor: olive, color: "#f6f3ee" } : { background: "transparent", borderColor: olive, color: olive });
   return (
     // two columns: heading + arrows on the left, the scrolling items on the right
     <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
@@ -43,10 +45,10 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
           {title}
         </h2>
         <div className="mt-8 flex gap-2">
-          <button type="button" aria-label={labels.prev} disabled={edge.start} onClick={() => go(-1)} className={btn} style={{ borderColor: olive, color: olive }}>
+          <button type="button" aria-label={labels.prev} disabled={edge.start} onClick={() => go(-1)} className={btn} style={arrow(!edge.start)}>
             <span aria-hidden className="rtl:rotate-180">←</span>
           </button>
-          <button type="button" aria-label={labels.next} disabled={edge.end} onClick={() => go(1)} className={btn} style={{ background: olive, borderColor: olive, color: "#f6f3ee" }}>
+          <button type="button" aria-label={labels.next} disabled={edge.end} onClick={() => go(1)} className={btn} style={arrow(!edge.end)}>
             <span aria-hidden className="rtl:rotate-180">→</span>
           </button>
         </div>
