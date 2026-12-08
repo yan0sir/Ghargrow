@@ -112,13 +112,11 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
       <section className="bg-sand-50">
         {/* exactly one screen tall, so the heading, the cards and the arrows are all in view while you scroll the rail */}
-        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-14 md:h-svh md:min-h-[720px] md:pt-[calc(90px+3rem+31px)] md:pb-6">
-          <h2 className="max-w-[22ch] text-[clamp(30px,3.2vw,48px)] leading-[1.04] font-medium tracking-[-0.03em]" style={{ color: OLIVE }}>
-            {heading.join(" ")}
-          </h2>
-          <div className="mt-6 md:mt-4">
+        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-14 md:h-svh md:min-h-[720px] md:pt-[calc(90px+2rem)] md:pb-8">
+          <div>
             <FeatureRail
               olive={OLIVE}
+              title={heading.join(" ")}
               labels={{ prev: ar ? "السابق" : "Previous", next: ar ? "التالي" : "Next" }}
               items={feats.map((f) => ({ key: f.key, title: f.title[lang], body: firstSentence(f.body[lang]), image: f.image }))}
             />
