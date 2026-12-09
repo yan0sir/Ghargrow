@@ -86,7 +86,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     } catch {
       return; // no WebGL: the text chapters still read fine
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -206,6 +206,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       const c = m.color.clone();
       const hsl = { h: 0, s: 0, l: 0 };
       c.getHSL(hsl);
+      const isRubber = !!m.userData.rubber || (hsl.l < 0.09 && m.roughness > 0.7);
       const pm = new THREE.MeshPhysicalMaterial({
         color: c,
         map: m.map,
@@ -223,7 +224,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       } else if (m.metalness >= 0.5) {
         // steel and chrome keep their metal, a little sharper
         Object.assign(pm, { roughness: Math.max(0.18, m.roughness * 0.8), metalness: Math.min(1, m.metalness + 0.1) });
-      } else if (hsl.l < 0.09 && m.roughness > 0.7) {
+      } else if (isRubber) {
         // rubber: matte, no coat
         Object.assign(pm, { roughness: 0.92, metalness: 0, envMapIntensity: 0.4 });
       } else if (hsl.l < 0.12) {
@@ -237,12 +238,13 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       }
       // texture: grain on every opaque surface, dust on everything near the ground
       if (!pm.transparent) {
-        pm.bumpMap = grain;
+        pm.bumpMap = m.bumpMap ?? grain; // keep raised sidewall lettering
         pm.roughnessMap = grain;
-        if (m.metalness >= 0.5) pm.bumpScale = 0.6; // cast / brushed metal
-        else if (hsl.l < 0.09) pm.bumpScale = 1.4; // rubber
+        if (m.bumpMap) pm.bumpScale = m.bumpScale;
+        else if (m.metalness >= 0.5) pm.bumpScale = 0.6; // cast / brushed metal
+        else if (isRubber) pm.bumpScale = 1.4; // rubber
         else pm.bumpScale = 0.25; // paint orange-peel
-        addDust(pm, hsl.l < 0.09 ? 0.22 : 0.12); // light: the photo shows a clean machine
+        addDust(pm, isRubber ? 0.22 : 0.12); // light: the photo shows a clean machine
       }
       upgraded.set(m, pm);
       return pm;

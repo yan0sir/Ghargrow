@@ -918,74 +918,160 @@ const whitePaint = () => new THREE.MeshPhysicalMaterial({ color: 0xf3f3ef, rough
 const tintGlass = () =>
   new THREE.MeshPhysicalMaterial({ color: 0x1d2a2e, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.42, clearcoat: 1, side: THREE.DoubleSide });
 
-/** Lug-tread agricultural tyre on a red-orange dished rim. Rolls around local Z. */
+/** Raised sidewall lettering (Kleber · TOPKER · size), drawn once; used as colour + bump on the sidewall lathe. */
+let sidewallTex: THREE.CanvasTexture | null = null;
+function sidewallTexture() {
+  if (typeof document === "undefined") return null;
+  if (sidewallTex) return sidewallTex;
+  const c = document.createElement("canvas");
+  c.width = 4096;
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#8c8c8c";
+  g.fillRect(0, 0, c.width, c.height);
+  // fine concentric ribs near the rim bead
+  g.fillStyle = "#a4a4a4";
+  for (let y = 200; y < 250; y += 9) g.fillRect(0, y, c.width, 3);
+  g.fillStyle = "#ffffff";
+  g.textBaseline = "middle";
+  for (const off of [0, 2048]) {
+    g.font = "italic 900 92px Arial Black, Arial, sans-serif";
+    g.fillText("Kleber", off + 140, 96);
+    g.font = "800 74px Arial, sans-serif";
+    g.fillText("TOPKER", off + 760, 98);
+    g.font = "600 36px Arial, sans-serif";
+    g.fillText("710/70 R42  173D  TL", off + 1320, 104);
+    g.font = "500 28px Arial, sans-serif";
+    g.fillText("RADIAL · MADE IN EU", off + 1760, 150);
+  }
+  sidewallTex = new THREE.CanvasTexture(c);
+  sidewallTex.colorSpace = THREE.SRGBColorSpace;
+  sidewallTex.anisotropy = 8;
+  return sidewallTex;
+}
+
+/** Lug-tread agricultural tyre on a red-orange dished rim, all real geometry. Rolls around local Z. */
 export function agWheel(radius: number, width: number) {
   const g = new THREE.Group();
   const spin = new THREE.Group();
   g.add(spin);
+  // lathe frame: lathes spin around Y; turn Y onto the axle (Z)
+  const lf = new THREE.Group();
+  lf.rotation.x = Math.PI / 2;
+  spin.add(lf);
+  const SEG = 112;
   const rubber = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.92 });
-  const ri = radius * 0.6;
-  // carcass: rounded-rectangle profile lathed around Y, then turned to roll around Z
-  const prof = [
-    new THREE.Vector2(ri, -width / 2),
-    new THREE.Vector2(radius - 0.1, -width / 2),
-    new THREE.Vector2(radius - 0.025, -width / 2 + 0.06),
-    new THREE.Vector2(radius, -width / 2 + 0.14),
-    new THREE.Vector2(radius, width / 2 - 0.14),
-    new THREE.Vector2(radius - 0.025, width / 2 - 0.06),
-    new THREE.Vector2(radius - 0.1, width / 2),
-    new THREE.Vector2(ri, width / 2),
-  ];
-  const carcass = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), rubber);
-  carcass.rotation.x = Math.PI / 2;
-  spin.add(carcass);
-  // chevron lugs (instanced), alternating halves
-  const N = Math.round(radius * 22);
-  const lug = new THREE.InstancedMesh(new RoundedBoxGeometry(0.085, radius * 0.1, width * 0.52, 2, 0.025), rubber, N * 2);
+  const h = radius * 0.085; // lug height
+  const Rb = radius - h; // tread base
+  const ri = radius * 0.58; // rim seat
   const d = new THREE.Object3D();
+
+  // tread band
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(Rb, Rb, width * 0.74, SEG, 1, true), rubber);
+  lf.add(band);
+  // sidewalls: bulged lathe profile, bead → shoulder, with raised lettering
+  for (const s of [-1, 1]) {
+    const pts: THREE.Vector2[] = [];
+    const n = 14;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const r = ri + (Rb - ri) * t;
+      const bulge = Math.sin(Math.PI * Math.min(1, t * 1.05)) * 0.06 + (t > 0.85 ? -(((t - 0.85) / 0.15) ** 2) * 0.08 : 0);
+      pts.push(new THREE.Vector2(r, s * width * (0.42 + bulge)));
+    }
+    pts[n].y = s * width * 0.37;
+    const mat = rubber.clone();
+    if (typeof document !== "undefined") {
+      const tex = sidewallTexture();
+      if (tex) {
+        const tt = tex.clone();
+        tt.wrapS = THREE.RepeatWrapping;
+        if (s > 0) tt.repeat.x = -1;
+        tt.needsUpdate = true;
+        Object.assign(mat, { map: tt, bumpMap: tt, bumpScale: 3, color: new THREE.Color(0x262626) });
+        mat.userData.rubber = true;
+      }
+    }
+    mat.side = THREE.DoubleSide;
+    lf.add(new THREE.Mesh(new THREE.LatheGeometry(pts, SEG), mat));
+  }
+
+  // chevron lugs: tall angled bars across each half of the tread, wrapping over the shoulder onto the sidewall
+  const N = Math.max(10, Math.round(radius * 22));
+  const ang = 0.62;
+  const len = width * 0.58;
+  const thick = radius * 0.075;
+  const lugGeo = new RoundedBoxGeometry(h + 0.02, thick, len, 2, Math.min(0.02, h * 0.3));
+  const shGeo = new RoundedBoxGeometry(radius * 0.17, thick * 0.95, h * 0.75, 2, Math.min(0.018, h * 0.25));
+  const lug = new THREE.InstancedMesh(lugGeo, rubber, N * 2);
+  const sh = new THREE.InstancedMesh(shGeo, rubber, N * 2);
+  const da = -(Math.sin(ang) * len) / 2 / Rb;
   for (let i = 0; i < N * 2; i++) {
     const half = i % 2 ? 1 : -1;
     const a = ((Math.floor(i / 2) + (half > 0 ? 0.5 : 0)) / N) * Math.PI * 2;
-    d.position.set(Math.cos(a) * (radius - 0.005), Math.sin(a) * (radius - 0.005), half * width * 0.24);
+    const rc = Rb + h / 2 - 0.01;
+    d.position.set(Math.cos(a) * rc, Math.sin(a) * rc, half * width * 0.2);
     d.rotation.set(0, 0, a);
-    d.rotateX(half * 0.5);
+    d.rotateX(half * ang);
     d.updateMatrix();
     lug.setMatrixAt(i, d.matrix);
+    // shoulder block at the lug's outer end, lying on the sidewall
+    const a2 = a + da;
+    const rs = Rb - radius * 0.06;
+    d.position.set(Math.cos(a2) * rs, Math.sin(a2) * rs, half * (width * 0.4 + h * 0.15));
+    d.rotation.set(0, 0, a2);
+    d.updateMatrix();
+    sh.setMatrixAt(i, d.matrix);
   }
-  spin.add(lug);
-  // rim: barrel, dished disc with holes, hub, bolts
-  const red = new THREE.MeshPhysicalMaterial({ color: ORANGE_RED, roughness: 0.38, clearcoat: 0.6 });
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(ri, ri, width * 0.92, 40, 1, true), red);
-  barrel.rotation.x = Math.PI / 2;
-  barrel.material.side = THREE.DoubleSide;
-  spin.add(barrel);
+  spin.add(lug, sh);
+
+  // rim: flanged barrel, dished centre disc with a raised ring, grey hub and ten wheel nuts
+  const red = new THREE.MeshPhysicalMaterial({ color: ORANGE_RED, roughness: 0.36, clearcoat: 0.6, side: THREE.DoubleSide });
+  const barrel = [
+    [ri + 0.035, -0.43],
+    [ri + 0.03, -0.4],
+    [ri, -0.37],
+    [ri * 0.96, -0.3],
+    [ri * 0.96, 0.3],
+    [ri, 0.37],
+    [ri + 0.03, 0.4],
+    [ri + 0.035, 0.43],
+  ].map(([r, y]) => new THREE.Vector2(r, y * width));
+  lf.add(new THREE.Mesh(new THREE.LatheGeometry(barrel, SEG), red));
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0x55595c, metalness: 0.7, roughness: 0.38 });
+  const nutMat = new THREE.MeshStandardMaterial({ color: 0x9a9da0, metalness: 0.85, roughness: 0.28 });
   for (const s of [-1, 1]) {
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(ri * 0.98, 40), red);
-    disc.position.z = s * width * 0.18;
-    if (s < 0) disc.rotation.y = Math.PI;
-    spin.add(disc);
-    const holes = new THREE.InstancedMesh(new THREE.CircleGeometry(ri * 0.06, 12), new THREE.MeshBasicMaterial({ color: 0x2a0d06 }), 10);
+    const disc = [
+      [ri * 0.96, 0.1],
+      [ri * 0.86, 0.13],
+      [ri * 0.62, 0.2],
+      [ri * 0.52, 0.215],
+      [ri * 0.47, 0.25],
+      [ri * 0.41, 0.25],
+      [ri * 0.37, 0.225],
+      [ri * 0.31, 0.225],
+    ].map(([r, y]) => new THREE.Vector2(r, s * y * width));
+    lf.add(new THREE.Mesh(new THREE.LatheGeometry(disc, SEG), red));
+    const y0 = 0.225 * width;
+    const hub = [
+      [ri * 0.31, y0],
+      [ri * 0.3, y0 + 0.03],
+      [ri * 0.27, y0 + 0.045],
+      [ri * 0.17, y0 + 0.045],
+      [ri * 0.155, y0 + 0.13],
+      [ri * 0.12, y0 + 0.15],
+      [0.001, y0 + 0.15],
+    ].map(([r, y]) => new THREE.Vector2(r, s * y));
+    lf.add(new THREE.Mesh(new THREE.LatheGeometry(hub, 48), hubMat));
+    const nuts = new THREE.InstancedMesh(new THREE.CylinderGeometry(ri * 0.028, ri * 0.028, 0.05, 6), nutMat, 10);
     for (let k = 0; k < 10; k++) {
       const a = (k / 10) * Math.PI * 2;
-      d.position.set(Math.cos(a) * ri * 0.66, Math.sin(a) * ri * 0.66, s * (width * 0.18 + 0.002));
-      d.rotation.set(0, s < 0 ? Math.PI : 0, 0);
+      d.position.set(Math.cos(a) * ri * 0.225, s * (y0 + 0.06), Math.sin(a) * ri * 0.225);
+      d.rotation.set(0, a, 0);
       d.updateMatrix();
-      holes.setMatrixAt(k, d.matrix);
+      nuts.setMatrixAt(k, d.matrix);
     }
-    spin.add(holes);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(ri * 0.3, ri * 0.34, 0.16, 20), new THREE.MeshStandardMaterial({ color: 0x2b2d2e, metalness: 0.6, roughness: 0.4 }));
-    hub.rotation.x = Math.PI / 2;
-    hub.position.z = s * (width * 0.18 + 0.07);
-    spin.add(hub);
-    const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 6), new THREE.MeshStandardMaterial({ color: 0x9a9da0, metalness: 0.8, roughness: 0.3 }), 8);
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2;
-      d.position.set(Math.cos(a) * ri * 0.22, Math.sin(a) * ri * 0.22, s * (width * 0.18 + 0.16));
-      d.rotation.set(Math.PI / 2, 0, 0);
-      d.updateMatrix();
-      bolts.setMatrixAt(k, d.matrix);
-    }
-    spin.add(bolts);
+    lf.add(nuts);
   }
   g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
   return { g, spin };
@@ -1047,25 +1133,6 @@ function ventTexture() {
 }
 
 /** CLAAS AXION-style tractor, ~5.3 m long, 3.1 m high. Rear axle at x = 0, faces +X. */
-/** Photo of the real Kleber tyre on its orange CLAAS rim, laid on the wheel's outer face (lettering, bolts, rim dish). */
-let tyreTex: THREE.Texture | null = null;
-function tyreFace(spin: THREE.Object3D, radius: number, width: number, side: number) {
-  if (typeof document === "undefined") return;
-  if (!tyreTex) {
-    tyreTex = new THREE.TextureLoader().load("/images/tyre.webp");
-    tyreTex.colorSpace = THREE.SRGBColorSpace;
-    tyreTex.anisotropy = 8;
-  }
-  const face = new THREE.Mesh(
-    new THREE.CircleGeometry(radius * 1.04, 64).translate(0, 0, 0),
-    new THREE.MeshStandardMaterial({ map: tyreTex, transparent: true, alphaTest: 0.4, roughness: 0.75, metalness: 0 }),
-  );
-  // circle UVs map the square photo; the photo's tyre fills ~97% of the frame
-  face.position.z = side * (width / 2 + 0.015);
-  if (side < 0) face.rotation.y = Math.PI;
-  spin.add(face);
-}
-
 export function buildAxion(): Machine {
   const group = new THREE.Group();
   const lime = limePaint();
@@ -1087,8 +1154,10 @@ export function buildAxion(): Machine {
   box(3.5, 0.32, 0.72, steel, 1.85, 0.92, 0, 0.03);
   box(1.0, 0.45, 0.6, black, 2.6, 0.75, 0, 0.05);
   for (const s of [-1, 1]) {
-    box(0.72, 1.05, 0.16, black, 0.9, 1.05, s * 0.63, 0.03);
-    for (let k = 0; k < 3; k++) box(0.42, 0.03, 0.2, steel, 0.95, 0.62 + k * 0.32, s * 0.72, 0);
+    // open step ladder: two black stringers, three treads with silver plates, side guard behind
+    for (const x of [0.7, 1.2]) box(0.05, 1.05, 0.06, black, x, 1.02, s * 0.74, 0.015);
+    for (let k = 0; k < 3; k++) box(0.46, 0.05, 0.2, black, 0.95, 0.6 + k * 0.32, s * 0.72, 0.01);
+    box(0.5, 0.9, 0.03, black, 0.95, 1.08, s * 0.6, 0.02);
   }
 
   // hood: sculpted side profile, extruded and bevelled
@@ -1118,7 +1187,7 @@ export function buildAxion(): Machine {
   for (const s of [-1, 1]) {
     void vents;
     box(0.5, 0.4, 0.02, black, 2.88, 1.74, s * 0.552, 0.01).rotation.z = -0.12; // recess
-    for (let k = 0; k < 6; k++) box(0.04, 0.42, 0.035, lime, 2.68 + k * 0.08, 1.74 + k * 0.012, s * 0.565, 0.012).rotation.z = -0.12;
+    for (let k = 0; k < 8; k++) box(0.032, 0.44, 0.04, lime, 2.64 + k * 0.062, 1.74 + k * 0.01, s * 0.566, 0.012).rotation.z = -0.18;
     const b = add(new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.36), plate));
     b.position.set(2.18, 1.76, s * 0.557);
     b.rotation.y = s < 0 ? Math.PI : 0;
@@ -1228,17 +1297,54 @@ export function buildAxion(): Machine {
   const tank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 24), black));
   tank.position.set(1.55, 1.05, 0.55);
 
+  // cab interior seen through the glass: air seat, steering column + wheel, armrest console, dash
+  box(0.42, 0.12, 0.46, black, 0.25, 2.12, 0, 0.05); // seat cushion
+  box(0.12, 0.62, 0.46, black, 0.02, 2.46, 0, 0.05).rotation.z = 0.12; // backrest
+  box(0.36, 0.1, 0.12, black, 0.32, 2.28, 0.32, 0.03); // armrest console
+  add(rod(v3(0.95, 1.98, 0), v3(0.72, 2.44, 0), 0.035, black)); // steering column
+  const sw = add(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 10, 40), black));
+  sw.position.set(0.7, 2.48, 0);
+  sw.rotation.y = Math.PI / 2;
+  sw.rotation.x = 0.45;
+  box(0.22, 0.3, 0.9, black, 1.15, 2.08, 0, 0.04); // dash
+  box(0.05, 0.16, 0.2, new THREE.MeshStandardMaterial({ color: 0x0a1418, emissive: 0x204a5a, emissiveIntensity: 0.4, roughness: 0.2 }), 1.0, 2.55, cz - 0.15, 0.01); // terminal screen
+  // roof visor sign: AXION lettering on the black front light bar
+  if (typeof document !== "undefined") {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 64;
+    const gx = c.getContext("2d")!;
+    gx.fillStyle = "#16181a";
+    gx.fillRect(0, 0, 256, 64);
+    gx.fillStyle = "#e9e9e4";
+    gx.font = "700 40px Arial, sans-serif";
+    gx.textAlign = "center";
+    gx.textBaseline = "middle";
+    gx.fillText("AXION", 128, 34);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const sign = add(new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.085), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })));
+    sign.position.set(cx1 + 0.185, cy1 + 0.05, 0);
+    sign.rotation.y = Math.PI / 2;
+  }
+  // door handle, mirror heads with glass, step treads in silver chequer plate
+  for (const s of [-1, 1]) {
+    box(0.03, 0.18, 0.03, silver, cx1 - 0.3, 2.2, s * (cz + 0.02), 0.01);
+    box(0.02, 0.3, 0.13, glass, cx1 + 0.095, cy1 - 0.5, s * (cz + 0.45), 0.01);
+    for (let k = 0; k < 3; k++) box(0.42, 0.012, 0.18, silver, 0.95, 0.63 + k * 0.32, s * 0.72, 0);
+    // radiator grille mesh on the nose sides
+    box(0.03, 0.34, 0.02, steel, 4.0, 1.42, s * 0.44, 0.005);
+  }
+
   // wheels
   const wheels: THREE.Object3D[] = [];
   for (const s of [-1, 1]) {
     const r = agWheel(1.05, 0.7);
     r.g.position.set(0, 1.05, s * 1.03);
-    tyreFace(r.spin, 1.05, 0.7, s);
     add(r.g);
     wheels.push(r.spin);
     const f = agWheel(0.8, 0.54);
     f.g.position.set(2.95, 0.8, s * 1.0);
-    tyreFace(f.spin, 0.8, 0.54, s);
     add(f.g);
     wheels.push(f.spin);
   }
