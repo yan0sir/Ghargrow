@@ -1151,8 +1151,8 @@ export function buildAxion(): Machine {
   };
 
   // chassis / engine block / fuel tank & steps
-  box(3.5, 0.32, 0.72, steel, 1.85, 0.92, 0, 0.03);
-  box(1.0, 0.45, 0.6, black, 2.6, 0.75, 0, 0.05);
+  box(3.1, 0.32, 0.72, steel, 1.65, 0.92, 0, 0.03);
+  box(1.0, 0.45, 0.6, black, 2.35, 0.75, 0, 0.05);
   for (const s of [-1, 1]) {
     // open step ladder: two black stringers, three treads with silver plates, side guard behind
     for (const x of [0.7, 1.2]) box(0.05, 1.05, 0.06, black, x, 1.02, s * 0.74, 0.015);
@@ -1163,33 +1163,33 @@ export function buildAxion(): Machine {
   // hood: sculpted side profile, extruded and bevelled
   const hp = new THREE.Shape();
   hp.moveTo(1.3, 1.12);
-  hp.lineTo(3.8, 1.12);
-  hp.quadraticCurveTo(4.0, 1.14, 4.0, 1.34);
-  hp.lineTo(3.98, 1.62);
-  hp.quadraticCurveTo(3.94, 1.86, 3.6, 1.9);
-  hp.quadraticCurveTo(2.4, 2.06, 1.3, 2.2);
+  hp.lineTo(3.42, 1.12);
+  hp.quadraticCurveTo(3.62, 1.14, 3.62, 1.34);
+  hp.lineTo(3.6, 1.7);
+  hp.quadraticCurveTo(3.56, 1.96, 3.22, 2.0);
+  hp.quadraticCurveTo(2.3, 2.1, 1.3, 2.2);
   hp.closePath();
   const hoodGeo = new THREE.ExtrudeGeometry(hp, { depth: 0.94, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 5, curveSegments: 16 });
   hoodGeo.translate(0, 0, -0.47);
   const hood = add(new THREE.Mesh(hoodGeo, lime));
   hood.castShadow = true;
   // black grille nose with four round lights
-  box(0.12, 0.5, 0.86, black, 4.02, 1.45, 0, 0.06);
+  box(0.12, 0.66, 0.9, black, 3.64, 1.52, 0, 0.06);
   for (const z of [-0.33, -0.17, 0.17, 0.33]) {
     const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d0, emissiveIntensity: 0.6, roughness: 0.1 })));
     l.rotation.z = Math.PI / 2;
-    l.position.set(4.09, 1.56, z);
+    l.position.set(3.71, 1.3, z);
   }
-  box(0.62, 0.3, 1.04, black, 3.62, 1.2, 0, 0.05); // lower front panel
+  box(0.5, 0.3, 1.04, black, 3.3, 1.2, 0, 0.05); // lower front panel
   // side vents, badge and black lower hood band on both sides
   const vents = ventTexture();
   const plate = badge("AXION", "820");
   for (const s of [-1, 1]) {
     void vents;
-    box(0.5, 0.4, 0.02, black, 2.88, 1.74, s * 0.552, 0.01).rotation.z = -0.12; // recess
-    for (let k = 0; k < 8; k++) box(0.032, 0.44, 0.04, lime, 2.64 + k * 0.062, 1.74 + k * 0.01, s * 0.566, 0.012).rotation.z = -0.18;
+    box(0.46, 0.4, 0.02, black, 2.56, 1.76, s * 0.552, 0.01).rotation.z = -0.12; // recess
+    for (let k = 0; k < 8; k++) box(0.032, 0.44, 0.04, lime, 2.36 + k * 0.056, 1.76 + k * 0.01, s * 0.566, 0.012).rotation.z = -0.18;
     const b = add(new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.36), plate));
-    b.position.set(2.18, 1.76, s * 0.557);
+    b.position.set(1.9, 1.78, s * 0.557);
     b.rotation.y = s < 0 ? Math.PI : 0;
   }
 
@@ -1229,7 +1229,7 @@ export function buildAxion(): Machine {
   }
 
   // front weight block + rear linkage
-  box(0.24, 0.34, 0.5, steel, 4.15, 1.0, 0, 0.03);
+  box(0.24, 0.34, 0.5, steel, 3.77, 1.0, 0, 0.03);
   for (const s of [-1, 1]) add(rod(v3(-0.25, 0.9, s * 0.35), v3(-0.75, 0.55, s * 0.42), 0.04, steel));
   add(rod(v3(-0.25, 1.35, 0), v3(-0.75, 1.0, 0), 0.035, steel));
 
@@ -1240,25 +1240,25 @@ export function buildAxion(): Machine {
   for (const s of [-1, 1]) {
     // black front side panel of the bonnet (the big dark "eye" behind the nose)
     const eye = new THREE.Shape();
-    eye.moveTo(3.96, 1.3);
-    eye.quadraticCurveTo(3.4, 1.24, 3.2, 1.5);
-    eye.quadraticCurveTo(3.08, 1.8, 3.22, 1.9);
-    eye.quadraticCurveTo(3.6, 1.86, 3.84, 1.8);
-    eye.quadraticCurveTo(3.97, 1.7, 3.97, 1.5);
+    eye.moveTo(3.6, 1.28);
+    eye.quadraticCurveTo(3.0, 1.22, 2.84, 1.5);
+    eye.quadraticCurveTo(2.74, 1.88, 2.9, 1.96);
+    eye.quadraticCurveTo(3.28, 1.94, 3.5, 1.88);
+    eye.quadraticCurveTo(3.61, 1.76, 3.61, 1.5);
     eye.closePath();
     const ep = add(new THREE.Mesh(new THREE.ShapeGeometry(eye, 12), black));
     ep.position.z = s * 0.56;
     if (s < 0) ep.rotation.y = Math.PI, (ep.position.x = 0), ep.scale.set(-1, 1, 1);
     // black swoosh band along the lower bonnet
     {
-      const c = new THREE.CatmullRomCurve3([v3(3.25, 1.28, s * 0.56), v3(2.7, 1.42, s * 0.565), v3(2.1, 1.5, s * 0.565), v3(1.45, 1.56, s * 0.56)]);
+      const c = new THREE.CatmullRomCurve3([v3(2.95, 1.28, s * 0.56), v3(2.5, 1.4, s * 0.565), v3(2.0, 1.5, s * 0.565), v3(1.45, 1.56, s * 0.56)]);
       const sw = add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.028, 8), black));
       sw.scale.z = 1;
     }
     // headlights in the bonnet sides
     const hl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16), lamp));
     hl.rotation.x = Math.PI / 2;
-    hl.position.set(3.88, 1.42, s * 0.56);
+    hl.position.set(3.5, 1.4, s * 0.56);
     // amber side marker by the cab front pillar
     box(0.06, 0.1, 0.05, amber, cx1 + 0.02, 2.0, s * (cz + 0.05), 0.01);
     // grab rail beside the door and a ladder with rails down to the step
@@ -1288,11 +1288,11 @@ export function buildAxion(): Machine {
   box(cx1 - cx0 - 0.1, 0.05, 0.05, black, (cx0 + cx1) / 2, cy0 + 0.95, cz - 0.03, 0.01);
   // front three-point linkage: silver arms and top link ahead of the weight
   for (const s of [-1, 1]) {
-    add(rod(v3(4.2, 0.85, s * 0.3), v3(4.62, 0.7, s * 0.34), 0.04, silver));
-    box(0.08, 0.22, 0.06, silver, 4.63, 0.78, s * 0.34, 0.02);
+    add(rod(v3(3.82, 0.85, s * 0.3), v3(4.24, 0.7, s * 0.34), 0.04, silver));
+    box(0.08, 0.22, 0.06, silver, 4.25, 0.78, s * 0.34, 0.02);
   }
-  add(rod(v3(4.3, 1.25, 0), v3(4.65, 1.05, 0), 0.035, silver));
-  box(0.1, 0.36, 0.22, steel, 4.52, 1.0, 0, 0.03);
+  add(rod(v3(3.92, 1.25, 0), v3(4.27, 1.05, 0), 0.035, silver));
+  box(0.1, 0.36, 0.22, steel, 4.14, 1.0, 0, 0.03);
   // black fuel tank under the cab door side
   const tank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 24), black));
   tank.position.set(1.55, 1.05, 0.55);
@@ -1333,7 +1333,7 @@ export function buildAxion(): Machine {
     box(0.02, 0.3, 0.13, glass, cx1 + 0.095, cy1 - 0.5, s * (cz + 0.45), 0.01);
     for (let k = 0; k < 3; k++) box(0.42, 0.012, 0.18, silver, 0.95, 0.63 + k * 0.32, s * 0.72, 0);
     // radiator grille mesh on the nose sides
-    box(0.03, 0.34, 0.02, steel, 4.0, 1.42, s * 0.44, 0.005);
+    box(0.03, 0.4, 0.02, steel, 3.62, 1.5, s * 0.44, 0.005);
   }
 
   // wheels
@@ -1343,6 +1343,11 @@ export function buildAxion(): Machine {
     r.g.position.set(0, 1.05, s * 1.03);
     add(r.g);
     wheels.push(r.spin);
+    // dual rear wheel bolted outboard, as on the working machine
+    const r2 = agWheel(1.05, 0.66);
+    r2.g.position.set(0, 1.05, s * 1.75);
+    add(r2.g);
+    wheels.push(r2.spin);
     const f = agWheel(0.8, 0.54);
     f.g.position.set(2.95, 0.8, s * 1.0);
     add(f.g);

@@ -270,7 +270,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     const contact = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false }));
     contact.rotation.x = -Math.PI / 2;
     contact.position.y = 0.01;
-    axion.group.position.set(-1.85, 0, 0); // centre the 4.5 m body on the turntable
+    axion.group.position.set(-1.55, 0, 0); // centre the body on the turntable
     turntable.add(axion.group);
     turntable.add(contact);
 
@@ -304,18 +304,45 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       (hood as THREE.Mesh).material = hoodMat;
     }
 
+    // exploded view: every component gets its own float-out direction (bonnet up, cab higher, wheels out, linkages fore/aft)
+    type Part = { o: THREE.Object3D; base: THREE.Vector3; off: THREE.Vector3; ph: number };
+    const parts: Part[] = [];
+    const wheelGroups = new Set(axion.wheels.map((w) => w.parent!));
+    [...axion.group.children].forEach((o, n) => {
+      let off: THREE.Vector3;
+      if (o === cab) off = v3(-0.35, 1.75, 0);
+      else if (wheelGroups.has(o)) {
+        const z = o.position.z;
+        off = v3(o.position.x < 1 ? -0.5 : 0.5, 0.12, Math.sign(z) * (Math.abs(z) > 1.4 ? 1.75 : 0.95));
+      } else {
+        const m = o as THREE.Mesh;
+        if (!m.geometry) return;
+        m.updateMatrix();
+        m.geometry.computeBoundingBox();
+        box3.copy(m.geometry.boundingBox!).applyMatrix4(m.matrix).getCenter(ctr);
+        if (ctr.x > 3.7 && ctr.y < 1.2) off = v3(1.0, -0.05, 0); // front linkage + weight
+        else if (ctr.x < -0.15) off = v3(-0.9, 0, 0); // rear linkage
+        else if (Math.abs(ctr.z) > 0.85) off = v3(0, 0.45, Math.sign(ctr.z) * 0.6); // fenders
+        else if (ctr.y > 1.15 && ctr.x > 1.35) off = v3(0.6, 0.7, 0); // bonnet with its trim
+        else if (Math.abs(ctr.z) > 0.6 && ctr.y < 1.6) off = v3(0, -0.04, Math.sign(ctr.z) * 0.35); // steps
+        else off = v3(0, 0, 0); // chassis is the anchor
+      }
+      parts.push({ o, base: o.position.clone(), off, ph: n * 0.7 });
+    });
+    let shownAt = still ? -10 : -1; // time the section first came on screen
+
     // x-ray parts, added in the model's own coordinates
     const glow = (c: number) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0, roughness: 0.3, metalness: 0.4, transparent: true, opacity: 0 });
     const cylMat = glow(0xffb547);
     const cylinders: THREE.Mesh[] = [];
     for (let i = 0; i < 6; i++) {
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.42, 24), cylMat);
-      c.position.set(1.75 + i * 0.32, 1.52, 0);
+      c.position.set(1.7 + i * 0.28, 1.52, 0);
       axion.group.add(c);
       cylinders.push(c);
     }
-    const block = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.3, 0.42), glow(0x7aa83f));
-    block.position.set(2.55, 1.22, 0);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.3, 0.42), glow(0x7aa83f));
+    block.position.set(2.4, 1.22, 0);
     axion.group.add(block);
 
     const gearMat = glow(0xc6f35c);
@@ -469,26 +496,23 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         e2 = near(2),
         e3 = near(3),
         e4 = near(4);
-      // "take it out": each part lifts or slides clear of the machine at its chapter, then settles back
-      const out = (e: number) => smooth(clamp(e * 1.4)); // reaches full extraction a little before the chapter peak
-      const o1 = out(e1),
-        o2 = out(e2),
-        o3 = out(e3),
-        o4 = out(e4);
-      if (hood) {
-        (hood as THREE.Mesh).position.y = o1 * 1.5;
-        (hood as THREE.Mesh).rotation.z = o1 * 0.12;
-      }
+      const o2 = smooth(clamp(e2 * 1.4)); // gear set fans out at its chapter
+      // exploded view: components drift apart once the section is on screen, then keep floating
+      if (shownAt < 0 && shownAt > -5) shownAt = time;
+      const E = smooth(clamp((time - shownAt - 0.4) / 1.8));
+      parts.forEach((pt) => {
+        pt.o.position.copy(pt.base).addScaledVector(pt.off, E);
+        pt.o.position.y += Math.sin(time * 1.1 + pt.ph) * 0.045 * E;
+      });
       if (hoodMat) {
         hoodMat.opacity = 1;
         hoodMat.depthWrite = true;
       }
       cylinders.forEach((c, n) => {
         const fire = 0.5 + 0.5 * Math.sin(time * 9 - n * 1.9);
-        c.position.y = 1.52 + o1 * 0.75 + fire * 0.05 * e1;
+        c.position.y = 1.52 + fire * 0.05 * e1;
       });
-      block.position.y = 1.22 + o1 * 0.75;
-      cylMat.opacity = e1;
+            cylMat.opacity = e1;
       cylMat.emissiveIntensity = e1 * (0.6 + 0.4 * Math.sin(time * 9));
       (block.material as THREE.MeshStandardMaterial).opacity = e1 * 0.85;
       gearMat.opacity = e2;
@@ -497,14 +521,16 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         g.rotation.z = time * (n % 2 ? -2.6 : 1.8) * (n === 1 ? 1.5 : 1);
         g.position.z = 0.72 + o2 * (1.2 + n * 0.25); // gear set fans out to the side
       });
-      arms.position.x = -0.3 - o3 * 1.1; // linkage pulls out behind
+      arms.position.x = -0.3 - E * 0.9; // floats out with the rear linkage
       arms.rotation.z = -0.15 - e3 * (0.35 + 0.08 * Math.sin(time * 2));
       weightMat.opacity = e3;
       weightMat.emissiveIntensity = e3 * 0.4;
-      cab.position.y = o4 * 1.35; // cab lifts off, showing the four suspension points
       springMat.opacity = e4;
       springMat.emissiveIntensity = e4 * (0.5 + 0.5 * Math.sin(time * 5));
-      springs.forEach((s, n) => s.scale.setScalar(1 + e4 * 0.25 * Math.sin(time * 5 + n)));
+      springs.forEach((s, n) => {
+        s.position.y = 1.6 + E * 0.7;
+        s.scale.setScalar(1 + e4 * 0.25 * Math.sin(time * 5 + n));
+      });
       axion.wheels.forEach((w) => (w.rotation.z -= dt * 0.6 * (1 - e3)));
 
       // pins: only the active chapter's label shows
