@@ -10,21 +10,22 @@ import { useState } from "react";
 type Item = { key: string; title: string; stat: string; body: string; image: string };
 
 const STEP = 13; // degrees between titles
-const R = 520; // arc radius in px, centre to the left of the list
+const R = 460; // arc radius in px, centre to the left of the list
 
 export function ArcList({ items, accent }: { items: Item[]; accent: string }) {
   const [active, setActive] = useState(0);
   const cur = items[active];
 
   return (
-    <div className="grid items-center gap-10 md:grid-cols-[minmax(0,420px)_1fr] md:gap-16">
-      <div className="relative aspect-[4/5] max-h-[460px] overflow-hidden rounded-[14px]">
+    <div className="grid items-center gap-10 md:grid-cols-[1fr_380px_1fr] md:gap-12">
+      <div aria-hidden className="hidden md:block" />
+      <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] overflow-hidden rounded-[14px]">
         {items.map((it, i) => (
-          <Image key={it.key} src={it.image} alt="" fill sizes="(max-width:768px) 92vw, 420px" className={`object-cover transition-opacity duration-700 ${i === active ? "opacity-100" : "opacity-0"}`} />
+          <Image key={it.key} src={it.image} alt="" fill sizes="(max-width:768px) 92vw, 380px" className={`object-cover transition-opacity duration-700 ${i === active ? "opacity-100" : "opacity-0"}`} />
         ))}
       </div>
 
-      <div dir="ltr" className="relative h-[380px] overflow-hidden md:h-[460px]">
+      <div dir="ltr" className="relative h-[420px] overflow-hidden md:h-[600px]">
         <ul>
           {items.map((it, i) => {
             const on = i === active;
