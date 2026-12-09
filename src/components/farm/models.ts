@@ -1145,6 +1145,65 @@ export function buildAxion(): Machine {
   for (const s of [-1, 1]) add(rod(v3(-0.25, 0.9, s * 0.35), v3(-0.75, 0.55, s * 0.42), 0.04, steel));
   add(rod(v3(-0.25, 1.35, 0), v3(-0.75, 1.0, 0), 0.035, steel));
 
+  // --- details from the studio photo ---
+  const amber = new THREE.MeshStandardMaterial({ color: 0xff8a1a, emissive: 0xff6a00, emissiveIntensity: 0.35, roughness: 0.3 });
+  const lamp = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d0, emissiveIntensity: 0.5, roughness: 0.1 });
+  const orange = new THREE.MeshStandardMaterial({ color: 0xe0561f, roughness: 0.45, metalness: 0.3 });
+  for (const s of [-1, 1]) {
+    // black front side panel of the bonnet (the big dark "eye" behind the nose)
+    const eye = new THREE.Shape();
+    eye.moveTo(3.95, 1.25);
+    eye.quadraticCurveTo(3.4, 1.2, 3.15, 1.55);
+    eye.quadraticCurveTo(3.1, 1.95, 3.6, 2.02);
+    eye.lineTo(3.93, 1.95);
+    eye.closePath();
+    const ep = add(new THREE.Mesh(new THREE.ShapeGeometry(eye, 12), black));
+    ep.position.z = s * 0.56;
+    if (s < 0) ep.rotation.y = Math.PI, (ep.position.x = 0), ep.scale.set(-1, 1, 1);
+    // black swoosh band along the lower bonnet
+    box(2.3, 0.07, 0.02, black, 2.55, 1.34, s * 0.555, 0.01).rotation.z = 0.05;
+    // headlights in the bonnet sides
+    const hl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16), lamp));
+    hl.rotation.x = Math.PI / 2;
+    hl.position.set(3.88, 1.42, s * 0.56);
+    // amber side marker by the cab front pillar
+    box(0.06, 0.1, 0.05, amber, cx1 + 0.02, 2.0, s * (cz + 0.05), 0.01);
+    // grab rail beside the door and a ladder with rails down to the step
+    add(rod(v3(cx1 - 0.18, 1.9, s * (cz + 0.05)), v3(cx1 - 0.18, 2.75, s * (cz + 0.05)), 0.018, black));
+    for (const dx of [0.72, 1.18]) add(rod(v3(dx, 0.55, s * 0.74), v3(dx, 1.55, s * 0.74), 0.018, steel));
+    // orange cab-suspension springs at the cab corners
+    for (const x of [cx0 + 0.15, cx1 - 0.15]) {
+      const sp = add(new THREE.Mesh(new THREE.TorusKnotGeometry(0.05, 0.012, 32, 6, 1, 4), orange));
+      sp.position.set(x, cy0 - 0.02, s * (cz - 0.12));
+      sp.rotation.x = Math.PI / 2;
+    }
+    // front fender stays
+    add(rod(v3(3.25, 1.12, s * 0.52), v3(3.1, 1.22, s * 0.92), 0.025, black));
+    // black lip on the rear fender edge
+    const lip = add(fender(1.1, 0.025, Math.PI * 0.06, Math.PI * 0.86, 0.1, black));
+    lip.position.set(0, 0.92, s * 1.31);
+    // rear wipers
+    add(rod(v3(cx0 - 0.01, cy0 + 0.6, s * 0.2), v3(cx0 - 0.01, cy0 + 1.0, s * 0.05), 0.01, black));
+  }
+  // roof: front lamps in the light bar, AXION sign, door window frame bar
+  for (const z of [-0.5, -0.3, 0.3, 0.5]) {
+    const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), lamp));
+    l.rotation.z = Math.PI / 2;
+    l.position.set(cx1 + 0.19, cy1 + 0.05, z);
+  }
+  box(0.04, 0.09, 0.4, white, cx1 + 0.19, cy1 + 0.05, 0, 0.01);
+  box(cx1 - cx0 - 0.1, 0.05, 0.05, black, (cx0 + cx1) / 2, cy0 + 0.95, cz - 0.03, 0.01);
+  // front three-point linkage: silver arms and top link ahead of the weight
+  for (const s of [-1, 1]) {
+    add(rod(v3(4.2, 0.85, s * 0.3), v3(4.62, 0.7, s * 0.34), 0.04, silver));
+    box(0.08, 0.22, 0.06, silver, 4.63, 0.78, s * 0.34, 0.02);
+  }
+  add(rod(v3(4.3, 1.25, 0), v3(4.65, 1.05, 0), 0.035, silver));
+  box(0.1, 0.36, 0.22, steel, 4.52, 1.0, 0, 0.03);
+  // black fuel tank under the cab door side
+  const tank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 24), black));
+  tank.position.set(1.55, 1.05, 0.55);
+
   // wheels
   const wheels: THREE.Object3D[] = [];
   for (const s of [-1, 1]) {
