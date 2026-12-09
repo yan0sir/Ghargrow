@@ -137,7 +137,7 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
           </li>
         ))}
       </ul>
-      {/* scrollbar: thin rule with an olive thumb; click or drag to scroll */}
+      {/* scrollbar as a field: a tractor drives to the scroll position, the sown rows trail behind it; click or drag to scroll */}
       <div
         ref={track}
         role="presentation"
@@ -145,13 +145,42 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
         onPointerMove={scrub}
         onPointerUp={endScrub}
         onPointerCancel={endScrub}
-        className="group relative mt-2 h-5 cursor-pointer touch-none"
+        className="relative mt-4 h-9 cursor-pointer touch-none"
       >
-        <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-ink-900/15" />
+        {/* unsown field */}
+        <div className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-[3px] bg-[#6b5437]" />
+        {/* sown trail: dark furrows with pale seed lines, from the start up to the tractor */}
         <div
-          className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-[height] group-hover:h-[5px]"
-          style={{ background: olive, width: `${bar.w * 100}%`, insetInlineStart: `${bar.x * 100}%` }}
+          className="absolute start-0 top-1/2 h-5 -translate-y-1/2 rounded-s-[3px] transition-[width] duration-150 ease-out"
+          style={{
+            width: `${(bar.x + bar.w) * 100}%`,
+            background: "repeating-linear-gradient(to bottom, #2f2416 0 2px, #4a3a26 2px 3.5px, #8f7a58 3.5px 4.5px, #4a3a26 4.5px 5px)",
+          }}
         />
+        <svg
+          viewBox="-160 -60 166 120"
+          className="pointer-events-none absolute top-1/2 h-9 w-auto -translate-x-full -translate-y-1/2 transition-[inset-inline-start] duration-150 ease-out rtl:translate-x-full rtl:-scale-x-100"
+          style={{ insetInlineStart: `${(bar.x + bar.w) * 100}%` }}
+          aria-hidden
+        >
+          <rect x="-152" y="-50" width="10" height="100" rx="2" fill="#c8342a" />
+          {[-42, -30, -18, -6, 6, 18, 30, 42].map((y) => (
+            <rect key={y} x="-158" y={y - 3.5} width="10" height="7" rx="1.5" fill="#f1c21b" />
+          ))}
+          <rect x="-140" y="-22" width="28" height="44" rx="3" fill="#e0561f" />
+          <rect x="-112" y="-3" width="22" height="6" fill="#2b2b2b" />
+          {[-1, 1].map((sd) => (
+            <g key={sd}>
+              <rect x="-88" y={sd > 0 ? 20 : -38} width="34" height="18" rx="4" fill="#111" />
+              <rect x="-88" y={sd > 0 ? 39 : -57} width="34" height="16" rx="4" fill="#1b1b1b" />
+              <rect x="-26" y={sd > 0 ? 22 : -34} width="22" height="12" rx="3" fill="#111" />
+            </g>
+          ))}
+          <rect x="-90" y="-20" width="88" height="40" rx="9" fill="#aabf12" />
+          <rect x="-28" y="-15" width="27" height="30" rx="7" fill="#c2d63a" />
+          <rect x="-82" y="-22" width="40" height="44" rx="7" fill="#f6f6f2" />
+          <circle cx="-76" cy="-16" r="3" fill="#ff9a1a" />
+        </svg>
       </div>
       </div>
     </div>
