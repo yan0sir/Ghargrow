@@ -305,12 +305,16 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     }
 
     // exploded view: every component gets its own float-out direction (bonnet up, cab higher, wheels out, linkages fore/aft)
-    type Part = { o: THREE.Object3D; base: THREE.Vector3; off: THREE.Vector3; ph: number };
+    type Part = { o: THREE.Object3D; base: THREE.Vector3; off: THREE.Vector3; ph: number; ch: number };
     const parts: Part[] = [];
     const wheelGroups = new Set(axion.wheels.map((w) => w.parent!));
     [...axion.group.children].forEach((o, n) => {
       let off: THREE.Vector3;
-      if (o === cab) off = v3(-0.35, 1.75, 0);
+      let ch = 0; // chapter whose highlight explodes this part (0 = stays put)
+      if (o === cab) {
+        off = v3(0, 1.35, 0);
+        ch = 4;
+      }
       else if (wheelGroups.has(o)) {
         const z = o.position.z;
         off = v3(o.position.x < 1 ? -0.5 : 0.5, 0.12, Math.sign(z) * (Math.abs(z) > 1.4 ? 1.75 : 0.95));
@@ -320,16 +324,23 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         m.updateMatrix();
         m.geometry.computeBoundingBox();
         box3.copy(m.geometry.boundingBox!).applyMatrix4(m.matrix).getCenter(ctr);
-        if (ctr.x > 3.7 && ctr.y < 1.2) off = v3(1.0, -0.05, 0); // front linkage + weight
-        else if (ctr.x < -0.15) off = v3(-0.9, 0, 0); // rear linkage
-        else if (Math.abs(ctr.z) > 0.85) off = v3(0, 0.45, Math.sign(ctr.z) * 0.6); // fenders
-        else if (ctr.y > 1.15 && ctr.x > 1.35) off = v3(0.6, 0.7, 0); // bonnet with its trim
-        else if (Math.abs(ctr.z) > 0.6 && ctr.y < 1.6) off = v3(0, -0.04, Math.sign(ctr.z) * 0.35); // steps
-        else off = v3(0, 0, 0); // chassis is the anchor
+        if (ctr.x > 3.7 && ctr.y < 1.2) {
+          off = v3(1.0, -0.05, 0); // front linkage + weight
+          ch = 3;
+        }
+        else if (ctr.x < -0.15) {
+          off = v3(-1.1, 0, 0); // rear linkage
+          ch = 3;
+        }
+        else if (Math.abs(ctr.z) > 0.85) off = v3(0, 0, 0); // fenders stay on the machine
+        else if (ctr.y > 1.15 && ctr.x > 1.35) {
+          off = v3(0.25, 1.5, 0); // bonnet with its trim
+          ch = 1;
+        }
+        else off = v3(0, 0, 0); // everything else stays assembled
       }
-      parts.push({ o, base: o.position.clone(), off, ph: n * 0.7 });
+      parts.push({ o, base: o.position.clone(), off, ph: n * 0.7, ch });
     });
-    let shownAt = still ? -10 : -1; // time the section first came on screen
 
     // x-ray parts, added in the model's own coordinates
     const glow = (c: number) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0, roughness: 0.3, metalness: 0.4, transparent: true, opacity: 0 });
@@ -496,11 +507,12 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         e2 = near(2),
         e3 = near(3),
         e4 = near(4);
-      const o2 = smooth(clamp(e2 * 1.4)); // gear set fans out at its chapter
-      // exploded view: components drift apart once the section is on screen, then keep floating
-      if (shownAt < 0 && shownAt > -5) shownAt = time;
-      const E = smooth(clamp((time - shownAt - 0.4) / 1.8));
+      // the highlighted chapter's parts explode out of the assembled machine, float, then settle back
+      const out = (e: number) => smooth(clamp(e * 1.4));
+      const outs = [0, out(e1), out(e2), out(e3), out(e4)];
+      const o2 = outs[2];
       parts.forEach((pt) => {
+        const E = outs[pt.ch];
         pt.o.position.copy(pt.base).addScaledVector(pt.off, E);
         pt.o.position.y += Math.sin(time * 1.1 + pt.ph) * 0.045 * E;
       });
@@ -521,14 +533,14 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         g.rotation.z = time * (n % 2 ? -2.6 : 1.8) * (n === 1 ? 1.5 : 1);
         g.position.z = 0.72 + o2 * (1.2 + n * 0.25); // gear set fans out to the side
       });
-      arms.position.x = -0.3 - E * 0.9; // floats out with the rear linkage
+      arms.position.x = -0.3 - outs[3] * 1.1; // floats out with the rear linkage
       arms.rotation.z = -0.15 - e3 * (0.35 + 0.08 * Math.sin(time * 2));
       weightMat.opacity = e3;
       weightMat.emissiveIntensity = e3 * 0.4;
       springMat.opacity = e4;
       springMat.emissiveIntensity = e4 * (0.5 + 0.5 * Math.sin(time * 5));
       springs.forEach((s, n) => {
-        s.position.y = 1.6 + E * 0.7;
+        s.position.y = 1.6 + outs[4] * 0.7;
         s.scale.setScalar(1 + e4 * 0.25 * Math.sin(time * 5 + n));
       });
       axion.wheels.forEach((w) => (w.rotation.z -= dt * 0.6 * (1 - e3)));
