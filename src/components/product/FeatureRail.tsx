@@ -9,8 +9,9 @@ type Item = { key: string; title: string; body: string; image: string };
 export function FeatureRail({ items, olive, labels, title }: { items: Item[]; olive: string; labels: { prev: string; next: string }; title: string }) {
   const rail = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
-  const [bar, setBar] = useState({ w: 1, x: 0 }); // scrollbar thumb: width and offset as fractions of the track
   const track = useRef<HTMLDivElement>(null);
+  const trail = useRef<HTMLDivElement>(null);
+  const tractor = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const el = rail.current!;
@@ -25,9 +26,21 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
       }
       const max = el.scrollWidth - el.clientWidth;
       const x = Math.abs(el.scrollLeft); // RTL scrolls negative
-      setEdge({ start: x < 4, end: x > max - 4 });
-      const w = el.clientWidth / el.scrollWidth;
-      setBar({ w, x: max > 0 ? (x / max) * (1 - w) : 0 });
+      const start = x < 4,
+        end = x > max - 4;
+      setEdge((e) => (e.start === start && e.end === end ? e : { start, end }));
+      // field scrollbar, written straight to the DOM (no re-render): the tractor starts at the far left and
+      // drives to the far right as the rail scrolls; the sown trail runs from the start up to it
+      const t = track.current,
+        tr = tractor.current;
+      if (t && tr && trail.current) {
+        const p = max > 0 ? Math.min(1, x / max) : 0;
+        const tw = tr.getBoundingClientRect().width;
+        const head = tw + p * (t.clientWidth - tw);
+        const rtl = getComputedStyle(el).direction === "rtl";
+        tr.style.transform = `translate3d(${(rtl ? -1 : 1) * (head - tw)}px, -50%, 0)${rtl ? " scaleX(-1)" : ""}`;
+        trail.current.style.width = `${head - tw * 0.95}px`;
+      }
     };
     // mouse wheel / trackpad: vertical scrolling moves the rail sideways until it reaches an end
     const onWheel = (e: WheelEvent) => {
@@ -37,8 +50,13 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
       if ((d > 0 && x >= max - 2) || (d < 0 && x <= 2)) return; // let the page carry on
       e.preventDefault();
       const rtl = getComputedStyle(el).direction === "rtl";
+      // snapping fights small wheel steps (the rail stutters), so free-scroll while the wheel turns and snap when it stops
+      el.style.scrollSnapType = "none";
       el.scrollLeft += d * (rtl ? -1 : 1);
+      window.clearTimeout(snapT);
+      snapT = window.setTimeout(() => (el.style.scrollSnapType = ""), 180);
     };
+    let snapT = 0;
     // drag with the mouse to scroll
     let down = false,
       sx = 0,
@@ -95,7 +113,8 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
     let f = (e.clientX - r.left) / r.width;
     if (rtl) f = 1 - f;
     const max = el.scrollWidth - el.clientWidth;
-    const pos = Math.min(1, Math.max(0, (f - bar.w / 2) / (1 - bar.w || 1))) * max;
+    const tw = (tractor.current?.getBoundingClientRect().width ?? 0) / r.width;
+    const pos = Math.min(1, Math.max(0, (f - tw / 2) / (1 - tw || 1))) * max;
     el.style.scrollSnapType = "none";
     el.scrollLeft = rtl ? -pos : pos;
   };
@@ -151,16 +170,18 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
         <div className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-[3px] bg-[#6b5437]" />
         {/* sown trail: dark furrows with pale seed lines, from the start up to the tractor */}
         <div
-          className="absolute start-0 top-1/2 h-5 -translate-y-1/2 rounded-s-[3px] transition-[width] duration-150 ease-out"
+          ref={trail}
+          className="absolute start-0 top-1/2 h-5 -translate-y-1/2 rounded-s-[3px]"
           style={{
-            width: `${(bar.x + bar.w) * 100}%`,
+            width: 0,
             background: "repeating-linear-gradient(to bottom, #2f2416 0 2px, #4a3a26 2px 3.5px, #8f7a58 3.5px 4.5px, #4a3a26 4.5px 5px)",
           }}
         />
         <svg
+          ref={tractor}
           viewBox="-160 -60 166 120"
-          className="pointer-events-none absolute top-1/2 h-9 w-auto -translate-x-full -translate-y-1/2 transition-[inset-inline-start] duration-150 ease-out rtl:translate-x-full rtl:-scale-x-100"
-          style={{ insetInlineStart: `${(bar.x + bar.w) * 100}%` }}
+          className="pointer-events-none absolute start-0 top-1/2 h-9 w-auto will-change-transform"
+          style={{ transform: "translate3d(0, -50%, 0)" }}
           aria-hidden
         >
           <rect x="-152" y="-50" width="10" height="100" rx="2" fill="#c8342a" />
