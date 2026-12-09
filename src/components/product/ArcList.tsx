@@ -3,61 +3,51 @@
 import Image from "next/image";
 import { useState } from "react";
 
-/* Arc list: titles turn along an arc beside an image preview; picking one turns the arc until it faces the image. */
+/*
+ * Arc list: an image preview on one side, the titles on the other, laid along an arc whose centre sits behind the image.
+ * Picking a title turns the arc until that title is level beside the image; it gets a chevron and a short line under it.
+ */
 type Item = { key: string; title: string; stat: string; body: string; image: string };
 
-const STEP = 14; // degrees between titles on the rim
+const STEP = 13; // degrees between titles
+const R = 520; // arc radius in px, centre to the left of the list
 
 export function ArcList({ items, accent }: { items: Item[]; accent: string }) {
   const [active, setActive] = useState(0);
-  const turn = -active * STEP;
   const cur = items[active];
 
   return (
-    <div dir="ltr" className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
-      {/* tyre + titles */}
-      <div className="relative h-[440px] overflow-hidden md:h-[560px]">
-        <div className="absolute top-1/2 left-0 size-[520px] -translate-x-[62%] -translate-y-1/2 [--r:260px] md:size-[680px] md:[--r:340px]">
-          {/* the arc the titles ride on */}
-          <svg viewBox="-100 -100 200 200" className="absolute inset-0 size-full opacity-25" aria-hidden>
-            <circle r="99.5" fill="none" stroke="currentColor" strokeWidth=".4" />
-          </svg>
-          {/* titles on the rim, they roll with the tyre */}
-          <ul className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `rotate(${turn}deg)` }}>
-            {items.map((it, i) => {
-              const on = i === active;
-              return (
-                <li key={it.key} className="absolute top-1/2 left-1/2 origin-left" style={{ transform: `rotate(${i * STEP}deg)` }}>
-                  <button
-                    type="button"
-                    onClick={() => setActive(i)}
-                    onMouseEnter={() => setActive(i)}
-                    aria-pressed={on}
-                    className="block origin-left -translate-y-1/2 whitespace-nowrap ps-[calc(var(--r)+24px)] text-start transition-[opacity,color] duration-500"
-                    style={{ opacity: on ? 1 : 0.35, color: on ? accent : "currentColor" }}
-                  >
-                    <span className="text-[clamp(26px,3vw,44px)] leading-none font-medium tracking-[-0.02em]">{it.title}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+    <div className="grid items-center gap-10 md:grid-cols-[minmax(0,420px)_1fr] md:gap-16">
+      <div className="relative aspect-[4/5] max-h-[460px] overflow-hidden rounded-[14px]">
+        {items.map((it, i) => (
+          <Image key={it.key} src={it.image} alt="" fill sizes="(max-width:768px) 92vw, 420px" className={`object-cover transition-opacity duration-700 ${i === active ? "opacity-100" : "opacity-0"}`} />
+        ))}
       </div>
 
-      {/* preview */}
-      <div>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[8px]">
-          {items.map((it, i) => (
-            <Image key={it.key} src={it.image} alt="" fill sizes="(max-width:768px) 92vw, 44vw" className={`object-cover transition-opacity duration-700 ${i === active ? "opacity-100" : "opacity-0"}`} />
-          ))}
-        </div>
-        <div key={active} className="mt-5 flex items-baseline justify-between gap-4 border-b border-sand-50/25 pb-4">
-          <p className="text-[20px] font-medium">{cur.title}</p>
-          <p className="text-[20px] font-medium" style={{ color: accent }}>{cur.stat}</p>
-        </div>
-        <p key={`b${active}`} className="mt-4 min-h-[3em] text-[15px] leading-[1.5] text-sand-50/85">{cur.body}</p>
+      <div dir="ltr" className="relative h-[380px] overflow-hidden md:h-[460px]">
+        <ul>
+          {items.map((it, i) => {
+            const on = i === active;
+            const a = (i - active) * STEP;
+            return (
+              <li
+                key={it.key}
+                className="absolute top-1/2 left-10 transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.7,.2,1)]"
+                style={{ transform: `translateY(-50%) rotate(${a}deg)`, transformOrigin: `-${R}px 50%`, opacity: Math.abs(i - active) > 2 ? 0 : 1 }}
+              >
+                <button type="button" onClick={() => setActive(i)} onMouseEnter={() => setActive(i)} aria-pressed={on} className="relative block text-start">
+                  <span aria-hidden className={`absolute top-[0.55em] -left-8 text-[20px] leading-none transition-opacity duration-500 ${on ? "opacity-80" : "opacity-0"}`}>›</span>
+                  <span className="block text-[clamp(26px,2.6vw,40px)] leading-[1.05] font-medium tracking-[-0.02em] whitespace-nowrap transition-[color,opacity] duration-500" style={{ color: on ? accent : "currentColor", opacity: on ? 1 : 0.35 }}>
+                    {it.title}
+                  </span>
+                  <span className={`block overflow-hidden text-[15px] transition-all duration-500 ${on ? "mt-2 max-h-10 opacity-80" : "max-h-0 opacity-0"}`}>{it.stat}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
+      <p className="sr-only" aria-live="polite">{cur.title}: {cur.body}</p>
     </div>
   );
 }

@@ -418,7 +418,8 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       proj = new THREE.Vector3();
     const clock = new THREE.Clock();
     let raf = 0,
-      shown = -1;
+      shown = -1,
+      frozen = false;
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -445,7 +446,11 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k).multiplyScalar(0.7);
       tmpP.x += tiltX * 0.5;
       tmpP.y -= tiltY * 0.3;
-      const ease = 1 - Math.pow(0.0015, dt);
+      // leaving the section: finish the camera move at once and stop the heavy render so scrolling out stays smooth
+      const leaving = r.bottom < window.innerHeight - 2;
+      if (leaving && frozen) return;
+      frozen = leaving;
+      const ease = leaving ? 1 : 1 - Math.pow(0.0015, dt);
       camPos.lerp(tmpP, ease);
       camTgt.lerp(tmpT, ease);
       camera.position.copy(camPos);

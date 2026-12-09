@@ -74,12 +74,13 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 2. The difference: title + caps line, then three icon / figure / caps-note columns */}
       <section className="bg-[#f6f3ef]">
         <div className="wrap py-16 md:py-24">
-          <div className="grid items-center gap-10 md:grid-cols-2">
-            <div>
+          <div className="grid gap-10 md:grid-cols-3">
+            <div className="md:col-span-2">
               <h2 className="max-w-[12ch] text-[clamp(40px,4.4vw,68px)] leading-[1.02] font-medium tracking-[-0.035em]" style={{ color: OLIVE }}>{t.diffTitle}</h2>
               <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55]" style={{ color: OLIVE }}>{t.diffSub}</p>
             </div>
-            <Image src="/images/axion-lineart.webp" alt={`${p.name} line drawing`} width={1200} height={820} className="w-full max-w-[600px] justify-self-end mix-blend-multiply" />
+            {/* illustration: top lines up with the title, left edge with the third figure column */}
+            <Image src="/images/axion-lineart.webp" alt={`${p.name} line drawing`} width={1200} height={820} className="w-full self-start mix-blend-multiply" />
           </div>
           <dl className="mt-16 grid gap-12 md:mt-24 md:grid-cols-3 md:gap-10">
             {stats.slice(0, 3).map((s, i) => (
