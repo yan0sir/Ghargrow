@@ -961,13 +961,13 @@ export function agWheel(radius: number, width: number) {
   spin.add(lf);
   const SEG = 112;
   const rubber = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.92 });
-  const h = radius * 0.085; // lug height
+  const h = radius * 0.1; // lug height
   const Rb = radius - h; // tread base
   const ri = radius * 0.58; // rim seat
   const d = new THREE.Object3D();
 
   // tread band
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(Rb, Rb, width * 0.74, SEG, 1, true), rubber);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(Rb + 0.01, Rb + 0.01, width * 0.8, SEG, 1, true), rubber);
   lf.add(band);
   // sidewalls: bulged lathe profile, bead → shoulder, with raised lettering
   for (const s of [-1, 1]) {
@@ -997,12 +997,12 @@ export function agWheel(radius: number, width: number) {
   }
 
   // chevron lugs: tall angled bars across each half of the tread, wrapping over the shoulder onto the sidewall
-  const N = Math.max(10, Math.round(radius * 22));
+  const N = Math.max(10, Math.round(radius * 21));
   const ang = 0.62;
-  const len = width * 0.58;
-  const thick = radius * 0.075;
+  const len = width * 0.62;
+  const thick = radius * 0.135;
   const lugGeo = new RoundedBoxGeometry(h + 0.02, thick, len, 2, Math.min(0.02, h * 0.3));
-  const shGeo = new RoundedBoxGeometry(radius * 0.17, thick * 0.95, h * 0.75, 2, Math.min(0.018, h * 0.25));
+  const shGeo = new RoundedBoxGeometry(radius * 0.2, thick, h * 0.9, 2, Math.min(0.02, h * 0.25));
   const lug = new THREE.InstancedMesh(lugGeo, rubber, N * 2);
   const sh = new THREE.InstancedMesh(shGeo, rubber, N * 2);
   const da = -(Math.sin(ang) * len) / 2 / Rb;
@@ -1017,8 +1017,8 @@ export function agWheel(radius: number, width: number) {
     lug.setMatrixAt(i, d.matrix);
     // shoulder block at the lug's outer end, lying on the sidewall
     const a2 = a + da;
-    const rs = Rb - radius * 0.06;
-    d.position.set(Math.cos(a2) * rs, Math.sin(a2) * rs, half * (width * 0.4 + h * 0.15));
+    const rs = Rb - radius * 0.07;
+    d.position.set(Math.cos(a2) * rs, Math.sin(a2) * rs, half * (width * 0.41 + h * 0.2));
     d.rotation.set(0, 0, a2);
     d.updateMatrix();
     sh.setMatrixAt(i, d.matrix);
