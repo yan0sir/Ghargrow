@@ -19,6 +19,7 @@ import { SpecRecord } from "./SpecRecord";
  *  6. "drop / dissolve" split: photo left, big spec values right
  *  7. full-bleed closing banner, FAQ, related machines
  */
+import { TyreArcList } from "./TyreArcList";
 import { TractorLineArt } from "./TractorLineArt";
 
 const OLIVE = "#5b6b34";
@@ -138,20 +139,9 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
           <div className="wrap py-16 md:py-24">
             <h2 className="max-w-[16ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{t.builtTitle}</h2>
             <p className="mt-4 max-w-[480px] text-[17px] leading-[1.5] text-sand-50/85">{t.builtSub}</p>
-            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {p.apps.map((a) => (
-                <li key={a.stat} className="flex flex-col">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[8px]">
-                    <Image src={a.image} alt="" fill sizes="(max-width:640px) 92vw, 25vw" className="object-cover" />
-                  </div>
-                  <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-sand-50/25 pb-4">
-                    <p className="text-[20px] font-medium">{a.title[lang]}</p>
-                    <p className="text-[20px] font-medium text-[#d7e6a0]">{a.stat}</p>
-                  </div>
-                  <p className="mt-4 text-[15px] leading-[1.5] text-sand-50/85">{a.body[lang]}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-12">
+              <TyreArcList accent="#d7e6a0" items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], stat: a.stat, body: a.body[lang], image: a.image }))} />
+            </div>
           </div>
         </section>
       )}
