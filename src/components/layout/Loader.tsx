@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 
 /*
- * First-visit intro (once per session, ~2.2s, skippable by click):
+ * First-visit intro (once per session, ~4.5s, skippable by click):
  * a top-down tractor pulls a seed drill across the screen and leaves sown rows behind it.
  */
 const ROWS = [-42, -30, -18, -6, 6, 18, 30, 42]; // row offsets across the drill, in viewBox units
 const W = 1000;
+const S = 2.4; // rig scale: big enough to read as a tractor
+const CY = 200; // field centre line
 
 export function Loader() {
   const [show, setShow] = useState(false);
@@ -40,14 +42,14 @@ export function Loader() {
   useEffect(() => {
     if (!show) return;
     // drive: the rig crosses the field; the sown rows are uncovered up to the back of the drill
-    const s = { x: -60 };
+    const s = { x: -10 };
     const tw = gsap.to(s, {
-      x: W + 230,
-      duration: 2.1,
-      ease: "power1.inOut",
+      x: W + 160 * S + 20,
+      duration: 4.2,
+      ease: "sine.inOut",
       onUpdate: () => {
-        rig.current?.setAttribute("transform", `translate(${s.x.toFixed(1)} 130)`);
-        reveal.current?.setAttribute("width", Math.max(0, s.x - 150).toFixed(1));
+        rig.current?.setAttribute("transform", `translate(${s.x.toFixed(1)} ${CY}) scale(${S})`);
+        reveal.current?.setAttribute("width", Math.max(0, s.x - 150 * S).toFixed(1));
       },
       onComplete: exit,
     });
@@ -59,25 +61,25 @@ export function Loader() {
   if (!show) return null;
   return (
     <div ref={ref} onClick={exit} className="fixed inset-0 z-[200] grid place-items-center bg-sand-50" style={{ clipPath: "inset(0 0 0% 0)" }}>
-      <svg viewBox={`0 0 ${W} 260`} className="w-full max-w-[1400px]" aria-hidden>
+      <svg viewBox={`0 0 ${W} 400`} className="w-full max-w-[1400px]" aria-hidden>
         <defs>
           <clipPath id="gg-sown">
-            <rect ref={reveal} x="0" y="0" width="0" height="260" />
+            <rect ref={reveal} x="0" y="0" width="0" height="400" />
           </clipPath>
         </defs>
         {/* sown strip: darker soil band with seed rows */}
         <g clipPath="url(#gg-sown)">
-          <rect x="0" y="82" width={W} height="96" fill="#5b4a33" opacity="0.22" />
+          <rect x="0" y={CY - 48 * S} width={W} height={96 * S} fill="#5b4a33" opacity="0.22" />
           {ROWS.map((y) => (
             <g key={y}>
-              <line x1="0" x2={W} y1={130 + y} y2={130 + y} stroke="#4a3b27" strokeOpacity="0.55" strokeWidth="3.2" />
-              <line x1="0" x2={W} y1={130 + y + 3} y2={130 + y + 3} stroke="#c9b38d" strokeOpacity="0.7" strokeWidth="1.2" strokeDasharray="2 5" />
+              <line x1="0" x2={W} y1={CY + y * S} y2={CY + y * S} stroke="#4a3b27" strokeOpacity="0.55" strokeWidth={3.2 * S} />
+              <line x1="0" x2={W} y1={CY + (y + 3) * S} y2={CY + (y + 3) * S} stroke="#c9b38d" strokeOpacity="0.7" strokeWidth={1.2 * S} strokeDasharray="5 12" />
             </g>
           ))}
         </g>
 
         {/* rig, drawn facing +x with the tractor's nose at x = 0 */}
-        <g ref={rig} transform="translate(-60 130)">
+        <g ref={rig} transform={`translate(-10 ${CY}) scale(${S})`}>
           {/* seed drill: red frame, yellow row units, orange hopper */}
           <rect x="-152" y="-50" width="10" height="100" rx="2" fill="#c8342a" />
           {ROWS.map((y) => (
