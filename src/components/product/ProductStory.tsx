@@ -82,7 +82,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
             {/* illustration: top lines up with the title, left edge with the third figure column */}
             <Image src="/images/axion-lineart.webp" alt={`${p.name} line drawing`} width={1200} height={820} className="h-auto w-full self-start mix-blend-multiply md:-mt-4" />
           </div>
-          <dl className="mt-16 grid gap-12 md:mt-24 md:grid-cols-3 md:gap-10">
+          <dl className="mt-10 grid gap-12 md:-mt-6 md:grid-cols-3 md:gap-10">
             {stats.slice(0, 3).map((s, i) => (
               <div key={s.value} className="max-w-[340px]">
                 <span aria-hidden className="block size-7" style={{ color: OLIVE }}>{ICONS[i % ICONS.length]}</span>
@@ -136,19 +136,19 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 5. Work band: four equal photo cards, figure under each photo */}
       {p.apps && (
         <section data-tone="dark" className="text-sand-50" style={{ background: OLIVE }}>
-          {/* title on the left, the arc list (image + turning titles) to its right */}
-          <div className="wrap grid items-center gap-12 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-24">
-            <div>
-              <h2 className="max-w-[16ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{t.builtTitle}</h2>
-              <p className="mt-4 max-w-[420px] text-[17px] leading-[1.5] text-sand-50/85">{t.builtSub}</p>
-            </div>
-            <ArcList
-              ariaLabel={t.builtTitle}
-              activeColor="#d7e6a0"
-              textColor="rgba(246,243,238,.55)"
-              items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], subtitle: a.stat, image: a.image }))}
-            />
-          </div>
+          {/* pinned on scroll: title on the left, the arc list (image + turning titles) to its right */}
+          <ArcList
+            ariaLabel={t.builtTitle}
+            activeColor="#d7e6a0"
+            textColor="rgba(246,243,238,.55)"
+            aside={
+              <>
+                <h2 className="max-w-[16ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{t.builtTitle}</h2>
+                <p className="mt-4 max-w-[420px] text-[17px] leading-[1.5] text-sand-50/85">{t.builtSub}</p>
+              </>
+            }
+            items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], subtitle: a.stat, image: a.image }))}
+          />
         </section>
       )}
 
