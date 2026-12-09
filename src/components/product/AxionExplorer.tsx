@@ -232,7 +232,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         // CLAAS lime, white roof, red rims: glossy clear-coated paint
         Object.assign(pm, { roughness: 0.38, metalness: 0.02, clearcoat: 0.55, clearcoatRoughness: 0.14, envMapIntensity: 0.32 });
         // the studio light lifts colours, so push the paint back to a deep CLAAS lime / signal red
-        if (hsl.s > 0.3) pm.color.offsetHSL(0, 0.3, -0.14);
+        if (hsl.s > 0.3) pm.color.offsetHSL(0, 0.15, -0.04);
       }
       // texture: grain on every opaque surface, dust on everything near the ground
       if (!pm.transparent) {
@@ -241,7 +241,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         if (m.metalness >= 0.5) pm.bumpScale = 0.6; // cast / brushed metal
         else if (hsl.l < 0.09) pm.bumpScale = 1.4; // rubber
         else pm.bumpScale = 0.25; // paint orange-peel
-        addDust(pm, hsl.l < 0.09 ? 0.75 : 0.55);
+        addDust(pm, hsl.l < 0.09 ? 0.22 : 0.12); // light: the photo shows a clean machine
       }
       upgraded.set(m, pm);
       return pm;

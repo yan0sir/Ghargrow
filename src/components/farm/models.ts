@@ -910,8 +910,8 @@ export function fieldMaterial(R: number) {
 /* ───────────── machines: CLAAS-style AXION tractor, combine, grain cart ───────────── */
 export type Machine = { group: THREE.Group; wheels: THREE.Object3D[]; reel?: THREE.Object3D };
 
-const LIME = 0xb5c920;
-const ORANGE_RED = 0xe2492b;
+const LIME = 0xaabf12;
+const ORANGE_RED = 0xe0401c;
 const limePaint = () => new THREE.MeshPhysicalMaterial({ color: LIME, roughness: 0.34, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.25 });
 const blackPaint = () => new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: 0.5, metalness: 0.3 });
 const whitePaint = () => new THREE.MeshPhysicalMaterial({ color: 0xf3f3ef, roughness: 0.35, clearcoat: 0.5 });
@@ -940,8 +940,8 @@ export function agWheel(radius: number, width: number) {
   carcass.rotation.x = Math.PI / 2;
   spin.add(carcass);
   // chevron lugs (instanced), alternating halves
-  const N = Math.round(radius * 30);
-  const lug = new THREE.InstancedMesh(new RoundedBoxGeometry(0.06, radius * 0.07, width * 0.5, 2, 0.02), rubber, N * 2);
+  const N = Math.round(radius * 22);
+  const lug = new THREE.InstancedMesh(new RoundedBoxGeometry(0.085, radius * 0.1, width * 0.52, 2, 0.025), rubber, N * 2);
   const d = new THREE.Object3D();
   for (let i = 0; i < N * 2; i++) {
     const half = i % 2 ? 1 : -1;
@@ -1074,23 +1074,23 @@ export function buildAxion(): Machine {
 
   // hood: sculpted side profile, extruded and bevelled
   const hp = new THREE.Shape();
-  hp.moveTo(1.3, 1.08);
-  hp.lineTo(3.78, 1.08);
-  hp.quadraticCurveTo(3.98, 1.1, 3.98, 1.32);
-  hp.lineTo(3.95, 1.78);
-  hp.quadraticCurveTo(3.9, 2.0, 3.62, 2.03);
-  hp.lineTo(1.3, 2.16);
+  hp.moveTo(1.3, 1.12);
+  hp.lineTo(3.8, 1.12);
+  hp.quadraticCurveTo(4.0, 1.14, 4.0, 1.34);
+  hp.lineTo(3.98, 1.62);
+  hp.quadraticCurveTo(3.94, 1.86, 3.6, 1.9);
+  hp.quadraticCurveTo(2.4, 2.06, 1.3, 2.2);
   hp.closePath();
   const hoodGeo = new THREE.ExtrudeGeometry(hp, { depth: 0.94, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 5, curveSegments: 16 });
   hoodGeo.translate(0, 0, -0.47);
   const hood = add(new THREE.Mesh(hoodGeo, lime));
   hood.castShadow = true;
   // black grille nose with four round lights
-  box(0.12, 0.62, 0.92, black, 4.0, 1.5, 0, 0.06);
+  box(0.12, 0.5, 0.86, black, 4.02, 1.45, 0, 0.06);
   for (const z of [-0.33, -0.17, 0.17, 0.33]) {
     const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d0, emissiveIntensity: 0.6, roughness: 0.1 })));
     l.rotation.z = Math.PI / 2;
-    l.position.set(4.07, 1.66, z);
+    l.position.set(4.09, 1.56, z);
   }
   box(0.62, 0.3, 1.04, black, 3.62, 1.2, 0, 0.05); // lower front panel
   // side vents, badge and black lower hood band on both sides
@@ -1133,15 +1133,14 @@ export function buildAxion(): Machine {
 
   // fenders: lime over the rear wheels, black over the front wheels
   for (const s of [-1, 1]) {
-    const rf = add(fender(1.07, 0.06, Math.PI * 0.06, Math.PI * 0.86, 0.74, lime));
-    rf.position.set(0, 0.92, s * 0.95);
-    const ff = add(fender(0.82, 0.04, Math.PI * 0.12, Math.PI * 0.82, 0.52, black));
-    ff.position.set(2.95, 0.72, s * 0.95);
+    const rf = add(fender(1.2, 0.06, Math.PI * 0.06, Math.PI * 0.86, 0.8, lime));
+    rf.position.set(0, 1.05, s * 1.0);
+    const ff = add(fender(0.92, 0.04, Math.PI * 0.12, Math.PI * 0.82, 0.56, black));
+    ff.position.set(2.95, 0.8, s * 0.98);
   }
 
   // front weight block + rear linkage
-  box(0.38, 0.5, 0.86, black, 4.32, 0.98, 0, 0.06);
-  box(0.24, 0.2, 0.3, steel, 4.1, 0.95, 0, 0.03);
+  box(0.24, 0.34, 0.5, steel, 4.15, 1.0, 0, 0.03);
   for (const s of [-1, 1]) add(rod(v3(-0.25, 0.9, s * 0.35), v3(-0.75, 0.55, s * 0.42), 0.04, steel));
   add(rod(v3(-0.25, 1.35, 0), v3(-0.75, 1.0, 0), 0.035, steel));
 
@@ -1180,8 +1179,8 @@ export function buildAxion(): Machine {
     // front fender stays
     add(rod(v3(3.25, 1.12, s * 0.52), v3(3.1, 1.22, s * 0.92), 0.025, black));
     // black lip on the rear fender edge
-    const lip = add(fender(1.1, 0.025, Math.PI * 0.06, Math.PI * 0.86, 0.1, black));
-    lip.position.set(0, 0.92, s * 1.31);
+    const lip = add(fender(1.23, 0.025, Math.PI * 0.06, Math.PI * 0.86, 0.1, black));
+    lip.position.set(0, 1.05, s * 1.4);
     // rear wipers
     add(rod(v3(cx0 - 0.01, cy0 + 0.6, s * 0.2), v3(cx0 - 0.01, cy0 + 1.0, s * 0.05), 0.01, black));
   }
@@ -1207,12 +1206,12 @@ export function buildAxion(): Machine {
   // wheels
   const wheels: THREE.Object3D[] = [];
   for (const s of [-1, 1]) {
-    const r = agWheel(0.92, 0.62);
-    r.g.position.set(0, 0.92, s * 0.98);
+    const r = agWheel(1.05, 0.7);
+    r.g.position.set(0, 1.05, s * 1.03);
     add(r.g);
     wheels.push(r.spin);
-    const f = agWheel(0.72, 0.5);
-    f.g.position.set(2.95, 0.72, s * 0.98);
+    const f = agWheel(0.8, 0.54);
+    f.g.position.set(2.95, 0.8, s * 1.0);
     add(f.g);
     wheels.push(f.spin);
   }
