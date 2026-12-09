@@ -107,26 +107,19 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* Farm planner teaser: answer a few questions, get a product list with quantities, send it on WhatsApp */}
       <section data-tone="dark" className="bg-green-900 text-sand-50">
-        <div className="wrap section-y grid gap-12 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-6">
+        <div className="wrap section-y">
+          <div className="mb-12 max-w-3xl">
             <SplitHeading className="h2 text-sand-50!">
               {lang === "ar" ? "لست متأكداً مما تحتاجه أرضك؟" : "Not Sure What Your Land Needs?"}
             </SplitHeading>
-            <p className="mt-6 max-w-[520px] text-[17px] leading-[1.45] text-pretty text-sand-50/75">
-              {lang === "ar"
-                ? "أجب عن خمسة أسئلة عن أرضك، واحصل على قائمة بالمعدات والكميات المقترحة، ثم أرسلها لفريقنا عبر واتساب."
-                : "Answer five questions about your land and get a list of the equipment and quantities you need, then send it to our team on WhatsApp."}
+            <p className="mt-6 max-w-[560px] text-[17px] leading-[1.45] text-pretty text-sand-50/75">
+              {lang === "ar" ? "اختر محصولك ومساحتك واحتياجاتك، وشاهد المعدات المقترحة فوراً. " : "Pick your crop, land size and needs, and see the equipment you need right away. "}
+              <Link href={href("/find-your-machine", lang)} className="text-green-300 underline underline-offset-4 hover:text-sand-50">
+                {lang === "ar" ? "المخطط الكامل" : "Open the full planner"}
+              </Link>
             </p>
-            <Link
-              href={href("/find-your-machine", lang)}
-              className="mt-10 inline-flex h-14 items-center gap-3 bg-green-300 px-8 text-[16px] text-ink-900 transition hover:bg-sand-50"
-            >
-              {lang === "ar" ? "المخطط الكامل" : "Open the full planner"} <IconArrow className="size-5" />
-            </Link>
           </div>
-          <div className="md:col-span-6">
-            <MiniPlanner />
-          </div>
+          <MiniPlanner />
         </div>
       </section>
 
