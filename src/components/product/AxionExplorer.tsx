@@ -213,6 +213,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
         emissiveIntensity: m.emissiveIntensity,
         transparent: m.transparent,
         opacity: m.opacity,
+        alphaTest: m.alphaTest,
         side: m.side,
         envMapIntensity: 0.65,
       });

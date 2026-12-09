@@ -1047,6 +1047,25 @@ function ventTexture() {
 }
 
 /** CLAAS AXION-style tractor, ~5.3 m long, 3.1 m high. Rear axle at x = 0, faces +X. */
+/** Photo of the real Kleber tyre on its orange CLAAS rim, laid on the wheel's outer face (lettering, bolts, rim dish). */
+let tyreTex: THREE.Texture | null = null;
+function tyreFace(spin: THREE.Object3D, radius: number, width: number, side: number) {
+  if (typeof document === "undefined") return;
+  if (!tyreTex) {
+    tyreTex = new THREE.TextureLoader().load("/images/tyre.webp");
+    tyreTex.colorSpace = THREE.SRGBColorSpace;
+    tyreTex.anisotropy = 8;
+  }
+  const face = new THREE.Mesh(
+    new THREE.CircleGeometry(radius * 1.04, 64).translate(0, 0, 0),
+    new THREE.MeshStandardMaterial({ map: tyreTex, transparent: true, alphaTest: 0.4, roughness: 0.75, metalness: 0 }),
+  );
+  // circle UVs map the square photo; the photo's tyre fills ~97% of the frame
+  face.position.z = side * (width / 2 + 0.015);
+  if (side < 0) face.rotation.y = Math.PI;
+  spin.add(face);
+}
+
 export function buildAxion(): Machine {
   const group = new THREE.Group();
   const lime = limePaint();
@@ -1208,10 +1227,12 @@ export function buildAxion(): Machine {
   for (const s of [-1, 1]) {
     const r = agWheel(1.05, 0.7);
     r.g.position.set(0, 1.05, s * 1.03);
+    tyreFace(r.spin, 1.05, 0.7, s);
     add(r.g);
     wheels.push(r.spin);
     const f = agWheel(0.8, 0.54);
     f.g.position.set(2.95, 0.8, s * 1.0);
+    tyreFace(f.spin, 0.8, 0.54, s);
     add(f.g);
     wheels.push(f.spin);
   }

@@ -39,7 +39,7 @@ export function ArcList({
   textColor = "#737373",
   activeColor = "#B19EEF",
   imageWidth = 360,
-  imageAspect = 0.78,
+  imageAspect = 1,
   ariaLabel = "List",
   perItemVh = 55,
 }: Props) {
@@ -87,7 +87,11 @@ export function ArcList({
   };
 
   const active = Math.round(pos);
-  const R = spacing / Math.max(0.05, curve * 0.32);
+  // geometry: tyre centred behind the photo at x = C; titles sit just outside its rim (radius RT)
+  const TYRE = 290;
+  const C = TYRE + 10;
+  const RT = TYRE + 34;
+  const step = spacing / RT; // radians between titles, the tyre turns by the same amount
   const pad = (x: number) => String(x).padStart(2, "0");
 
   return (
@@ -106,64 +110,49 @@ export function ArcList({
             </div>
           </div>
 
-          <div role="listbox" aria-label={ariaLabel} className="flex min-h-[360px] flex-col items-center gap-12 sm:flex-row sm:gap-16">
-            {/* image: cross-fade with a slow zoom on the active one */}
-            <div className="relative w-full shrink-0 overflow-hidden rounded-[14px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.55)]" style={{ maxWidth: imageWidth, aspectRatio: `${imageAspect}` }}>
-              {items.map((it, i) => {
-                const w = Math.max(0, 1 - Math.abs(i - pos));
-                return (
-                  <Image
-                    key={it.key}
-                    src={it.image}
-                    alt=""
-                    fill
-                    sizes={`${imageWidth}px`}
-                    className="object-cover will-change-transform"
-                    style={{ opacity: w, transform: `scale(${1.12 - 0.12 * w})` }}
-                  />
-                );
-              })}
+          {/* stage: square photo in front of a tyre; the titles ride the tyre's rim and turn with it */}
+          <div role="listbox" aria-label={ariaLabel} dir="ltr" className="relative h-[620px] w-full">
+            <div aria-hidden className="pointer-events-none absolute top-1/2 will-change-transform" style={{ left: C - TYRE, width: TYRE * 2, height: TYRE * 2, marginTop: -TYRE, transform: `rotate(${(-pos * step).toFixed(4)}rad)` }}>
+              <Image src="/images/tyre.webp" alt="" fill unoptimized className="object-contain" />
             </div>
-
-            {/* titles on the arc */}
-            <div dir="ltr" className="relative h-[420px] w-full flex-1 overflow-hidden md:h-[520px]">
-              {items.map((it, i) => {
-                const d = i - pos;
-                const ad = Math.abs(d);
-                const th = (d * spacing) / R;
-                const x = R * (Math.cos(th) - 1);
-                const y = R * Math.sin(th);
-                const on = i === active;
-                const w = Math.max(0, 1 - ad); // how "active" this row is, continuous
-                return (
-                  <button
-                    key={it.key}
-                    type="button"
-                    role="option"
-                    aria-selected={on}
-                    onClick={() => jump(i)}
-                    className="absolute top-1/2 left-8 h-[2.2em] origin-left text-start whitespace-nowrap will-change-transform"
-                    style={{
-                      transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translateY(-50%) rotate(${th.toFixed(4)}rad) scale(${Math.max(0.5, 1 - ad * shrink).toFixed(3)})`,
-                      opacity: Math.max(0, 1 - ad * fade),
-                      fontSize,
-                      fontWeight: 600,
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    <span aria-hidden className="absolute top-[0.32em] -left-7 text-[18px] leading-none" style={{ opacity: w * 0.85, color: activeColor }}>
-                      ›
+            <div className="absolute top-1/2 overflow-hidden rounded-[14px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style={{ left: C - imageWidth / 2, width: imageWidth, height: imageWidth * imageAspect, marginTop: (-imageWidth * imageAspect) / 2 }}>
+              {/* instant swap: only the active photo is shown */}
+              {items.map((it, i) => (
+                <Image key={it.key} src={it.image} alt="" fill sizes={`${imageWidth}px`} className="object-cover" style={{ opacity: i === active ? 1 : 0 }} />
+              ))}
+            </div>
+            {items.map((it, i) => {
+              const d = i - pos;
+              const ad = Math.abs(d);
+              const th = d * step;
+              const x = C + RT * Math.cos(th);
+              const y = RT * Math.sin(th);
+              const w = Math.max(0, 1 - ad);
+              return (
+                <button
+                  key={it.key}
+                  type="button"
+                  role="option"
+                  aria-selected={i === active}
+                  onClick={() => jump(i)}
+                  className="absolute top-1/2 left-0 h-[2.2em] origin-left text-start whitespace-nowrap will-change-transform"
+                  style={{
+                    transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translateY(-50%) rotate(${th.toFixed(4)}rad) scale(${Math.max(0.5, 1 - ad * shrink).toFixed(3)})`,
+                    opacity: Math.max(0, 1 - ad * fade),
+                    fontSize,
+                    fontWeight: 600,
+                    lineHeight: 1.1,
+                  }}
+                >
+                  <span style={{ color: w > 0.5 ? activeColor : textColor, transition: "color .3s" }}>{it.title}</span>
+                  {it.subtitle && (
+                    <span className="absolute top-full left-0 text-[15px] font-normal" style={{ color: textColor, opacity: w }}>
+                      {it.subtitle}
                     </span>
-                    <span style={{ color: w > 0.5 ? activeColor : textColor, transition: "color .3s" }}>{it.title}</span>
-                    {it.subtitle && (
-                      <span className="absolute top-full left-0 text-[15px] font-normal" style={{ color: textColor, opacity: w, transform: `translateY(${(1 - w) * -6}px)` }}>
-                        {it.subtitle}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
