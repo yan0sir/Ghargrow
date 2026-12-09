@@ -1116,11 +1116,11 @@ export function buildAxion(): Machine {
   const vents = ventTexture();
   const plate = badge("AXION", "820");
   for (const s of [-1, 1]) {
-    const v = add(new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.34), vents));
-    v.position.set(3.05, 1.78, s * 0.556);
-    v.rotation.y = s < 0 ? Math.PI : 0;
-    const b = add(new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.34), plate));
-    b.position.set(2.2, 1.62, s * 0.557);
+    void vents;
+    box(0.5, 0.4, 0.02, black, 2.88, 1.74, s * 0.552, 0.01).rotation.z = -0.12; // recess
+    for (let k = 0; k < 6; k++) box(0.04, 0.42, 0.035, lime, 2.68 + k * 0.08, 1.74 + k * 0.012, s * 0.565, 0.012).rotation.z = -0.12;
+    const b = add(new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.36), plate));
+    b.position.set(2.18, 1.76, s * 0.557);
     b.rotation.y = s < 0 ? Math.PI : 0;
   }
 
@@ -1134,7 +1134,7 @@ export function buildAxion(): Machine {
   const g2 = add(new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.08, cy1 - cy0 - 0.4, cz * 2 - 0.08), glass));
   g2.position.set((cx0 + cx1) / 2, (cy0 + 0.36 + cy1) / 2, 0);
   for (const x of [cx0 + 0.04, 0.55, cx1 - 0.04])
-    for (const s of [-1, 1]) box(0.08, cy1 - cy0 - 0.2, 0.08, black, x, (cy0 + cy1) / 2 + 0.08, s * (cz - 0.04), 0.02);
+    for (const s of [-1, 1]) box(0.055, cy1 - cy0 - 0.2, 0.055, black, x, (cy0 + cy1) / 2 + 0.08, s * (cz - 0.04), 0.02);
   box(0.06, 0.06, cz * 2, black, cx1 - 0.04, cy1 - 0.08, 0, 0);
   box(1.88, 0.2, cz * 2 + 0.26, white, (cx0 + cx1) / 2 + 0.06, cy1 + 0.1, 0, 0.09);
   box(0.12, 0.1, cz * 2 + 0.12, black, cx1 + 0.12, cy1 + 0.05, 0, 0.03); // roof light bar
@@ -1148,7 +1148,8 @@ export function buildAxion(): Machine {
 
   // exhaust with perforated silver guard, front-right corner of the cab
   add(rod(v3(1.45, 2.0, 0.4), v3(1.45, 3.3, 0.4), 0.065, black, 14));
-  add(rod(v3(1.45, 2.05, 0.4), v3(1.45, 2.95, 0.4), 0.09, silver, 16));
+  add(rod(v3(1.45, 2.05, 0.4), v3(1.45, 2.95, 0.4), 0.085, black, 16));
+  add(rod(v3(1.45, 3.3, 0.4), v3(1.5, 3.38, 0.4), 0.06, black, 12)); // angled tip
 
   // fenders: lime over the rear wheels, black over the front wheels
   for (const s of [-1, 1]) {
@@ -1170,16 +1171,21 @@ export function buildAxion(): Machine {
   for (const s of [-1, 1]) {
     // black front side panel of the bonnet (the big dark "eye" behind the nose)
     const eye = new THREE.Shape();
-    eye.moveTo(3.95, 1.25);
-    eye.quadraticCurveTo(3.4, 1.2, 3.15, 1.55);
-    eye.quadraticCurveTo(3.1, 1.95, 3.6, 2.02);
-    eye.lineTo(3.93, 1.95);
+    eye.moveTo(3.96, 1.3);
+    eye.quadraticCurveTo(3.4, 1.24, 3.2, 1.5);
+    eye.quadraticCurveTo(3.08, 1.8, 3.22, 1.9);
+    eye.quadraticCurveTo(3.6, 1.86, 3.84, 1.8);
+    eye.quadraticCurveTo(3.97, 1.7, 3.97, 1.5);
     eye.closePath();
     const ep = add(new THREE.Mesh(new THREE.ShapeGeometry(eye, 12), black));
     ep.position.z = s * 0.56;
     if (s < 0) ep.rotation.y = Math.PI, (ep.position.x = 0), ep.scale.set(-1, 1, 1);
     // black swoosh band along the lower bonnet
-    box(2.3, 0.07, 0.02, black, 2.55, 1.34, s * 0.555, 0.01).rotation.z = 0.05;
+    {
+      const c = new THREE.CatmullRomCurve3([v3(3.25, 1.28, s * 0.56), v3(2.7, 1.42, s * 0.565), v3(2.1, 1.5, s * 0.565), v3(1.45, 1.56, s * 0.56)]);
+      const sw = add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.028, 8), black));
+      sw.scale.z = 1;
+    }
     // headlights in the bonnet sides
     const hl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16), lamp));
     hl.rotation.x = Math.PI / 2;
