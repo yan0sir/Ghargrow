@@ -63,10 +63,10 @@ export function SpecRecord({
           <h2 className="text-[clamp(44px,5vw,76px)] leading-[0.98] font-medium tracking-[-0.045em] text-ink-900">
             {heading.line1}
             <br />
-            {heading.pre} <em className="font-serif font-normal italic tracking-[-0.02em]">{heading.em}</em>
+            {heading.pre} <em className="not-italic" style={{ color: olive }}>{heading.em}</em>
           </h2>
           <div className="mt-14 md:mt-20">
-            <output aria-live="polite" className="font-mono text-[13px] tracking-[0.08em] text-ink-900">
+            <output aria-live="polite" className="text-[14px] text-ink-900">
               {counter} {pad(n)} / {pad(rows.length)}
             </output>
             <div aria-hidden className="mt-4 flex items-end gap-[5px]">
@@ -74,7 +74,7 @@ export function SpecRecord({
                 <i
                   key={i}
                   className={`block w-[18px] rounded-[1px] transition-all duration-300 ${i < n ? "h-12" : "h-3.5"}`}
-                  style={{ background: i === n - 1 ? "#9a5a34" : i < n ? "#2f2f2c" : "#cfcbc3" }}
+                  style={{ background: i === n - 1 ? olive : i < n ? "#2f2f2c" : "#cfcbc3" }}
                 />
               ))}
             </div>
@@ -87,14 +87,14 @@ export function SpecRecord({
             <div className="relative aspect-[5/3] overflow-hidden rounded-[10px] bg-sand-200">
               <Image src={photo} alt="" fill sizes="(max-width:768px) 92vw, 46vw" className="object-cover sepia-[.15]" />
             </div>
-            <figcaption className="mt-3 text-center font-mono text-[12px] tracking-[0.08em] text-ink-900/60">{caption}</figcaption>
+            <figcaption className="mt-3 text-center text-[14px] text-ink-900/60">{caption}</figcaption>
           </figure>
 
           <table className="mt-12 w-full border-separate border-spacing-[6px] text-[16px]">
             <thead>
               <tr>
                 {cols.map((c) => (
-                  <th key={c} scope="col" className="rounded-[6px] bg-[#1b1b18] px-4 py-3 text-start font-mono text-[12px] font-medium tracking-[0.08em] text-sand-50">
+                  <th key={c} scope="col" className="rounded-[6px] bg-[#1b1b18] px-4 py-3 text-start text-[14px] font-medium text-sand-50">
                     {c}
                   </th>
                 ))}
