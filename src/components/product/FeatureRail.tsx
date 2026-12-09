@@ -15,7 +15,8 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
     const update = () => {
       // end padding so the furthest scroll lands exactly on a card edge (no half-cut card at the end)
       const card = el.querySelector("li");
-      if (card) {
+      if (window.matchMedia("(min-width: 768px)").matches) el.style.paddingInlineEnd = "0px"; // 3 cards fill it exactly
+      else if (card) {
         const w = card.getBoundingClientRect().width;
         const view = el.clientWidth;
         el.style.paddingInlineEnd = `${Math.max(0, view - Math.floor(view / w) * w)}px`;
@@ -67,7 +68,7 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
         className="no-scrollbar -ms-7 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-b border-ink-900/15 md:col-span-8"
       >
         {items.map((f, i) => (
-          <li key={f.key} className={`w-[min(78vw,320px)] shrink-0 snap-start px-7 pb-8 ${i ? "border-s border-ink-900/15" : ""}`}>
+          <li key={f.key} className={`w-[min(78vw,320px)] shrink-0 md:w-1/3 snap-start px-7 pb-8 ${i ? "border-s border-ink-900/15" : ""}`}>
             <div className="relative aspect-square overflow-hidden rounded-[3px] bg-sand-200">
               <Image src={f.image} alt="" fill sizes="320px" className="object-cover" />
             </div>

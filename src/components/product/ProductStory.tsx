@@ -19,8 +19,7 @@ import { SpecRecord } from "./SpecRecord";
  *  6. "drop / dissolve" split: photo left, big spec values right
  *  7. full-bleed closing banner, FAQ, related machines
  */
-import { TyreArcList } from "./TyreArcList";
-import { TractorLineArt } from "./TractorLineArt";
+import { ArcList } from "./ArcList";
 
 const OLIVE = "#5b6b34";
 /** first sentence only, for compact cards */
@@ -80,7 +79,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
               <h2 className="max-w-[12ch] text-[clamp(40px,4.4vw,68px)] leading-[1.02] font-medium tracking-[-0.035em]" style={{ color: OLIVE }}>{t.diffTitle}</h2>
               <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55]" style={{ color: OLIVE }}>{t.diffSub}</p>
             </div>
-            <TractorLineArt className="w-full max-w-[560px] justify-self-end rtl:-scale-x-100" />
+            <Image src="/images/axion-lineart.webp" alt={`${p.name} line drawing`} width={1200} height={820} className="w-full max-w-[600px] justify-self-end mix-blend-multiply" />
           </div>
           <dl className="mt-16 grid gap-12 md:mt-24 md:grid-cols-3 md:gap-10">
             {stats.slice(0, 3).map((s, i) => (
@@ -140,7 +139,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
             <h2 className="max-w-[16ch] text-[clamp(34px,4vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{t.builtTitle}</h2>
             <p className="mt-4 max-w-[480px] text-[17px] leading-[1.5] text-sand-50/85">{t.builtSub}</p>
             <div className="mt-12">
-              <TyreArcList accent="#d7e6a0" items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], stat: a.stat, body: a.body[lang], image: a.image }))} />
+              <ArcList accent="#d7e6a0" items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], stat: a.stat, body: a.body[lang], image: a.image }))} />
             </div>
           </div>
         </section>
