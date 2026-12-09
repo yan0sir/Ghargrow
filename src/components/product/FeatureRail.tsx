@@ -13,6 +13,13 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
   useEffect(() => {
     const el = rail.current!;
     const update = () => {
+      // end padding so the furthest scroll lands exactly on a card edge (no half-cut card at the end)
+      const card = el.querySelector("li");
+      if (card) {
+        const w = card.getBoundingClientRect().width;
+        const view = el.clientWidth;
+        el.style.paddingInlineEnd = `${Math.max(0, view - Math.floor(view / w) * w)}px`;
+      }
       const max = el.scrollWidth - el.clientWidth;
       const x = Math.abs(el.scrollLeft); // RTL scrolls negative
       setEdge({ start: x < 4, end: x > max - 4 });
@@ -57,7 +64,7 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
       <ul
         ref={rail}
         data-lenis-prevent-wheel
-        className="no-scrollbar -ms-7 -me-[var(--gutter)] flex snap-x snap-mandatory overflow-x-auto border-b border-ink-900/15 pe-[var(--gutter)] md:col-span-8"
+        className="no-scrollbar -ms-7 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-b border-ink-900/15 md:col-span-8"
       >
         {items.map((f, i) => (
           <li key={f.key} className={`w-[min(78vw,320px)] shrink-0 snap-start px-7 pb-8 ${i ? "border-s border-ink-900/15" : ""}`}>
