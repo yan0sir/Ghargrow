@@ -88,8 +88,10 @@ export function ArcList({
 
   const active = Math.round(pos);
   // geometry: tyre centred behind the photo at x = C; titles sit just outside its rim (radius RT)
-  const TYRE = 290;
-  const C = TYRE + 10;
+  // the photo covers the tyre except its right-hand side, which shows past the photo's right edge
+  const TYRE = 260;
+  const S = TYRE * 2; // photo is a square as tall as the tyre
+  const C = TYRE * 1.45; // tyre centre
   const RT = TYRE + 34;
   const step = spacing / RT; // radians between titles, the tyre turns by the same amount
   const pad = (x: number) => String(x).padStart(2, "0");
@@ -115,10 +117,10 @@ export function ArcList({
             <div aria-hidden className="pointer-events-none absolute top-1/2 will-change-transform" style={{ left: C - TYRE, width: TYRE * 2, height: TYRE * 2, marginTop: -TYRE, transform: `rotate(${(-pos * step).toFixed(4)}rad)` }}>
               <Image src="/images/tyre.webp" alt="" fill unoptimized className="object-contain" />
             </div>
-            <div className="absolute top-1/2 overflow-hidden rounded-[14px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style={{ left: C - imageWidth / 2, width: imageWidth, height: imageWidth * imageAspect, marginTop: (-imageWidth * imageAspect) / 2 }}>
+            <div className="absolute top-1/2 overflow-hidden rounded-[14px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style={{ left: C + TYRE * 0.55 - S, width: S, height: S, marginTop: -S / 2 }}>
               {/* instant swap: only the active photo is shown */}
               {items.map((it, i) => (
-                <Image key={it.key} src={it.image} alt="" fill sizes={`${imageWidth}px`} className="object-cover" style={{ opacity: i === active ? 1 : 0 }} />
+                <Image key={it.key} src={it.image} alt="" fill sizes={`${S}px`} className="object-cover" style={{ opacity: i === active ? 1 : 0 }} />
               ))}
             </div>
             {items.map((it, i) => {
