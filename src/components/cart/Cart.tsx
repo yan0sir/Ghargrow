@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSite } from "@/components/providers/SiteProvider";
 import { findProduct, productHref } from "@/content/catalog";
+import { parts, partSystems } from "@/content/more";
 import { site } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
 import { href } from "@/lib/i18n";
@@ -27,6 +28,17 @@ type Ctx = {
 };
 
 const CartCtx = createContext<Ctx | null>(null);
+
+/** cart lines are machines (catalog slug) or spare parts ("part:<id>") */
+export const partKey = (id: string) => `part:${id}`;
+function resolve(slug: string, lang: "en" | "ar") {
+  if (slug.startsWith("part:")) {
+    const p = parts.find((x) => x.id === slug.slice(5));
+    return p && { name: p.name[lang], sub: p.fits ?? partSystems.find((x) => x.id === p.system)?.label[lang] ?? "", image: p.image ?? "/media/logo/mark.png", link: "/spare-parts" };
+  }
+  const p = findProduct(slug);
+  return p && { name: p.name, sub: p.type[lang], image: p.card ?? p.image, link: productHref(p) };
+}
 const KEY = "gg-cart";
 
 export const useCart = () => {
@@ -75,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(KEY);
       // read once after mount (localStorage isn't available during server render)
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setItems((JSON.parse(raw) as CartItem[]).filter((i) => findProduct(i.slug)));
+      if (raw) setItems((JSON.parse(raw) as CartItem[]).filter((i) => resolve(i.slug, "en")));
     } catch {}
   }, []);
   const save = (next: CartItem[]) => {
@@ -213,7 +225,7 @@ function CartDrawer() {
     t.hello,
     "",
     ...items.map((i, n) => {
-      const p = findProduct(i.slug)!;
+      const p = resolve(i.slug, lang)!;
       return `${n + 1}. ${p.name} × ${i.qty}${i.note ? ` (${i.note})` : ""}`;
     }),
   ].join("\n");
@@ -246,15 +258,15 @@ function CartDrawer() {
           ) : (
             <ul className="divide-y divide-ink-900/10">
               {items.map((i) => {
-                const p = findProduct(i.slug)!;
+                const p = resolve(i.slug, lang)!;
                 return (
                   <li key={i.slug} className="flex gap-4 py-5">
-                    <Link href={href(productHref(p), lang)} onClick={() => setOpen(false)} className="relative size-20 shrink-0 overflow-hidden bg-sand-200">
-                      <Image src={p.card ?? p.image} alt="" fill sizes="80px" className="object-cover" />
+                    <Link href={href(p.link, lang)} onClick={() => setOpen(false)} className="relative size-20 shrink-0 overflow-hidden bg-sand-200">
+                      <Image src={p.image} alt="" fill sizes="80px" className="object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <p className="text-[16px] leading-tight font-medium">{p.name}</p>
-                      <p className="mt-0.5 text-[13px] text-ink-900/60">{i.note ?? p.type[lang]}</p>
+                      <p className="mt-0.5 text-[13px] text-ink-900/60">{i.note ?? p.sub}</p>
                       <div className="mt-3 flex items-center justify-between gap-3">
                         <Stepper value={i.qty} onChange={(n) => setQty(i.slug, n)} label={t.qty} />
                         <button type="button" onClick={() => remove(i.slug)} className="text-[13px] text-ink-900/60 underline-offset-2 hover:text-ink-900 hover:underline">

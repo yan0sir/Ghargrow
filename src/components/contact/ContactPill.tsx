@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSite } from "@/components/providers/SiteProvider";
-import { IconWhatsApp, IconPhone } from "@/components/ui/Icons";
-import { site, branches } from "@/content/site";
+import { IconWhatsApp } from "@/components/ui/Icons";
+import { site } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
 
-/** Floating WhatsApp / call pill. Hides while an immersive scene is pinned (data-immersive in view). */
+/** Floating WhatsApp button: just the icon, "Talk to us" slides out on hover. Hides while an immersive scene is pinned (data-immersive in view). */
 export function ContactPill() {
-  const { d, openContact, contact } = useSite();
+  const { d, contact } = useSite();
   const [hidden, setHidden] = useState(false);
   const pathname = usePathname();
 
@@ -45,20 +45,14 @@ export function ContactPill() {
         target="_blank"
         rel="noopener noreferrer"
         className="group flex items-center bg-whatsapp px-3.5 py-3 text-ink-900 hover:brightness-95 focus-visible:brightness-95"
-        aria-label={d.cta.whatsapp}
+        aria-label={d.nav.talk}
       >
         <IconWhatsApp className="size-6 shrink-0" />
         {/* label hidden until hover / keyboard focus, then slides out */}
         <span className="max-w-0 overflow-hidden text-sm font-medium whitespace-nowrap opacity-0 transition-all duration-300 group-hover:ms-2 group-hover:max-w-[120px] group-hover:opacity-100 group-focus-visible:ms-2 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100">
-          {d.cta.whatsapp}
+          {d.nav.talk}
         </span>
       </a>
-      <a href={`tel:${branches[0].phone}`} className="flex items-center bg-ink-900 px-4 text-white md:hidden" aria-label={d.cta.call}>
-        <IconPhone />
-      </a>
-      <button onClick={() => openContact()} className="hidden items-center bg-ink-900 px-4 text-sm text-white hover:bg-green-900 md:flex">
-        {d.nav.talk}
-      </button>
     </div>
   );
 }

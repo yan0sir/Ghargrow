@@ -7,6 +7,7 @@ import { parts, partSystems, type PartSystem } from "@/content/more";
 import { site } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
 import { IconSearch, IconWhatsApp } from "@/components/ui/Icons";
+import { AddToCart, partKey } from "@/components/cart/Cart";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[ً-ٟ]/g, "");
 
@@ -24,7 +25,7 @@ export function PartsCatalog() {
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-[var(--gutter)] flex flex-col gap-3 border-b border-ink-900/10 bg-sand-50/95 px-[var(--gutter)] py-4 backdrop-blur md:top-20 md:flex-row md:items-center">
+      <div className="sticky top-0 z-20 -mx-[var(--gutter)] flex flex-col gap-3 border-b border-ink-900/10 bg-sand-50/95 px-[var(--gutter)] py-4 backdrop-blur md:flex-row md:items-center">
         <label className="relative flex-1">
           <IconSearch className="absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
           <input
@@ -73,14 +74,7 @@ export function PartsCatalog() {
                   {d.parts.fits}: {p.fits}
                 </p>
               )}
-              <a
-                href={waLink(site.defaultWhatsapp, `${d.contact.waMessage} ${p.name[lang]}${p.fits ? ` (${p.fits})` : ""}.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex h-10 w-fit items-center gap-2 border border-ink-900/20 px-4 text-sm text-ink-900 transition hover:border-whatsapp hover:bg-whatsapp"
-              >
-                <IconWhatsApp className="size-4" /> {d.parts.ask}
-              </a>
+              <AddToCart slug={partKey(p.id)} className="mt-auto pt-4" />
             </li>
           ))}
         </ul>
