@@ -912,10 +912,10 @@ export type Machine = { group: THREE.Group; wheels: THREE.Object3D[]; reel?: THR
 
 const LIME = 0xaabf12;
 const ORANGE_RED = 0xe0401c;
-const limePaint = () => new THREE.MeshPhysicalMaterial({ color: LIME, roughness: 0.34, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.25 });
-const blackPaint = () => new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: 0.5, metalness: 0.3 });
-const whitePaint = () => new THREE.MeshPhysicalMaterial({ color: 0xf3f3ef, roughness: 0.35, clearcoat: 0.5 });
-const tintGlass = () =>
+export const limePaint = () => new THREE.MeshPhysicalMaterial({ color: LIME, roughness: 0.34, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.25 });
+export const blackPaint = () => new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: 0.5, metalness: 0.3 });
+export const whitePaint = () => new THREE.MeshPhysicalMaterial({ color: 0xf3f3ef, roughness: 0.35, clearcoat: 0.5 });
+export const tintGlass = () =>
   new THREE.MeshPhysicalMaterial({ color: 0x1d2a2e, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.42, clearcoat: 1, side: THREE.DoubleSide });
 
 /** Raised sidewall lettering (Kleber · TOPKER · size), drawn once; used as colour + bump on the sidewall lathe. */
@@ -1090,7 +1090,7 @@ function fender(rOuter: number, thick: number, a0: number, a1: number, width: nu
 }
 
 /** White model panel with "CLAAS"-style red wordmark and a model line, as a decal plane. */
-function badge(model: string, line: string) {
+export function badge(model: string, line: string) {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 200;
@@ -1133,7 +1133,9 @@ function ventTexture() {
 }
 
 /** CLAAS AXION-style tractor, ~5.3 m long, 3.1 m high. Rear axle at x = 0, faces +X. */
-export function buildAxion(): Machine {
+/** AXION 820 by default; `{ duals: false, model: ["ARION", "640"] }` gives the single-wheel ARION look. */
+export function buildAxion(opts: { duals?: boolean; model?: [string, string] } = {}): Machine {
+  const duals = opts.duals ?? true;
   const group = new THREE.Group();
   const lime = limePaint();
   const black = blackPaint();
@@ -1183,7 +1185,7 @@ export function buildAxion(): Machine {
   box(0.5, 0.3, 1.04, black, 3.3, 1.2, 0, 0.05); // lower front panel
   // side vents, badge and black lower hood band on both sides
   const vents = ventTexture();
-  const plate = badge("AXION", "820");
+  const plate = badge(...(opts.model ?? ["AXION", "820"]));
   for (const s of [-1, 1]) {
     void vents;
     box(0.46, 0.4, 0.02, black, 2.56, 1.76, s * 0.552, 0.01).rotation.z = -0.12; // recess
@@ -1320,7 +1322,7 @@ export function buildAxion(): Machine {
     gx.font = "700 40px Arial, sans-serif";
     gx.textAlign = "center";
     gx.textBaseline = "middle";
-    gx.fillText("AXION", 128, 34);
+    gx.fillText(opts.model?.[0] ?? "AXION", 128, 34);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     const sign = add(new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.085), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })));
@@ -1344,10 +1346,12 @@ export function buildAxion(): Machine {
     add(r.g);
     wheels.push(r.spin);
     // dual rear wheel bolted outboard, as on the working machine
-    const r2 = agWheel(1.05, 0.66);
-    r2.g.position.set(0, 1.05, s * 1.75);
-    add(r2.g);
-    wheels.push(r2.spin);
+    if (duals) {
+      const r2 = agWheel(1.05, 0.66);
+      r2.g.position.set(0, 1.05, s * 1.75);
+      add(r2.g);
+      wheels.push(r2.spin);
+    }
     const f = agWheel(0.8, 0.54);
     f.g.position.set(2.95, 0.8, s * 1.0);
     add(f.g);

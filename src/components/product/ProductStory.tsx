@@ -5,7 +5,8 @@ import { type Locale, type L } from "@/lib/i18n";
 import { QuoteButton } from "@/components/cart/Cart";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { AxionExplorer } from "./AxionExplorer";
+import { MachineExplorer } from "./MachineExplorer";
+import { RIG_BY_SLUG } from "./rigKinds";
 import { FeatureRail } from "./FeatureRail";
 import { SpecRecord } from "./SpecRecord";
 
@@ -38,20 +39,22 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
   const t = {
     request: ar ? "اطلب عرض سعر" : "Request a quote",
     diffTitle: ar ? `ما يميّز ${p.name}` : `The ${p.name} difference`,
-    diffSub: ar ? "جرار CLAAS بقوة حصانية عالية وكابينة معلّقة بالكامل، بأرقام CLAAS الرسمية." : "A high-horsepower CLAAS tractor with a fully suspended cab. Official CLAAS figures.",
+    diffSub: p.story?.diffSub[lang] ?? (ar ? "جرار CLAAS بقوة حصانية عالية وكابينة معلّقة بالكامل، بأرقام CLAAS الرسمية." : "A high-horsepower CLAAS tractor with a fully suspended cab. Official CLAAS figures."),
     howTitle: ar ? "كيف يعمل" : "How it works",
     howSub: ar ? "أربعة أنظمة تعمل معاً، من المحرك إلى الكابينة." : "Four systems working together, from the engine to the cab.",
     builtTitle: ar ? "مصمم لكل أعمال الموسم." : "Built for the whole season.",
-    builtSub: ar ? "من الحراثة إلى النقل، جرار واحد لكل المهام." : "From tillage to transport, one tractor for every job.",
+    builtSub: p.story?.builtSub[lang] ?? (ar ? "من الحراثة إلى النقل، جرار واحد لكل المهام." : "From tillage to transport, one tractor for every job."),
     specTitle: ar ? "المواصفات." : "The numbers.",
     closeTitle: ar ? "الموسم لا ينتظر." : "The season doesn't wait.",
-    closeSub: ar ? "تحدث مع فريقنا عن AXION المناسب لمزرعتك، وعن التسليم والتدريب والصيانة." : "Talk to our team about the right AXION for your farm, with delivery, training and service included.",
+    closeSub: p.story?.closeSub[lang] ?? (ar ? "تحدث مع فريقنا عن AXION المناسب لمزرعتك، وعن التسليم والتدريب والصيانة." : "Talk to our team about the right AXION for your farm, with delivery, training and service included."),
     faq: ar ? "أسئلة شائعة" : "Questions",
   };
   const stats = p.stats ?? [];
   const feats = p.features ?? [];
   // multi-tone heading: alternate strong and soft words
-  const heading = ar ? ["جرار واحد،", "ستة أسباب", "تجعله", "يستحق مكانه"] : ["One tractor,", "six reasons", "it earns", "its keep"];
+  const heading = p.story?.heading[lang] ?? (ar ? ["جرار واحد،", "ستة أسباب", "تجعله", "يستحق مكانه"] : ["One tractor,", "six reasons", "it earns", "its keep"]);
+  const rig = RIG_BY_SLUG[p.slug];
+  const noun = p.story?.noun ?? { en: "workhorse.", ar: "واحد." };
 
   return (
     <>
@@ -64,7 +67,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         <div className="wrap flex h-full flex-col justify-end pt-32 pb-14 md:pb-20">
           <div className="max-w-[620px]">
             <h1 className="border-b border-sand-50/35 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{p.name}</h1>
-            <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">{ar ? "قوة كاملة في جرار واحد." : "Packed with power."}</p>
+            <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">{p.story?.tagline[lang] ?? (ar ? "قوة كاملة في جرار واحد." : "Packed with power.")}</p>
             <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] text-sand-50/90">{p.summary[lang]}</p>
             <QuoteButton slug={p.slug} label={t.request} className="mt-8" />
           </div>
@@ -80,7 +83,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
               <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55]" style={{ color: OLIVE }}>{t.diffSub}</p>
             </div>
             {/* illustration: top lines up with the title, left edge with the third figure column */}
-            <Image src="/images/axion-lineart.webp" alt={`${p.name} line drawing`} width={1200} height={820} className="h-auto w-full self-start mix-blend-multiply md:-mt-4" />
+            <Image src={p.lineart ?? "/images/axion-lineart.webp"} alt={`${p.name} line drawing`} width={1200} height={820} className="h-auto max-h-[440px] w-full self-start object-contain mix-blend-multiply md:-mt-4" />
           </div>
           <dl className="mt-10 grid gap-12 md:-mt-6 md:grid-cols-3 md:gap-10">
             {stats.slice(0, 3).map((s, i) => (
@@ -115,8 +118,8 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         </section>
       )}
 
-      {/* 3. Scroll-driven 3D explorer of the machine (AXION model) */}
-      {p.slug === "claas-axion-820" && <AxionExplorer lang={lang} />}
+      {/* 3. Scroll-driven 3D explorer of the machine (its own model, see rigs.ts) */}
+      {rig && <MachineExplorer lang={lang} kind={rig} name={`CLAAS ${p.name}`} />}
 
       {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
       <section className="bg-sand-50">
@@ -158,7 +161,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         rows={p.specs.map((s) => ({ label: s.label[lang], value: val(s.value, lang) }))}
         photo={p.storyPhotos?.specs ?? p.image}
         caption={ar ? `${p.name} · في الحقل` : `${p.name} · At work in the field`}
-        heading={ar ? { line1: `${p.specs.length} مواصفة.`, pre: "جرار", em: "واحد." } : { line1: `${p.specs.length} specs.`, pre: "One", em: "workhorse." }}
+        heading={ar ? { line1: `${p.specs.length} مواصفة.`, pre: p.story ? p.name : "جرار", em: noun.ar } : { line1: `${p.specs.length} specs.`, pre: "One", em: noun.en }}
         counter={ar ? "مواصفة" : "Spec"}
         cols={ar ? ["المواصفة", "القيمة"] : ["Spec", "Value"]}
         paras={(p.statementBody ?? []).map((x) => x[lang])}

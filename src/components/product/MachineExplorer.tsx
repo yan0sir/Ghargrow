@@ -7,70 +7,21 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { buildAxion, v3 } from "@/components/farm/models";
+import { BUILD, CHAPTERS } from "./rigs";
+import type { RigKind } from "./rigKinds";
 import type { Locale } from "@/lib/i18n";
 
 /*
- * Scroll-driven 3D explorer for the AXION 820, using the site's own AXION model.
+ * Scroll-driven 3D explorer, one per machine (see rigs.ts for each model and its chapters).
  * The section is tall; its stage sticks to the screen while you scroll through five chapters:
- *   0 overview turntable · 1 engine (hood goes see-through, six glowing cylinders fire)
- *   2 HEXASHIFT (gear set spins under the cab) · 3 linkage (arms lift a 10 t block)
- *   4 cab (four suspension points pulse) · then it settles back to a slow turn.
+ * an overview turntable, then four systems that light up, move and float out of the machine in turn.
  * Drag (or move the mouse) to tilt the view. Reduced motion / lite: a still, posed view.
  */
-type Chapter = { key: string; title: { en: string; ar: string }; body: { en: string; ar: string }; stat: string; statLabel: { en: string; ar: string } };
-
-const CHAPTERS: Chapter[] = [
-  {
-    key: "overview",
-    title: { en: "Meet the AXION 820", ar: "تعرّف على AXION 820" },
-    body: { en: "Scroll to look inside. Drag to turn it around.", ar: "مرّر لترى ما بداخله. اسحب لتدويره." },
-    stat: "197",
-    statLabel: { en: "hp maximum output", ar: "حصاناً أقصى قدرة" },
-  },
-  {
-    key: "engine",
-    title: { en: "6.8 litres, six cylinders", ar: "6.8 لتر، ست أسطوانات" },
-    body: { en: "A DPS engine with a variable-geometry turbo: high torque at low revs, and up to 35 hp of extra boost released in six steps.", ar: "محرك DPS بشاحن توربيني متغيّر الهندسة: عزم عالٍ عند سرعات منخفضة، وحتى 35 حصاناً إضافية تُطلق على ست مراحل." },
-    stat: "+35",
-    statLabel: { en: "hp CPM boost", ar: "حصاناً قوة إضافية" },
-  },
-  {
-    key: "gears",
-    title: { en: "HEXASHIFT, at your fingertips", ar: "HEXASHIFT بين أصابعك" },
-    body: { en: "Six powershift speeds across four ranges, shifted on the DRIVESTICK or fully automatic. No clutch between ranges.", ar: "ست سرعات تحت الحمل عبر أربع مجموعات، عبر DRIVESTICK أو تلقائياً بالكامل، دون قابض بين المجموعات." },
-    stat: "24/24",
-    statLabel: { en: "forward / reverse gears", ar: "سرعة أمامية / خلفية" },
-  },
-  {
-    key: "linkage",
-    title: { en: "Lifts like a 300 hp tractor", ar: "يرفع كجرار بقوة 300 حصان" },
-    body: { en: "The rear linkage lifts up to 10 tonnes with draught, position and wheel-slip control. Up to 5.4 t more at the front.", ar: "ترفع الوصلة الخلفية حتى 10 أطنان مع تحكم بالسحب والموضع والانزلاق، وحتى 5.4 طن إضافية في الأمام." },
-    stat: "10 t",
-    statLabel: { en: "rear lift capacity", ar: "قدرة الرفع الخلفية" },
-  },
-  {
-    key: "cab",
-    title: { en: "A cab that floats", ar: "كابينة تطفو" },
-    body: { en: "The only tractor in its class suspended at four points, plus a sprung front axle and an air seat. Long days, less strain.", ar: "الجرار الوحيد في فئته بكابينة معلّقة على أربع نقاط، مع محور أمامي مرن ومقعد هوائي. أيام طويلة بإرهاق أقل." },
-    stat: "4",
-    statLabel: { en: "point cab suspension", ar: "نقاط تعليق للكابينة" },
-  },
-];
-
-// camera pose per chapter: where it sits and what it looks at (model faces +X, ~4.5 m long)
-const POSES = [
-  { pos: v3(8.6, 4.4, 9.6), tgt: v3(0, 1.4, 0) },
-  { pos: v3(6.6, 3.6, 5.2), tgt: v3(0.8, 1.5, 0) },
-  { pos: v3(1.4, 1.9, 6.4), tgt: v3(-0.6, 1.1, 0) },
-  { pos: v3(-8.4, 3.6, 2.6), tgt: v3(-2.3, 1.0, 0) },
-  { pos: v3(5.2, 7.6, 8.2), tgt: v3(-1.1, 2.2, 0) },
-];
-
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export function AxionExplorer({ lang }: { lang: Locale }) {
+export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigKind; name: string }) {
+  const CH = CHAPTERS[kind];
   const wrap = useRef<HTMLElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const pins = useRef<(HTMLDivElement | null)[]>([]);
@@ -151,10 +102,10 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       scene.add(ring);
     }
 
+    const rig = BUILD[kind]();
     const turntable = new THREE.Group();
-    turntable.scale.setScalar(0.7); // model 30% smaller on screen
+    turntable.scale.setScalar(rig.scale);
     scene.add(turntable);
-    const axion = buildAxion();
 
     // surface texture: fine grain used as a bump map (paint orange-peel, rubber, cast metal) and to vary roughness
     const grainCanvas = document.createElement("canvas");
@@ -202,6 +153,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     // realism pass: swap the flat materials for physically based ones (same colours, same shapes)
     const upgraded = new Map<THREE.Material, THREE.Material>();
     const upgrade = (m: THREE.MeshStandardMaterial) => {
+      if (m.userData.keep) return m; // highlight materials stay as they are
       if (upgraded.has(m)) return upgraded.get(m)!;
       const c = m.color.clone();
       const hsl = { h: 0, s: 0, l: 0 };
@@ -249,7 +201,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       upgraded.set(m, pm);
       return pm;
     };
-    axion.group.traverse((o) => {
+    rig.root.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       mesh.receiveShadow = true;
@@ -267,151 +219,15 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     grad.addColorStop(1, "rgba(0,0,0,0)");
     cx.fillStyle = grad;
     cx.fillRect(0, 0, 128, 128);
-    const contact = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false }));
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(rig.contact[0], rig.contact[1]), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false }));
     contact.rotation.x = -Math.PI / 2;
     contact.position.y = 0.01;
-    axion.group.position.set(-1.55, 0, 0); // centre the body on the turntable
-    turntable.add(axion.group);
+    rig.root.position.copy(rig.offset); // centre the body on the turntable
+    turntable.add(rig.root);
     turntable.add(contact);
-
-    // the cab as one liftable piece: every body mesh above the hood line between the rear and the bonnet
-    const cab = new THREE.Group();
-    axion.group.add(cab);
-    const box3 = new THREE.Box3();
-    const ctr = new THREE.Vector3();
-    [...axion.group.children].forEach((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh || m === (cab as unknown as THREE.Mesh)) return;
-      m.updateMatrix(); // positions are only baked into .matrix at first render, so bake them now
-      m.geometry.computeBoundingBox();
-      box3.copy(m.geometry.boundingBox!).applyMatrix4(m.matrix).getCenter(ctr);
-      if (ctr.y > 1.75 && ctr.x > -0.5 && ctr.x < 1.6) cab.attach(m);
-    });
-
-    // see-through hood: give the hood (the only extruded mesh) its own material we can fade
-    let hood: THREE.Mesh | null = null;
-    axion.group.traverse((o) => {
-      const m = o as THREE.Mesh;
-      // the hood is the extruded shape that reaches the nose (x ≈ 4); fenders are extruded too
-      if (m.isMesh && m.geometry?.type === "ExtrudeGeometry") {
-        m.geometry.computeBoundingBox();
-        if (m.geometry.boundingBox!.max.x > 3.5) hood = m;
-      }
-    });
-    const hoodMat = hood ? ((hood as THREE.Mesh).material as THREE.MeshStandardMaterial).clone() : null;
-    if (hood && hoodMat) {
-      hoodMat.transparent = true;
-      (hood as THREE.Mesh).material = hoodMat;
-    }
-
-    // exploded view: every component gets its own float-out direction (bonnet up, cab higher, wheels out, linkages fore/aft)
-    type Part = { o: THREE.Object3D; base: THREE.Vector3; off: THREE.Vector3; ph: number; ch: number };
-    const parts: Part[] = [];
-    const wheelGroups = new Set(axion.wheels.map((w) => w.parent!));
-    [...axion.group.children].forEach((o, n) => {
-      let off: THREE.Vector3;
-      let ch = 0; // chapter whose highlight explodes this part (0 = stays put)
-      if (o === cab) {
-        off = v3(0, 1.35, 0);
-        ch = 4;
-      }
-      else if (wheelGroups.has(o)) {
-        const z = o.position.z;
-        off = v3(o.position.x < 1 ? -0.5 : 0.5, 0.12, Math.sign(z) * (Math.abs(z) > 1.4 ? 1.75 : 0.95));
-      } else {
-        const m = o as THREE.Mesh;
-        if (!m.geometry) return;
-        m.updateMatrix();
-        m.geometry.computeBoundingBox();
-        box3.copy(m.geometry.boundingBox!).applyMatrix4(m.matrix).getCenter(ctr);
-        if (ctr.x > 3.7 && ctr.y < 1.2) {
-          off = v3(1.0, -0.05, 0); // front linkage + weight
-          ch = 3;
-        }
-        else if (ctr.x < -0.15) {
-          off = v3(-1.1, 0, 0); // rear linkage
-          ch = 3;
-        }
-        else if (Math.abs(ctr.z) > 0.85) off = v3(0, 0, 0); // fenders stay on the machine
-        else if (ctr.y > 1.15 && ctr.x > 1.35) {
-          off = v3(0.25, 1.5, 0); // bonnet with its trim
-          ch = 1;
-        }
-        else off = v3(0, 0, 0); // everything else stays assembled
-      }
-      parts.push({ o, base: o.position.clone(), off, ph: n * 0.7, ch });
-    });
-
-    // x-ray parts, added in the model's own coordinates
-    const glow = (c: number) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0, roughness: 0.3, metalness: 0.4, transparent: true, opacity: 0 });
-    const cylMat = glow(0xffb547);
-    const cylinders: THREE.Mesh[] = [];
-    for (let i = 0; i < 6; i++) {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.42, 24), cylMat);
-      c.position.set(1.7 + i * 0.28, 1.52, 0);
-      axion.group.add(c);
-      cylinders.push(c);
-    }
-    const block = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.3, 0.42), glow(0x7aa83f));
-    block.position.set(2.4, 1.22, 0);
-    axion.group.add(block);
-
-    const gearMat = glow(0xc6f35c);
-    const gears: THREE.Mesh[] = [];
-    const gearGeo = (r: number) => {
-      const s = new THREE.Shape();
-      const teeth = Math.round(r * 40);
-      for (let i = 0; i < teeth * 2; i++) {
-        const a = (i / (teeth * 2)) * Math.PI * 2;
-        const rr = i % 2 ? r : r * 0.86;
-        if (i === 0) s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        else s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      const hole = new THREE.Path();
-      hole.absarc(0, 0, r * 0.3, 0, Math.PI * 2, true);
-      s.holes.push(hole);
-      return new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false });
-    };
-    [
-      [0.34, 0.75, 1.0],
-      [0.22, 1.27, 1.06],
-      [0.28, 1.68, 0.98],
-    ].forEach(([r, x, y]) => {
-      const g = new THREE.Mesh(gearGeo(r), gearMat);
-      g.position.set(x, y, 0.72);
-      axion.group.add(g);
-      gears.push(g);
-    });
-
-    // rear lift arms + a 10 t block that rises with them
-    const steel = new THREE.MeshStandardMaterial({ color: 0x3a3e41, roughness: 0.45, metalness: 0.6 });
-    const arms = new THREE.Group();
-    arms.position.set(-0.3, 0.9, 0);
-    for (const s of [-1, 1]) {
-      const a = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.07), steel);
-      a.position.set(-0.36, 0, s * 0.38);
-      arms.add(a);
-    }
-    const weight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 1.0), glow(0x7aa83f));
-    weight.position.set(-0.8, -0.2, 0);
-    arms.add(weight);
-    axion.group.add(arms);
-    const weightMat = weight.material as THREE.MeshStandardMaterial;
-
-    // four cab suspension points
-    const springMat = glow(0xc6f35c);
-    const springs: THREE.Mesh[] = [];
-    for (const x of [-0.2, 1.25])
-      for (const z of [-0.6, 0.6]) {
-        const sp = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 10, 28), springMat);
-        sp.rotation.x = Math.PI / 2;
-        sp.position.set(x, 1.6, z);
-        axion.group.add(sp);
-        springs.push(sp);
-      }
-
-    // label anchors (world points re-projected each frame onto the HTML pins)
-    const anchors = [v3(0.4, 3.3, 0), v3(2.6, 2.15, 0.5), v3(1.2, 1.15, 0.8), v3(-1.1, 1.2, 0.5), v3(0.5, 3.15, 0.6)];
+    const parts = rig.parts.map((pt) => ({ ...pt, base: pt.o.position.clone(), ph: Math.random() * 6 }));
+    const POSES = rig.poses;
+    const anchors = rig.anchors;
 
     const size = () => {
       const w = el.clientWidth,
@@ -453,7 +269,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
     io.observe(section);
 
     const camPos = POSES[0].pos.clone(),
-      camTgt = POSES[0].tgt.clone().multiplyScalar(0.7);
+      camTgt = POSES[0].tgt.clone().multiplyScalar(rig.scale);
     const tmpP = new THREE.Vector3(),
       tmpT = new THREE.Vector3(),
       proj = new THREE.Vector3();
@@ -472,9 +288,9 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       const r = section.getBoundingClientRect();
       const span = Math.max(1, section.offsetHeight - window.innerHeight);
       const p = still ? 0 : clamp(-r.top / span);
-      const f = p * (CHAPTERS.length - 1);
+      const f = p * (CH.length - 1);
       const i0 = Math.floor(f),
-        i1 = Math.min(CHAPTERS.length - 1, i0 + 1);
+        i1 = Math.min(CH.length - 1, i0 + 1);
       const k = smooth(clamp((f - i0 - 0.25) / 0.5)); // hold on each pose, then glide
       const active = Math.round(f);
       if (active !== shown) {
@@ -484,7 +300,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
 
       // camera
       tmpP.copy(POSES[i0].pos).lerp(POSES[i1].pos, k);
-      tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k).multiplyScalar(0.7);
+      tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k).multiplyScalar(rig.scale);
       tmpP.x += tiltX * 0.5;
       tmpP.y -= tiltY * 0.3;
       // leaving the section: finish the camera move at once and stop the heavy render so scrolling out stays smooth
@@ -503,54 +319,22 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
 
       // per-chapter effects, each fading in around its chapter
       const near = (n: number) => clamp(1 - Math.abs(f - n) * 1.6);
-      const e1 = near(1),
-        e2 = near(2),
-        e3 = near(3),
-        e4 = near(4);
+      const e = CH.map((_, n) => (n ? near(n) : 0));
       // the highlighted chapter's parts explode out of the assembled machine, float, then settle back
-      const out = (e: number) => smooth(clamp(e * 1.4));
-      const outs = [0, out(e1), out(e2), out(e3), out(e4)];
-      const o2 = outs[2];
+      const outs = e.map((x) => smooth(clamp(x * 1.4)));
       parts.forEach((pt) => {
-        const E = outs[pt.ch];
+        const E = outs[pt.ch] ?? 0;
         pt.o.position.copy(pt.base).addScaledVector(pt.off, E);
         pt.o.position.y += Math.sin(time * 1.1 + pt.ph) * 0.045 * E;
       });
-      if (hoodMat) {
-        hoodMat.opacity = 1;
-        hoodMat.depthWrite = true;
-      }
-      cylinders.forEach((c, n) => {
-        const fire = 0.5 + 0.5 * Math.sin(time * 9 - n * 1.9);
-        c.position.y = 1.52 + fire * 0.05 * e1;
-      });
-            cylMat.opacity = e1;
-      cylMat.emissiveIntensity = e1 * (0.6 + 0.4 * Math.sin(time * 9));
-      (block.material as THREE.MeshStandardMaterial).opacity = e1 * 0.85;
-      gearMat.opacity = e2;
-      gearMat.emissiveIntensity = e2 * 0.7;
-      gears.forEach((g, n) => {
-        g.rotation.z = time * (n % 2 ? -2.6 : 1.8) * (n === 1 ? 1.5 : 1);
-        g.position.z = 0.72 + o2 * (1.2 + n * 0.25); // gear set fans out to the side
-      });
-      arms.position.x = -0.3 - outs[3] * 1.1; // floats out with the rear linkage
-      arms.rotation.z = -0.15 - e3 * (0.35 + 0.08 * Math.sin(time * 2));
-      weightMat.opacity = e3;
-      weightMat.emissiveIntensity = e3 * 0.4;
-      springMat.opacity = e4;
-      springMat.emissiveIntensity = e4 * (0.5 + 0.5 * Math.sin(time * 5));
-      springs.forEach((s, n) => {
-        s.position.y = 1.6 + outs[4] * 0.7;
-        s.scale.setScalar(1 + e4 * 0.25 * Math.sin(time * 5 + n));
-      });
-      axion.wheels.forEach((w) => (w.rotation.z -= dt * 0.6 * (1 - e3)));
+      rig.update({ time, dt, f, e, outs });
 
       // pins: only the active chapter's label shows
       anchors.forEach((a, n) => {
         const pin = pins.current[n];
         if (!pin) return;
         proj.copy(a);
-        axion.group.localToWorld(proj);
+        rig.root.localToWorld(proj);
         proj.project(camera);
         const on = n === active && n > 0 && proj.z < 1;
         pin.style.opacity = on ? "1" : "0";
@@ -582,16 +366,16 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [kind, CH]);
 
-  const c = CHAPTERS[chapter];
+  const c = CH[chapter];
   return (
     <section ref={wrap} data-tone="dark" data-immersive className="relative h-[400vh] text-sand-50" style={{ background: "#26301a" }}>
       <div className="sticky top-0 h-svh overflow-hidden" style={{ background: "radial-gradient(120% 90% at 60% 60%, #55642f 0%, #2f3a1d 55%, #1c2312 100%)" }}>
-        <div ref={holder} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing [&>canvas]:size-full" aria-label="Interactive 3D model of the CLAAS AXION 820" role="img" />
+        <div ref={holder} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing [&>canvas]:size-full" aria-label={`Interactive 3D model of the ${name}`} role="img" />
 
         {/* labels pinned to the model */}
-        {CHAPTERS.map((ch, n) => (
+        {CH.map((ch, n) => (
           <div
             key={ch.key}
             ref={(d) => {
@@ -615,7 +399,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
           <div className="flex items-start justify-between gap-6">
             <span />
             <ol className="flex gap-1.5" aria-hidden>
-              {CHAPTERS.map((ch, n) => (
+              {CH.map((ch, n) => (
                 <li key={ch.key} className={`h-1 rounded-full transition-all duration-500 ${n === chapter ? "w-8 bg-[#c6f35c]" : "w-3 bg-sand-50/30"}`} />
               ))}
             </ol>
