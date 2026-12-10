@@ -7,7 +7,7 @@ import { getDict } from "@/content/dict";
 import { services } from "@/content/more";
 import { branches } from "@/content/site";
 import { ChapterHead } from "@/components/ui/ChapterHead";
-import { LeafMark } from "@/components/motion/LeafMark";
+import { RevealPanels } from "@/components/ui/RevealPanels";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 
@@ -116,42 +116,36 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         <div aria-hidden className="absolute inset-0 -z-10 bg-green-900/60" />
         <div className="wrap section-y md:min-h-svh md:content-center">
           <ChapterHead n={3} title={s3.title[lang]} light />
-          <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:items-center">
-            <div className="relative aspect-square w-[min(100%,320px)] overflow-hidden rounded-none border border-sand-50/25 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] md:col-span-4">
-              <Image src={s3.image} alt="" fill sizes="320px" className="object-cover" />
-              <div className="absolute inset-x-3 bottom-3 grid place-items-center rounded-none border border-sand-50/25 bg-sand-50/15 py-4 backdrop-blur-md">
-                <LeafMark light className="w-10" />
-              </div>
+          <div className="mt-14 grid gap-8 md:mt-20 md:grid-cols-12 md:items-end">
+            <p className="max-w-[620px] text-[clamp(20px,1.8vw,26px)] leading-[1.4] font-light text-pretty md:col-span-8">{s3.body[lang]}</p>
+            <div className="md:col-span-4 md:justify-self-end">
+              <ContactButton variant="light" topic={{ label: s3.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
             </div>
-            <div className="max-w-[560px] md:col-span-7 md:col-start-6">
-              <p className="text-[clamp(20px,1.8vw,26px)] leading-[1.4] font-light text-pretty">{s3.body[lang]}</p>
-              <Points s={s3} light />
-              <div className="mt-8">
-                <ContactButton variant="light" topic={{ label: s3.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
-              </div>
-            </div>
+          </div>
+          <div className="mt-12">
+            <RevealPanels light items={s3.points.map((pt, k) => ({ title: pt[lang], image: [s3.image, "/media/img/axion-cab.webp", "/media/img/combine-field.webp"][k % 3] }))} />
           </div>
         </div>
       </section>
 
-      {/* 04: branches, round photos */}
+      {/* 04: branches, text panels that reveal a photo on hover */}
       <section className="bg-sand-50">
         <div className="wrap section-y">
           <ChapterHead n={4} title={t.branchesT} />
           <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55] text-ink-900/75">{t.branchesP}</p>
-          <ul className="mt-14 grid border-b border-ink-900/15 md:mt-20 md:grid-cols-3">
-            {branches.map((b, i) => (
-              <li key={b.id} className={`pb-12 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15 md:ps-7" : ""} ${i < 2 ? "md:pe-7" : ""}`}>
-                <div className="relative aspect-[426/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(34vw,600px)]">
-                  <Image src={`/media/img/${["expo-team", "agronomist", "team-duo"][i]}.webp`} alt="" fill sizes="(max-width:640px) 80vw, 30vw" className="object-cover" />
-                </div>
-                <p className="mt-8 text-[20px] leading-tight text-ink-900">{b.city[lang]}</p>
-                <a dir="ltr" href={`tel:${b.phone}`} className="mt-2 inline-block py-1 font-mono text-[15px] text-ink-900/75 hover:text-green-700">
-                  {b.phoneDisplay}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-14 md:mt-20">
+            <RevealPanels
+              items={branches.map((b, i) => ({
+                title: b.city[lang],
+                body: (
+                  <a dir="ltr" href={`tel:${b.phone}`} className="inline-block py-1 font-mono text-[15px] hover:underline">
+                    {b.phoneDisplay}
+                  </a>
+                ),
+                image: `/media/img/${["expo-team", "agronomist", "team-duo"][i]}.webp`,
+              }))}
+            />
+          </div>
         </div>
       </section>
 

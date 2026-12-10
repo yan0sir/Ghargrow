@@ -88,8 +88,9 @@ export function LibyaMap() {
 
   return (
     <div className="grid gap-10 md:grid-cols-12 md:items-center">
-      <div className="md:order-2 md:col-span-7">
-        <svg ref={svgRef} viewBox={`0 0 ${VW} ${VH}`} className="mx-auto w-[60%]" role="img" aria-label="Map of Libya with Ghargrow branches">
+      {/* map on the start side, locations on the end side */}
+      <div className="md:col-span-6">
+        <svg ref={svgRef} viewBox={`0 0 ${VW} ${VH}`} className="mx-auto w-[min(100%,560px)]" role="img" aria-label="Map of Libya with Ghargrow branches">
           <defs>
             <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
               <circle cx="5" cy="5" r="1.4" fill="#43780e" opacity="0.35" />
@@ -139,39 +140,44 @@ export function LibyaMap() {
           })}
         </svg>
       </div>
-      <div className="md:col-span-5">
-        <div className="flex gap-2">
-          {branches.map((b) => (
-            <button
+      <ul className="grid gap-3 sm:grid-cols-2 md:col-span-6">
+        {branches.map((b) => {
+          const on = b.id === active.id;
+          return (
+            <li
               key={b.id}
-              onClick={() => setActive(b)}
-              className={`h-10 flex-1 border text-sm transition ${b.id === active.id ? "border-green-700 bg-green-700 text-white" : "border-ink-900/15 hover:border-ink-900"}`}
+              onMouseEnter={() => setActive(b)}
+              onFocus={() => setActive(b)}
+              className={`flex min-h-[220px] flex-col justify-between p-6 transition-colors duration-300 md:p-7 ${b.hq ? "sm:col-span-2" : ""} ${
+                on ? "bg-green-900 text-sand-50" : "bg-sand-50 text-ink-900"
+              }`}
             >
-              {b.city[lang]}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 border-t border-ink-900/10 pt-8">
-          
-          <p className="display mt-2">{active.city[lang]}</p>
-          <p dir="ltr" className={`mt-4 font-mono text-lg text-ink-900 ${lang === "ar" ? "text-right" : ""}`}>
-            {active.phoneDisplay}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`tel:${active.phone}`} className="group inline-flex h-12 items-center gap-3 bg-ink-900 px-6 text-white hover:bg-green-700">
-              <IconPhone /> {d.cta.call}
-            </a>
-            <a
-              href={waLink(active.whatsapp, d.contact.waGeneral)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-12 items-center gap-3 bg-whatsapp px-6 text-ink-900 hover:brightness-95"
-            >
-              <IconWhatsApp /> {d.cta.whatsapp}
-            </a>
-          </div>
-        </div>
-      </div>
+              <p className={`text-[15px] ${on ? "text-sand-50/70" : "text-ink-900/60"}`}>
+                {b.hq ? (lang === "ar" ? "المقر الرئيسي" : "Headquarters") : lang === "ar" ? "فرع" : "Branch"}
+              </p>
+              <div>
+                <p className="flex items-center gap-3 text-[clamp(22px,2vw,28px)] leading-tight">
+                  <span aria-hidden className={`size-3 shrink-0 rounded-full ${on ? "bg-green-300" : "bg-green-700"}`} />
+                  {b.city[lang]}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+                  <a dir="ltr" href={`tel:${b.phone}`} className="inline-flex items-center gap-2 py-1 font-mono whitespace-nowrap hover:underline">
+                    <IconPhone /> {b.phoneDisplay}
+                  </a>
+                  <a
+                    href={waLink(b.whatsapp, d.contact.waGeneral)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 py-1 hover:underline"
+                  >
+                    <IconWhatsApp /> {d.cta.whatsapp}
+                  </a>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
