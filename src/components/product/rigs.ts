@@ -124,6 +124,10 @@ function mats() {
     grey: new THREE.MeshStandardMaterial({ color: 0x80868a, roughness: 0.4, metalness: 0.55 }),
     red: new THREE.MeshPhysicalMaterial({ color: 0xc8342a, roughness: 0.4, clearcoat: 0.5 }),
     tine: new THREE.MeshStandardMaterial({ color: 0xc93a1c, roughness: 0.4, metalness: 0.5 }),
+    canvas: new THREE.MeshStandardMaterial({ color: 0x55595c, roughness: 0.92 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x45494c, roughness: 0.55, metalness: 0.45 }),
+    shaft: new THREE.MeshStandardMaterial({ color: 0xe8c21c, roughness: 0.4, metalness: 0.3 }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x1b1c1d, roughness: 0.85 }),
     straw,
   };
 }
@@ -137,7 +141,8 @@ function kit(root: THREE.Object3D) {
     return o;
   };
   const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z = 0, r = 0.04, p: O = root) => {
-    const rr = Math.min(r, w / 2, h / 2, d / 2) - 0.001;
+    // keep the rounding well under half the thinnest side: at exactly half the normals degenerate (NaN → black blocks after GTAO)
+    const rr = Math.min(r, w * 0.4, h * 0.4, d * 0.4);
     const mesh = new THREE.Mesh(rr > 0.004 ? new RoundedBoxGeometry(w, h, d, 3, rr) : new THREE.BoxGeometry(w, h, d), m);
     mesh.position.set(x, y, z);
     return add(mesh, p);
@@ -172,7 +177,45 @@ function kit(root: THREE.Object3D) {
     p.add(mesh);
     return mesh;
   };
-  return { add, box, cyl, grp, bar, wheel, wheels, sign };
+  /** a side profile (x, y points) extruded across z and centred on z, with softened edges: real sloped and curved panels */
+  const slab = (pts: [number, number][], depth: number, m: THREE.Material, x = 0, y = 0, z = 0, bevel = 0.03, p: O = root) => {
+    const sh = new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b)));
+    const bv = Math.min(bevel, depth * 0.3);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(depth - bv * 2, 0.001), bevelEnabled: bv > 0.002, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 16 });
+    g.translate(0, 0, -(depth - bv * 2) / 2);
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set(x, y, z);
+    return add(mesh, p);
+  };
+  /** rounded-corner polygon helper: corner points with a radius each, for slab() */
+  const round = (pts: [number, number, number?][], seg = 5): [number, number][] => {
+    const out: [number, number][] = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const [x, y, r = 0] = pts[i];
+      if (!r) {
+        out.push([x, y]);
+        continue;
+      }
+      const [px, py] = pts[(i + n - 1) % n];
+      const [nx, ny] = pts[(i + 1) % n];
+      const l1 = Math.hypot(px - x, py - y),
+        l2 = Math.hypot(nx - x, ny - y);
+      const rr = Math.min(r, l1 / 2, l2 / 2);
+      const ax = x + ((px - x) / l1) * rr,
+        ay = y + ((py - y) / l1) * rr;
+      const bx = x + ((nx - x) / l2) * rr,
+        by = y + ((ny - y) / l2) * rr;
+      for (let t = 0; t <= seg; t++) {
+        const u = t / seg;
+        // quadratic bezier through the corner
+        out.push([(1 - u) * (1 - u) * ax + 2 * (1 - u) * u * x + u * u * bx, (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * y + u * u * by]);
+      }
+    }
+    return out;
+  };
+  return { add, box, cyl, grp, bar, wheel, wheels, sign, slab, round };
 }
 
 const spinWheels = (wheels: THREE.Object3D[], dt: number, k = 1) => wheels.forEach((w) => (w.rotation.z -= dt * 0.6 * k));
@@ -330,7 +373,12 @@ function discoRig(): Rig {
   const k = kit(root);
   const parts: Part[] = [];
   // headstock on the tractor's three-point linkage (+X), with parking stands
-  k.box(0.35, 1.25, 1.1, M.lime, 0.9, 1.05, 0, 0.06);
+  // A-frame: two tapered side plates and cross tubes, hitched to the tractor's lower links and top link
+  for (const s of [-1, 1]) k.slab(k.round([[0.7, 0.3], [1.12, 0.3, 0.06], [1.0, 1.72, 0.1], [0.82, 1.72, 0.1]]), 0.09, M.lime, 0, 0, s * 0.48, 0.02);
+  k.cyl(0.07, 1.05, M.lime, 0.92, 0.5, 0, "z");
+  k.cyl(0.06, 1.05, M.lime, 0.9, 1.15, 0, "z");
+  k.cyl(0.08, 1.05, M.lime, 0.9, 1.62, 0, "z");
+  k.box(0.3, 0.24, 0.5, M.dark, 0.78, 1.38, 0, 0.04); // hydraulic block
   for (const s of [-1, 1]) {
     k.bar(v3(1.05, 0.55, s * 0.5), v3(1.4, 0.55, s * 0.5), 0.05, M.steel);
     k.bar(v3(0.8, 0.5, s * 0.45), v3(0.65, 0.02, s * 0.55), 0.04, M.steel);
@@ -371,15 +419,28 @@ function discoRig(): Rig {
       dg.rotation.y = i * 0.7;
       discs.push(dg);
     }
-    // guard: lime canopy, white end plates, black front curtain; lifts off in chapter 1
+    // carrier frame on top of the unit: lime box beam, centre gearbox, the yellow drive shaft with black guards
+    k.box(0.3, 0.2, L * 0.72, M.lime, -0.38, 0.32, zc(L * 0.42), 0.04, w);
+    k.box(0.38, 0.3, 0.42, M.dark, -0.05, 0.36, zc(L / 2), 0.05, w);
+    k.bar(v3(0, 0.5, zc(0.05)), v3(-0.05, 0.42, zc(L / 2 - 0.25)), 0.035, M.shaft, w, 12);
+    for (const f of [0.18, 0.5, 0.82]) k.cyl(0.07, 0.36, M.rubber, -0.02, 0.47 - f * 0.07, zc(0.05 + f * (L / 2 - 0.3)), "z", w, 16);
+    k.bar(v3(-0.38, 0.42, zc(0.1)), v3(0.2, 0.95, zc(0.05)), 0.04, M.silver, w); // float spring
+    // front cover (lifts off in chapter 1): white top with a rounded nose, grey canvas skirt, lime edge trim
     const guard = k.grp(0, 0, 0, w);
-    k.box(1.3, 0.1, L + 0.12, M.lime, -0.05, 0.14, zc(L / 2), 0.04, guard);
-    k.box(0.05, 0.5, L, M.black, 0.6, -0.12, zc(L / 2), 0.02, guard);
-    for (const z of [0.0, L + 0.04]) k.box(1.3, 0.62, 0.06, M.white, -0.05, -0.15, zc(z), 0.03, guard);
-    k.sign("DISCO", "9300", 0.95, -0.05, -0.1, zc(L + 0.08), s, guard);
+    k.slab(k.round([[0.72, -0.5], [0.74, -0.05, 0.14], [0.5, 0.17, 0.16], [-0.5, 0.19], [-0.5, -0.5]]), L + 0.1, M.white, 0, 0, zc(L / 2), 0.03, guard);
+    k.slab([[0.765, -0.52], [0.765, -0.1], [-0.5, -0.1], [-0.5, -0.52]], L + 0.14, M.canvas, 0, 0, zc(L / 2), 0.02, guard);
+    k.box(0.05, 0.035, L + 0.08, M.lime, 0.6, 0.15, zc(L / 2), 0.012, guard);
+    for (const f of [0.3, 0.36]) {
+      const st = k.box(0.3, 0.08, 0.02, M.lime, 0.2 + f, -0.3, zc(L + 0.075), 0.01, guard);
+      st.rotation.z = 0.6;
+    }
+    k.sign("DISCO", "9300", 0.95, -0.2, -0.2, zc(L + 0.08), s, guard);
     parts.push({ o: guard, off: v3(0, 0.95, 0), ch: 1 });
-    // conditioner: white housing at the back, tine rotor inside
-    const hood = k.box(0.62, 0.58, L, M.white, -0.9, -0.08, zc(L / 2), 0.14, w);
+    // conditioner cover at the back (lifts in chapter 4), tine rotor inside
+    const hood = k.grp(0, 0, 0, w);
+    k.slab(k.round([[-0.5, -0.5], [-0.5, 0.19], [-1.15, 0.17, 0.14], [-1.33, -0.05, 0.12], [-1.31, -0.5]]), L + 0.1, M.white, 0, 0, zc(L / 2), 0.03, hood);
+    k.slab([[-0.5, -0.52], [-0.5, -0.1], [-1.36, -0.1], [-1.36, -0.52]], L + 0.14, M.canvas, 0, 0, zc(L / 2), 0.02, hood);
+    for (const f of [0.15, 0.4, 0.65, 0.9]) k.box(0.4, 0.05, 0.05, M.lime, -1.05, -0.03, zc(L * f), 0.015, hood); // swath-board brackets
     parts.push({ o: hood, off: v3(-0.15, 0.95, 0), ch: 4 });
     const rotor = k.grp(-0.8, -0.18, zc(L / 2), w);
     k.cyl(0.1, L - 0.2, M.steel, 0, 0, 0, "z", rotor, 16);
@@ -488,7 +549,7 @@ function linerRig(): Rig {
       arm.rotation.y = a;
       k.bar(v3(0.3, 0, 0), v3(1.58, 0, 0), 0.03, armMat, arm, 8);
       k.box(0.1, 0.08, 0.14, M.black, 1.28, 0, 0, 0.01, arm);
-      for (const tx of [1.36, 1.56]) for (const tz of [-0.05, 0.05]) k.bar(v3(tx, 0, tz), v3(tx + 0.14, -0.92, tz * 1.6), 0.012, M.tine, arm, 5);
+      for (const tx of [1.36, 1.56]) for (const tz of [-0.04, 0.04]) k.bar(v3(tx, 0, tz), v3(tx + 0.26, -0.8, tz * 2.2), 0.011, M.tine, arm, 5);
       parts.push({ o: arm, off: v3(Math.cos(a) * 0.5, 0.15, -Math.sin(a) * 0.5), ch: 2 });
     }
     // outer guard hoop
@@ -533,17 +594,20 @@ function quadrantRig(): Rig {
   const knifeGlow = glow(0xffb547);
   const ramGlow = glow(0xc6f35c);
   const knotGlow = glow(0xffb547);
-  // bale chamber and body
-  k.box(5.6, 0.95, 1.45, M.black, -0.9, 1.35, 0, 0.04);
-  k.box(5.0, 0.18, 2.2, M.black, -0.6, 0.95, 0, 0.04);
+  // dark bale chamber running the full length, deck under it
+  k.box(7.2, 1.05, 1.45, M.dark, -1.0, 1.62, 0, 0.04);
+  k.box(4.6, 0.16, 2.2, M.dark, 0.0, 1.02, 0, 0.04);
+  // lime side panels: sloped nose, cut away over the tandem axle (the near one opens in chapter 3)
   for (const s of [-1, 1]) {
-    const panel = k.box(4.6, 0.75, 0.12, M.lime, -0.3, 1.5, s * 1.2, 0.05);
+    const panel = k.slab(k.round([[0.15, 0.92], [2.45, 0.92, 0.15], [2.78, 1.6, 0.35], [2.6, 2.38, 0.12], [-2.95, 2.38, 0.08], [-2.95, 1.32, 0.08], [-0.35, 1.32], [-0.05, 0.92]]), 0.1, M.lime, 0, 0, s * 1.2, 0.03);
     if (s > 0) parts.push({ o: panel, off: v3(0, 0.1, 1.3), ch: 3 });
+    k.box(0.9, 0.5, 0.04, M.black, 1.55, 1.25, s * 1.26, 0.02); // service hatch
   }
+  // white hood with a rounded nose, lime band under it; lifts in chapter 4
   const hood = k.grp();
-  k.box(4.5, 1.05, 2.5, M.white, 0.0, 2.4, 0, 0.3, hood);
-  k.box(4.52, 0.14, 2.52, M.lime, 0.0, 1.92, 0, 0.04, hood);
-  for (const s of [-1, 1]) k.sign("QUADRANT", "5200", 1.5, -0.5, 2.45, s * 1.26, s, hood);
+  k.slab(k.round([[2.62, 2.34], [2.5, 2.86, 0.3], [1.95, 3.02, 0.25], [-2.95, 3.02, 0.06], [-2.95, 2.34]]), 2.5, M.white, 0, 0, 0, 0.05, hood);
+  k.box(5.6, 0.06, 2.52, M.lime, -0.15, 2.36, 0, 0.02, hood);
+  for (const s of [-1, 1]) k.sign("QUADRANT", "5200", 1.5, -0.4, 2.68, s * 1.27, s, hood);
   parts.push({ o: hood, off: v3(0, 1.5, 0), ch: 4 });
   // front: gearbox, flywheel, drawbar and PTO
   k.box(0.5, 0.6, 0.7, M.steel, 2.3, 1.3, 0, 0.05);
@@ -586,27 +650,34 @@ function quadrantRig(): Rig {
   for (let i = 0; i < 6; i++) k.box(0.08, 0.42, 0.03, M.steel, 0, 0, 0, 0.01, fan).rotation.z = (i * Math.PI) / 3;
   const fanGlow = glow(0xc6f35c);
   k.cyl(0.26, 0.06, fanGlow, 0, 0, 0, "z", fan, 28);
-  // tandem axle with mudguards
+  // tandem axle with black mudguards
   for (const s of [-1, 1]) {
-    for (const x of [-1.3, -2.65]) k.wheel(0.6, 0.48, x, 0.6, s * 1.5);
-    k.box(2.0, 0.07, 0.56, M.black, -1.98, 1.32, s * 1.5, 0.03);
+    for (const x of [-1.0, -2.32]) k.wheel(0.62, 0.5, x, 0.62, s * 1.52);
+    k.slab(k.round([[-0.25, 1.28], [-0.3, 1.45, 0.1], [-3.05, 1.45, 0.1], [-3.1, 1.28]]), 0.6, M.black, 0, 0, s * 1.52, 0.02);
   }
-  k.box(1.9, 0.22, 2.6, M.black, -1.98, 0.62, 0, 0.04);
-  // bale chute with rollers, a bale riding out
-  for (const s of [-1, 1]) k.bar(v3(-3.7, 0.95, s * 0.55), v3(-5.4, 0.35, s * 0.55), 0.04, M.steel);
-  for (let i = 0; i < 5; i++) k.cyl(0.05, 1.12, M.silver, -3.85 - i * 0.36, 0.9 - i * 0.127, 0, "z", root, 14);
-  const bale = k.box(1.5, 0.7, 1.2, M.straw, -4.5, 1.0, 0, 0.04);
-  bale.rotation.z = Math.atan2(0.6, 1.7);
-  k.box(0.02, 0.68, 1.18, M.straw, -3.71, 1.35, 0, 0);
-  // ladder and roof rail
-  for (const z of [1.12, 1.4]) k.bar(v3(-2.75, 0.9, z), v3(-2.75, 3.0, z), 0.025, M.steel);
-  for (let i = 0; i < 6; i++) k.bar(v3(-2.75, 1.1 + i * 0.32, 1.12), v3(-2.75, 1.1 + i * 0.32, 1.4), 0.02, M.steel);
-  for (const z of [-1.1, 1.1]) k.bar(v3(-2.3, 3.3, z), v3(-0.6, 3.3, z), 0.025, M.steel);
+  k.box(1.9, 0.24, 2.6, M.black, -1.66, 0.62, 0, 0.04);
+  // rear: chamber outlet, roller chute on chains, a bale riding out
+  k.box(0.2, 1.2, 1.6, M.dark, -4.62, 1.62, 0, 0.04);
+  for (const s of [-1, 1]) {
+    k.bar(v3(-4.6, 1.02, s * 0.62), v3(-6.4, 0.42, s * 0.62), 0.045, M.dark);
+    k.bar(v3(-4.55, 2.15, s * 0.7), v3(-6.3, 0.5, s * 0.62), 0.012, M.silver, root, 6); // chain
+  }
+  for (let i = 0; i < 6; i++) k.cyl(0.055, 1.24, M.silver, -4.75 - i * 0.32, 0.98 - i * 0.107, 0, "z", root, 14);
+  const bale = k.box(1.5, 0.7, 1.2, M.straw, -5.35, 1.33, 0, 0.04);
+  bale.rotation.z = Math.atan2(0.6, 1.8);
+  k.box(0.02, 0.98, 1.36, M.straw, -4.53, 1.62, 0, 0);
+  // ladder up the side and a hand rail round the top of the chamber
+  for (const z of [0.86, 1.14]) k.bar(v3(-3.1, 0.45, z), v3(-3.1, 3.4, z), 0.025, M.silver);
+  for (let i = 0; i < 8; i++) k.bar(v3(-3.1, 0.6 + i * 0.36, 0.86), v3(-3.1, 0.6 + i * 0.36, 1.14), 0.018, M.silver);
+  for (const z of [-0.75, 0.75]) {
+    k.bar(v3(-4.55, 2.75, z), v3(-3.0, 2.75, z), 0.025, M.silver);
+    for (const x of [-4.5, -3.75, -3.05]) k.bar(v3(x, 2.15, z), v3(x, 2.75, z), 0.02, M.silver);
+  }
   return {
     root,
-    offset: v3(0.55, 0, 0),
-    scale: 0.44,
-    contact: [10.4, 3.8],
+    offset: v3(0.9, 0, 0),
+    scale: 0.41,
+    contact: [11.4, 3.9],
     poses: [
       { pos: v3(8.6, 4.4, 9.6), tgt: v3(0, 1.4, 0) },
       { pos: v3(7.6, 2.6, 5.8), tgt: v3(2.8, 0.6, 0.3) },
@@ -643,68 +714,85 @@ function markantRig(): Rig {
   const ramGlow = glow(0xc6f35c);
   const knotGlow = glow(0xffb547);
   const lenGlow = glow(0xc6f35c);
-  const Z = -0.4; // the chamber runs behind the tractor; the pick-up sits off to the side
-  k.box(3.9, 0.78, 0.72, M.lime, -0.35, 1.15, Z, 0.06);
-  k.box(1.5, 0.95, 0.9, M.lime, 0.95, 1.38, Z, 0.12);
-  k.box(2.2, 0.5, 0.05, M.white, -0.9, 1.15, Z + 0.37, 0.02);
-  k.box(2.2, 0.5, 0.05, M.white, -0.9, 1.15, Z - 0.37, 0.02);
-  k.sign("MARKANT", "650", 1.05, -0.9, 1.15, Z + 0.4, 1);
-  k.sign("MARKANT", "650", 1.05, -0.9, 1.15, Z - 0.4, -1);
-  // flywheel and drawbar to the tractor
-  const fw = k.grp(1.75, 1.35, Z);
-  k.cyl(0.45, 0.12, M.black, 0, 0, 0, "x", fw, 36);
-  for (let i = 0; i < 3; i++) k.box(0.14, 0.82, 0.08, M.steel, 0.03, 0, 0, 0.02, fw).rotation.x = (i * Math.PI) / 3;
-  k.bar(v3(1.2, 0.95, -0.8), v3(3.7, 0.55, -1.05), 0.07, M.lime, root, 12);
-  k.box(0.25, 0.1, 0.25, M.black, 3.75, 0.5, -1.05, 0.03);
-  k.bar(v3(3.65, 0.68, -0.95), v3(1.85, 1.3, Z), 0.04, M.steel);
-  // pick-up beside the chamber, feeding sideways
-  const pick = k.grp(0.85, 0.36, 0.75);
-  k.cyl(0.18, 1.85, M.black, 0, 0, 0, "z", pick, 24);
+  const Z = -0.4; // the chamber runs behind the tractor; the pick-up sits off to the side (+z)
+  // front: gearbox housing (dark base, white top with CLAAS), yellow flywheel bell, PTO shaft and drawbar to the tractor
+  k.box(1.25, 0.5, 0.78, M.dark, 1.2, 0.98, Z, 0.04);
+  k.slab(k.round([[0.58, 1.22], [1.82, 1.22], [1.84, 1.5, 0.08], [1.7, 1.6, 0.06], [0.58, 1.6]]), 0.8, M.white, 0, 0, Z, 0.025);
+  for (const s of [-1, 1]) k.sign("MARKANT", "650", 0.62, 1.2, 1.41, Z + s * 0.41, s);
+  const fw = k.grp(1.95, 1.18, Z);
+  k.cyl(0.36, 0.26, M.shaft, 0.02, 0, 0, "x", fw, 36, 0.4);
+  k.cyl(0.36, 0.14, M.shaft, 0.2, 0, 0, "x", fw, 36, 0.2);
+  for (let i = 0; i < 3; i++) k.box(0.05, 0.5, 0.06, M.dark, 0.3, 0, 0, 0.01, fw).rotation.x = (i * Math.PI) / 3;
+  k.bar(v3(2.25, 1.18, Z), v3(3.8, 0.8, -1.05), 0.045, M.shaft, root, 12);
+  for (const f of [0.25, 0.7]) k.bar(v3(2.25 + f * 1.55, 1.18 - f * 0.38, Z - f * 0.65), v3(2.4 + f * 1.55, 1.15 - f * 0.38, Z - f * 0.65 - 0.05), 0.075, M.rubber, root, 14);
+  k.bar(v3(0.7, 0.62, Z - 0.3), v3(3.75, 0.55, -1.05), 0.075, M.dark, root, 10);
+  k.bar(v3(-0.6, 0.62, -0.95), v3(0.7, 0.62, Z - 0.3), 0.075, M.dark, root, 10);
+  k.box(0.28, 0.12, 0.28, M.dark, 3.85, 0.5, -1.05, 0.03);
+  for (const s of [-1, 1]) k.box(0.1, 0.5, 0.06, M.dark, 3.65, 0.75, -1.05 + s * 0.12, 0.02); // hitch cheeks
+  // the bale chamber (dark) from the gearbox back, under the lime bodywork
+  k.box(3.4, 0.6, 0.6, M.dark, -0.95, 1.0, Z, 0.04);
+  // lime feed bin over the pick-up: open top, rounded front edge
+  const bx = -0.18,
+    bz = 0.5;
+  k.slab(k.round([[-0.95, 1.2], [0.55, 1.2], [0.62, 1.86, 0.06], [-0.95, 1.86]]), 0.06, M.lime, bx * 0, 0, bz + 0.62, 0.015);
+  k.slab(k.round([[-0.95, 1.38], [0.55, 1.38], [0.62, 1.86, 0.06], [-0.95, 1.86]]), 0.06, M.lime, 0, 0, Z + 0.33, 0.015);
+  k.box(0.06, 0.66, 1.25, M.lime, 0.58, 1.53, bz, 0.02);
+  k.box(1.5, 0.05, 1.25, M.dark, bx, 1.22, bz, 0.01);
+  // crop guide: dark arms and rods over the pick-up
+  for (const z of [-0.05, 1.05]) k.bar(v3(0.45, 1.25, z), v3(-0.35, 0.75, z + 0.08), 0.03, M.dark);
+  for (let i = 0; i < 4; i++) k.bar(v3(0.35 - i * 0.18, 1.2 - i * 0.11, -0.05), v3(0.35 - i * 0.18, 1.2 - i * 0.11, 1.15), 0.016, M.dark);
+  // tall lime rear housing: knotters, needles and bale chamber end; MARKANT 650 on the side
+  k.slab(k.round([[-2.7, 0.62, 0.08], [-0.98, 0.62, 0.08], [-0.86, 1.35, 0.15], [-0.98, 2.0, 0.1], [-2.55, 2.0, 0.2], [-2.75, 1.25, 0.12]]), 1.72, M.lime, 0, 0, 0.28, 0.04);
+  k.box(0.9, 0.35, 0.02, M.white, -1.85, 1.55, 1.15, 0.01);
+  k.sign("MARKANT", "650", 0.85, -1.85, 1.55, 1.17, 1);
+  k.cyl(0.05, 0.02, M.red, -1.15, 1.1, 1.15, "z", root, 16); // reflector
+  // pick-up under the bin, with a small gauge wheel on the outer end
+  const pick = k.grp(-0.2, 0.36, bz);
+  k.cyl(0.17, 1.4, M.dark, 0, 0, 0, "z", pick, 24);
   for (let r = 0; r < 4; r++)
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < 11; i++) {
       const a = (r / 4) * Math.PI * 2;
-      const tn = k.box(0.02, 0.16, 0.02, M.steel, Math.cos(a) * 0.24, Math.sin(a) * 0.24, -0.88 + (i * 1.76) / 12, 0, pick);
+      const tn = k.box(0.018, 0.16, 0.018, M.silver, Math.cos(a) * 0.23, Math.sin(a) * 0.23, -0.65 + (i * 1.3) / 10, 0, pick);
       tn.rotation.z = a - Math.PI / 2;
     }
-  k.cyl(0.3, 1.87, pickGlow, 0, 0, 0, "z", pick, 24);
-  k.box(0.8, 0.42, 1.75, M.lime, 0.55, 0.74, 0.85, 0.08);
-  k.wheel(0.15, 0.08, 1.2, 0.15, 1.75);
-  // wheels
-  k.wheel(0.42, 0.28, -0.7, 0.42, -0.98);
-  k.wheel(0.42, 0.28, -0.7, 0.42, 1.0);
-  k.box(0.14, 0.14, 1.9, M.black, -0.7, 0.42, 0.01, 0.03);
-  // ram in the chamber, two knotters on top, bale chute out the back
-  const ram = k.box(0.36, 0.82, 0.78, ramGlow, 1.0, 1.15, Z, 0.03);
-  const knotters = k.grp(-0.5, 1.6, Z);
+  k.cyl(0.29, 1.42, pickGlow, 0, 0, 0, "z", pick, 24);
+  k.slab(k.round([[-0.65, 0.3], [0.3, 0.3], [0.45, 0.62, 0.1], [-0.2, 0.72], [-0.65, 0.62]]), 0.06, M.dark, 0, 0, bz + 0.74, 0.015);
+  k.wheel(0.2, 0.1, -0.4, 0.2, 1.42);
+  // main wheels, red rims, under the rear housing
+  k.wheel(0.44, 0.3, -1.85, 0.44, 1.38);
+  k.wheel(0.44, 0.3, -1.85, 0.44, -0.86);
+  k.box(0.14, 0.14, 2.1, M.dark, -1.85, 0.44, 0.26, 0.03);
+  // ram in the chamber (just behind the gearbox), two knotters on top of the rear housing, bale chute out the back
+  const ram = k.box(0.34, 0.56, 0.56, ramGlow, 0.3, 1.0, Z, 0.03);
+  const knotters = k.grp(-1.7, 2.04, Z);
   k.cyl(0.03, 0.6, M.steel, 0, 0, 0, "z", knotters, 12);
   for (const z of [-0.14, 0.14]) {
     k.box(0.2, 0.16, 0.07, M.steel, 0, 0.05, z, 0.02, knotters);
     k.cyl(0.08, 0.05, knotGlow, 0, 0.08, z, "z", knotters, 20);
   }
-  for (const z of [Z - 0.2, Z + 0.2]) k.bar(v3(-2.3, 0.8, z), v3(-3.4, 0.15, z), 0.03, M.steel);
-  const bale = k.box(0.9, 0.36, 0.46, M.straw, -2.8, 0.66, Z, 0.03);
-  bale.rotation.z = Math.atan2(0.65, 1.1);
-  const len = k.box(1, 0.4, 0.5, lenGlow, -2.8, 0.66, Z, 0.02);
+  for (const z of [Z - 0.2, Z + 0.2]) k.bar(v3(-2.7, 0.75, z), v3(-3.8, 0.15, z), 0.03, M.dark);
+  const bale = k.box(0.9, 0.36, 0.46, M.straw, -3.2, 0.62, Z, 0.03);
+  bale.rotation.z = Math.atan2(0.6, 1.1);
+  const len = k.box(1, 0.4, 0.5, lenGlow, -3.2, 0.62, Z, 0.02);
   len.rotation.z = bale.rotation.z;
-  k.box(0.6, 0.45, 0.35, M.black, -1.2, 1.78, Z, 0.05); // twine box
   return {
     root,
-    offset: v3(-0.2, 0, 0.1),
+    offset: v3(-0.1, 0, -0.1),
     scale: 0.62,
-    contact: [7.4, 3.4],
+    contact: [7.8, 3.4],
     poses: [
       { pos: v3(7.6, 4.2, 8.6), tgt: v3(0, 0.9, 0) },
-      { pos: v3(6.4, 2.4, 6.4), tgt: v3(1.0, 0.5, 0.9) },
-      { pos: v3(5.0, 3.6, 6.8), tgt: v3(0.9, 1.2, -0.2) },
-      { pos: v3(-7.4, 3.0, 5.0), tgt: v3(-2.9, 0.6, -0.2) },
-      { pos: v3(1.5, 7.8, 6.2), tgt: v3(-0.6, 1.6, -0.2) },
+      { pos: v3(5.4, 2.4, 6.8), tgt: v3(-0.2, 0.5, 0.9) },
+      { pos: v3(5.6, 3.4, 5.2), tgt: v3(0.6, 1.1, -0.2) },
+      { pos: v3(-7.6, 3.0, 5.0), tgt: v3(-3.2, 0.6, -0.2) },
+      { pos: v3(-0.4, 7.8, 6.2), tgt: v3(-1.6, 1.7, -0.2) },
     ],
-    anchors: [v3(0, 2.0, 0), v3(0.85, 0.6, 1.5), v3(1.0, 1.6, Z), v3(-2.9, 0.9, Z), v3(-0.5, 1.8, Z)],
+    anchors: [v3(0, 2.2, 0), v3(-0.2, 0.6, 1.4), v3(0.3, 1.45, Z), v3(-3.3, 0.9, Z), v3(-1.7, 2.25, Z)],
     parts,
     update({ time, dt, e }) {
       pick.rotation.z -= dt * (2 + e[1] * 6);
       lightUp(pickGlow, e[1] * 0.6);
-      ram.position.x = 1.0 + Math.sin(time * Math.PI * 2 * 1.2) * 0.3 * e[2];
+      ram.position.x = 0.2 + Math.sin(time * Math.PI * 2 * 1.2) * 0.25 * e[2];
       lightUp(ramGlow, e[2] * 0.85);
       fw.rotation.x += dt * (2 + e[2] * 6);
       len.scale.x = 0.45 + 0.6 * (0.5 + 0.5 * Math.sin(time * 1.5));
@@ -727,19 +815,22 @@ function dominatorRig(): Rig {
   const walkMat = litSteel();
   const grainGlow = glow(0xe8b93a);
   const chopGlow = glow(0xffb547);
-  // body shell: roof, ends, lower band, a fixed far side and removable near-side panels
-  k.box(6.0, 0.2, 2.4, M.lime, -1.2, 3.0, 0, 0.06);
-  k.box(0.12, 1.9, 2.3, M.lime, 1.75, 2.0, 0, 0.04);
-  k.box(0.12, 1.9, 2.3, M.lime, -4.15, 2.0, 0, 0.04);
-  k.box(5.4, 0.42, 2.36, M.black, -1.3, 1.2, 0, 0.05);
+  // body shell: one side profile (square front, sloped back down to the chopper), dark lower band
+  const outline: [number, number, number?][] = [[1.75, 1.42], [1.75, 3.05, 0.08], [-1.2, 3.05], [-3.05, 2.95, 0.35], [-4.25, 2.15, 0.3], [-4.35, 1.42]];
+  k.slab(k.round([[1.72, 2.95], [-1.2, 2.95], [-3.0, 2.86, 0.3], [-4.18, 2.1, 0.25], [-4.25, 1.45], [1.72, 1.45]]), 2.24, M.lime, 0, 0, 0, 0.03);
+  k.box(5.9, 0.5, 2.36, M.dark, -1.3, 1.2, 0, 0.05);
   k.box(5.8, 0.06, 2.2, M.black, -1.2, 1.45, 0, 0.01);
+  void outline;
   for (const s of [-1, 1]) {
-    const front = k.grp(0.3, 2.17, s * 1.2);
-    k.box(2.4, 1.5, 0.08, M.lime, 0, 0, 0, 0.03, front);
-    const rear = k.grp(-2.45, 2.17, s * 1.2);
-    k.box(3.1, 1.5, 0.08, M.lime, 0, 0, 0, 0.03, rear);
-    k.box(3.1, 0.35, 0.09, M.white, 0, 0.55, 0, 0.02, rear);
-    k.sign("DOMINATOR", "260", 1.4, 0.2, 0.05, s * 0.05, s, rear);
+    // front panel: white upper band with CLAAS, lime below (opens in chapter 1)
+    const front = k.grp(0, 0, s * 1.17);
+    k.slab([[1.75, 2.42], [1.75, 3.05], [-0.9, 3.05], [-0.9, 2.42]], 0.07, M.white, 0, 0, 0, 0.015, front);
+    k.slab([[1.75, 1.45], [1.75, 2.42], [-0.9, 2.42], [-0.9, 1.45]], 0.07, M.lime, 0, 0, 0, 0.015, front);
+    k.sign("DOMINATOR", "260", 1.3, 0.45, 2.72, s * 0.045, s, front);
+    // rear panel: lime, follows the sloped back (opens in chapter 2)
+    const rear = k.grp(0, 0, s * 1.17);
+    k.slab(k.round([[-0.9, 1.45], [-0.9, 3.05], [-1.2, 3.05], [-3.05, 2.95, 0.35], [-4.25, 2.15, 0.3], [-4.35, 1.45]]), 0.07, M.lime, 0, 0, 0, 0.015, rear);
+    k.box(1.4, 0.6, 0.02, M.dark, -1.9, 1.95, s * 0.045, 0.01, rear); // grille
     if (s > 0) {
       parts.push({ o: front, off: v3(0, 0.1, 1.4), ch: 1 });
       parts.push({ o: rear, off: v3(0, 0.1, 1.4), ch: 2 });
@@ -776,12 +867,17 @@ function dominatorRig(): Rig {
   const heap = k.add(new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), grainGlow), tank);
   heap.position.y = 1.0;
   heap.scale.set(1.3, 0.02, 1.05);
-  // cab: black base, glass box, pillars, white roof, beacon
+  // cab: black base, glass with a raked windscreen, pillars, white roof with lights, beacon
   k.box(1.6, 0.25, 1.8, M.black, 1.45, 3.2, 0, 0.05);
-  k.box(1.55, 1.5, 1.75, M.glass, 1.45, 4.0, 0, 0.04);
-  for (const x of [0.68, 2.22]) for (const s of [-1, 1]) k.box(0.07, 1.55, 0.07, M.black, x, 4.0, s * 0.88, 0.02);
-  k.box(1.95, 0.22, 2.0, M.white, 1.45, 4.85, 0, 0.08);
-  k.box(0.1, 0.12, 1.7, M.black, 2.4, 4.78, 0, 0.02);
+  k.slab([[0.68, 3.3], [2.1, 3.3], [2.32, 4.72], [0.68, 4.72]], 1.72, M.glass, 0, 0, 0, 0.02);
+  for (const s of [-1, 1]) {
+    k.bar(v3(2.12, 3.3, s * 0.86), v3(2.34, 4.74, s * 0.86), 0.035, M.black);
+    k.bar(v3(0.7, 3.3, s * 0.86), v3(0.7, 4.74, s * 0.86), 0.035, M.black);
+    k.box(0.12, 0.08, 0.12, M.black, 2.3, 4.95, s * 0.95, 0.02); // mirror arm
+    k.box(0.04, 0.3, 0.2, M.black, 2.5, 4.75, s * 1.05, 0.02);
+  }
+  k.slab(k.round([[0.6, 4.72], [2.42, 4.72], [2.52, 4.86, 0.06], [2.3, 4.96, 0.06], [0.6, 4.96]]), 1.98, M.white, 0, 0, 0, 0.03);
+  for (const z of [-0.6, -0.2, 0.2, 0.6]) k.box(0.05, 0.08, 0.18, M.silver, 2.5, 4.8, z, 0.02); // work lights
   k.box(0.55, 0.7, 0.55, M.black, 1.2, 3.6, 0.1, 0.06); // seat
   const beacon = k.cyl(0.08, 0.16, new THREE.MeshStandardMaterial({ color: 0xff9a1a, emissive: 0xff7a00, emissiveIntensity: 0.5 }), 0.9, 5.05, -0.8);
   beacon.castShadow = false;
@@ -791,10 +887,10 @@ function dominatorRig(): Rig {
   // feeder house and grain header with reel
   const fh = k.box(1.9, 0.8, 1.3, M.black, 2.45, 1.35, 0, 0.06);
   fh.rotation.z = -0.42;
-  k.box(1.15, 0.12, 5.3, M.red, 3.55, 0.35, 0, 0.03);
-  k.box(0.12, 1.0, 5.3, M.red, 3.0, 0.82, 0, 0.03);
+  k.box(1.15, 0.12, 5.3, M.lime, 3.55, 0.35, 0, 0.03);
+  k.slab(k.round([[2.95, 0.3], [3.12, 0.3], [3.12, 1.32, 0.05], [2.95, 1.32]]), 5.3, M.lime, 0, 0, 0, 0.02);
   for (const s of [-1, 1]) {
-    k.box(1.3, 0.9, 0.08, M.red, 3.6, 0.75, s * 2.65, 0.03);
+    k.slab(k.round([[2.95, 0.3], [4.2, 0.3], [4.45, 0.4], [3.6, 1.1, 0.2], [2.95, 1.32, 0.08]]), 0.08, M.white, 0, 0, s * 2.65, 0.02);
     const tip = k.cyl(0.0, 0.7, M.red, 4.45, 0.4, s * 2.65, "x", root, 4, 0.12);
     tip.rotation.z = -Math.PI / 2;
   }
@@ -817,9 +913,10 @@ function dominatorRig(): Rig {
   }
   k.box(0.3, 0.3, 2.0, M.black, -3.4, 0.9, 0, 0.04);
   // unloading auger, folded along the far side; swings out in chapter 3
-  const aug = k.grp(-2.6, 3.7, -1.25);
-  k.bar(v3(0, 0, 0), v3(4.0, 0.35, 0), 0.15, M.lime, aug, 14);
-  k.bar(v3(4.0, 0.35, 0), v3(4.1, 0.0, 0), 0.15, M.black, aug, 14);
+  const aug = k.grp(0.2, 3.85, -0.9);
+  k.bar(v3(0, 0, 0), v3(-4.6, 0.25, 0), 0.14, M.white, aug, 16);
+  k.bar(v3(-4.6, 0.25, 0), v3(-4.95, -0.25, 0), 0.15, M.black, aug, 16);
+  k.bar(v3(0, -0.7, -0.15), v3(0, 0, 0), 0.15, M.white, aug, 16);
   // engine deck, exhaust and the chopper at the back
   k.box(1.1, 0.5, 1.8, M.black, -3.45, 3.35, 0, 0.06);
   k.bar(v3(-3.0, 3.1, 0.7), v3(-3.0, 4.4, 0.7), 0.08, M.black);
@@ -862,7 +959,7 @@ function dominatorRig(): Rig {
       walkMat.emissiveIntensity = e[2] * 0.7;
       heap.scale.y = 0.02 + e[3] * 0.55;
       lightUp(grainGlow, e[3], 0.6);
-      aug.rotation.y = outs[3] * (Math.PI / 2);
+      aug.rotation.y = -outs[3] * (Math.PI / 2);
       reel.rotation.z -= dt * 1.2;
       chop.rotation.z -= dt * (3 + e[4] * 14);
       lightUp(chopGlow, e[4] * 0.75);

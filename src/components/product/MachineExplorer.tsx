@@ -211,15 +211,16 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
     });
 
     // soft contact shadow right under the machine, so it sits on the floor
-    const cs = document.createElement("canvas");
-    cs.width = cs.height = 128;
-    const cx = cs.getContext("2d")!;
-    const grad = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, "rgba(0,0,0,0.55)");
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-    cx.fillStyle = grad;
-    cx.fillRect(0, 0, 128, 128);
-    const contact = new THREE.Mesh(new THREE.PlaneGeometry(rig.contact[0], rig.contact[1]), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false }));
+    // drawn in the shader (no canvas texture), so it looks the same on every GPU
+    const contact = new THREE.Mesh(
+      new THREE.PlaneGeometry(rig.contact[0], rig.contact[1]),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+        fragmentShader: "varying vec2 v; void main(){ float d = length(v - 0.5) * 2.; gl_FragColor = vec4(0., 0., 0., 0.55 * (1. - smoothstep(0., 1., d))); }",
+      }),
+    );
     contact.rotation.x = -Math.PI / 2;
     contact.position.y = 0.01;
     rig.root.position.copy(rig.offset); // centre the body on the turntable
