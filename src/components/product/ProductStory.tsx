@@ -121,20 +121,12 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       {/* 3. Scroll-driven 3D explorer of the machine (its own model, see rigs.ts) */}
       {rig && <MachineExplorer lang={lang} kind={rig} name={`CLAAS ${p.name}`} />}
 
-      {/* 4. Features: one-colour heading, then large photo cards in a clean grid */}
-      <section className="bg-sand-50">
-        {/* exactly one screen tall, so the heading, the cards and the arrows are all in view while you scroll the rail */}
-        <div className="wrap flex flex-col justify-center border-t border-ink-900/10 py-14 md:h-svh md:min-h-[720px] md:pt-[calc(90px+2rem)] md:pb-8">
-          <div>
-            <FeatureRail
-              olive={OLIVE}
-              title={heading.join(" ")}
-              labels={{ prev: ar ? "السابق" : "Previous", next: ar ? "التالي" : "Next" }}
-              items={feats.map((f) => ({ key: f.key, title: f.title[lang], body: firstSentence(f.body[lang]), image: f.image }))}
-            />
-          </div>
-        </div>
-      </section>
+      {/* 4. Features: pinned; scrolling slides the heading and the photo cards to the left */}
+      <FeatureRail
+        olive={OLIVE}
+        title={heading.join(" ")}
+        items={feats.map((f) => ({ key: f.key, title: f.title[lang], body: firstSentence(f.body[lang]), image: f.image }))}
+      />
 
       {/* 5. Work band: four equal photo cards, figure under each photo */}
       {p.apps && (

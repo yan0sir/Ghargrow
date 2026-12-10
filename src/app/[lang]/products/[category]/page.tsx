@@ -34,7 +34,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
 
   return (
     <>
-      <section data-tone="dark" className="relative h-[92svh] min-h-[560px] overflow-hidden bg-ink-900 text-white">
+      <section data-tone="dark" className="relative h-svh min-h-[560px] overflow-hidden bg-ink-900 text-white">
         {c.video ? (
           <video className="absolute inset-0 size-full object-cover" src={c.video} poster={c.image} autoPlay muted loop playsInline />
         ) : (

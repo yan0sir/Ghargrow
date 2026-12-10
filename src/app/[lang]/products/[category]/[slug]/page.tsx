@@ -46,21 +46,22 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
   return (
     <>
       {/* Hero */}
-      <section className="sky-gradient relative overflow-hidden">
-        <div className="wrap relative pt-32 pb-12 md:pt-40">
-          <SplitHeading as="h1" immediate className="display-xl relative z-0">
+      {/* one screen tall: title, the machine filling the space left, then summary and actions */}
+      <section className="sky-gradient relative flex h-svh min-h-[640px] flex-col overflow-hidden">
+        <div className="wrap relative flex min-h-0 w-full flex-1 flex-col pt-28 pb-8 md:pt-32">
+          <SplitHeading as="h1" immediate className="display-xl relative z-0 shrink-0">
             {p.name}
           </SplitHeading>
           {p.cutout ? (
-            <div className="pointer-events-none relative z-10 mt-6 ms-auto w-[88%] md:-mt-[10vw] md:w-[64%]">
-              <Image src={p.cutout} alt={p.name} width={1600} height={1289} priority sizes="(max-width:768px) 90vw, 64vw" className="h-auto w-full drop-shadow-[0_40px_40px_rgba(20,20,15,0.25)]" />
+            <div className="pointer-events-none relative z-10 mt-4 min-h-0 flex-1 md:-mt-[4vw]">
+              <Image src={p.cutout} alt={p.name} fill priority sizes="(max-width:768px) 90vw, 64vw" className="object-contain object-right drop-shadow-[0_40px_40px_rgba(20,20,15,0.25)] rtl:object-left" />
             </div>
           ) : (
-            <div className="relative z-10 mt-10 aspect-[16/9] overflow-hidden bg-sand-200 md:aspect-[21/9]">
+            <div className="relative z-10 mt-6 min-h-0 flex-1 overflow-hidden bg-sand-200">
               <Image src={p.image} alt={p.name} fill priority sizes="100vw" className="object-cover" />
             </div>
           )}
-          <div className="relative z-10 mt-10 grid gap-8 md:grid-cols-12">
+          <div className="relative z-10 mt-6 grid shrink-0 gap-6 md:grid-cols-12">
             <div className="md:col-span-6">
               <p className="lead">{p.summary[lang]}</p>
               <AddToCart slug={p.slug} className="mt-8" />
@@ -75,7 +76,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
               </ContactButton>
             </div>
           </div>
-          {p.keySpec && <p className="mt-8 font-mono text-sm text-green-700">{p.keySpec[lang]}</p>}
+          {p.keySpec && <p className="mt-4 shrink-0 font-mono text-sm text-green-700">{p.keySpec[lang]}</p>}
         </div>
       </section>
 

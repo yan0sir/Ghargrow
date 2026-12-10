@@ -18,8 +18,9 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="sky-gradient relative overflow-hidden">
-      <div className="wrap relative pt-36 pb-16 md:pt-44 md:pb-24">
+    // always one screen tall: the title block, then (if given) the photo fills the rest of the screen
+    <section className="sky-gradient relative flex h-svh min-h-[600px] flex-col overflow-hidden">
+      <div className={`wrap relative w-full pt-36 md:pt-44 ${image ? "pb-10 md:pb-14" : "flex flex-1 flex-col justify-end pb-16 md:pb-24"}`}>
         <SplitHeading as="h1" immediate className="display-xl relative z-0 max-w-[14ch]">
           {title}
         </SplitHeading>
@@ -32,8 +33,8 @@ export function PageHero({
         {children}
       </div>
       {image && (
-        <div className="wrap pb-0">
-          <div className="relative aspect-[21/9] overflow-hidden bg-sand-200">
+        <div className="wrap relative min-h-0 w-full flex-1 pb-0">
+          <div className="relative h-full overflow-hidden bg-sand-200">
             <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
           </div>
         </div>
