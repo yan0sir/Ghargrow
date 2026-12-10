@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { hasLocale, href, locales } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
 import { services } from "@/content/more";
-import { branches } from "@/content/site";
 import { ChapterHead } from "@/components/ui/ChapterHead";
 import { RevealPanels } from "@/components/ui/RevealPanels";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
@@ -124,27 +123,6 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           </div>
           <div className="mt-12">
             <RevealPanels light items={s3.points.map((pt, k) => ({ title: pt[lang], image: [s3.image, "/media/img/axion-cab.webp", "/media/img/combine-field.webp"][k % 3] }))} />
-          </div>
-        </div>
-      </section>
-
-      {/* 04: branches, text panels that reveal a photo on hover */}
-      <section className="bg-sand-50">
-        <div className="wrap section-y">
-          <ChapterHead n={4} title={t.branchesT} />
-          <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55] text-ink-900/75">{t.branchesP}</p>
-          <div className="mt-14 md:mt-20">
-            <RevealPanels
-              items={branches.map((b, i) => ({
-                title: b.city[lang],
-                body: (
-                  <a dir="ltr" href={`tel:${b.phone}`} className="inline-block py-1 font-mono text-[15px] hover:underline">
-                    {b.phoneDisplay}
-                  </a>
-                ),
-                image: `/media/img/${["expo-team", "agronomist", "team-duo"][i]}.webp`,
-              }))}
-            />
           </div>
         </div>
       </section>

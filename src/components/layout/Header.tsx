@@ -24,7 +24,7 @@ export function Header() {
   const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let last = 0,
+    let last = window.scrollY,
       raf = 0;
     // every item in the bar (logo, each link, the language switch, the menu button) reads what is actually
     // right behind it (photo, video, 3D sky, section colour) and turns light on dark, dark on light.
@@ -43,11 +43,11 @@ export function Header() {
     };
     const onScroll = () => {
       const y = window.scrollY;
+      if (Math.abs(y - last) < 4) return void (raf ||= requestAnimationFrame(probe)); // ignore jitter
       setHiddenBar(y > 400 && y > last);
       last = y;
       if (!raf) raf = requestAnimationFrame(probe);
     };
-    onScroll();
     probe();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -81,7 +81,7 @@ export function Header() {
   const switchHref = pathname.replace(/^\/(en|ar)/, `/${otherLocale(lang)}`);
   const nav = [
     { label: d.nav.services, path: "/services" },
-    { label: d.nav.projects, path: "/projects" },
+    { label: d.nav.news, path: "/news" },
     { label: d.nav.about, path: "/about" },
   ];
   const isActive = (p: string) => pathname.startsWith(href(p, lang));
@@ -222,7 +222,7 @@ export function Header() {
           </div>
           <nav className="wrap mt-8 flex-1">
             <ul className="space-y-1">
-              {[{ label: d.nav.products, path: "/products" }, ...nav, { label: d.nav.news, path: "/news" }, { label: d.nav.careers, path: "/careers" }, { label: d.nav.contact, path: "/contact" }].map(
+              {[{ label: d.nav.products, path: "/products" }, ...nav, { label: d.nav.careers, path: "/careers" }, { label: d.nav.contact, path: "/contact" }].map(
                 (n) => (
                   <li key={n.path} className="overflow-hidden">
                     <Link data-item href={href(n.path, lang)} className="flex items-center justify-between py-2 font-display text-[44px] leading-tight font-light">

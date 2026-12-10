@@ -126,7 +126,7 @@ const en = {
   projects: { title: "Projects", lead: "Machines and pivots at work across Libya.", productsUsed: "Products used", all: "All projects" },
   about: {
     title: "We grow for success",
-    lead: "Ghargrow Agro-Industries is dedicated to powering Libya's agricultural future.",
+    lead: "Powering Libya's farms.",
     story:
       "As an authorized distributor of CLAAS machinery and Western irrigation pivots, we bring proven technology to Libyan farms — and we don't leave after the sale. Product training, after-sales service and reliable maintenance are part of every machine we deliver.",
     missionEyebrow: "Why we do what we do",
@@ -315,7 +315,7 @@ const ar: Dict = {
   projects: { title: "المشاريع", lead: "معدات وأنظمة ري تعمل في أنحاء ليبيا.", productsUsed: "المنتجات المستخدمة", all: "كل المشاريع" },
   about: {
     title: "نزرع من أجل النجاح",
-    lead: "غرغار للاستثمار الزراعي ملتزمة بدعم مستقبل الزراعة في ليبيا.",
+    lead: "نقود مستقبل الزراعة في ليبيا.",
     story:
       "بصفتنا موزعاً معتمداً لمعدات CLAAS وأنظمة الري Western، نجلب تقنيات مجربة إلى المزارع الليبية — ولا نغادر بعد البيع. التدريب على المنتجات وخدمة ما بعد البيع والصيانة الموثوقة جزء من كل معدة نسلمها.",
     missionEyebrow: "لماذا نفعل ما نفعل",

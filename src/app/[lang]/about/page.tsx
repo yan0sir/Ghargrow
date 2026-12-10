@@ -7,7 +7,6 @@ import { getDict } from "@/content/dict";
 import { brands } from "@/content/catalog";
 import { ChapterHead } from "@/components/ui/ChapterHead";
 import { RevealPanels } from "@/components/ui/RevealPanels";
-import { LeafMark } from "@/components/motion/LeafMark";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 
@@ -121,7 +120,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/15 to-black/60" />
         <div className="wrap flex min-h-svh flex-col justify-between pt-32 pb-12 md:pt-40 md:pb-16">
           <div>
-            <h1 className="max-w-[16ch] text-[clamp(40px,5.6vw,80px)] leading-[1.02] font-medium tracking-[-0.035em] text-balance">{d.about.lead}</h1>
+            <h1 className="max-w-[14ch] text-[clamp(44px,6vw,80px)] leading-[1.02] font-medium tracking-[-0.035em] text-balance">{d.about.lead}</h1>
           </div>
           <p className="max-w-[460px] self-end text-[17px] leading-[1.5] text-pretty text-sand-50/90">{d.about.story}</p>
         </div>
@@ -173,27 +172,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </section>
 
-      {/* 04: blurred field photo, glass card with the leaf mark, mission */}
-      <section data-tone="dark" className="relative isolate overflow-hidden bg-green-900 text-sand-50">
-        <Image src="/media/img/claas-field.webp" alt="" fill sizes="100vw" className="-z-10 scale-110 object-cover blur-2xl" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-green-900/55" />
-        <div className="wrap section-y md:min-h-svh md:content-center">
-          <ChapterHead n={4} title={t.ch[3].t} light />
-          <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:items-center">
-            <div className="grid aspect-square w-[min(100%,300px)] place-items-center rounded-none border border-sand-50/25 bg-sand-50/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] backdrop-blur-md md:col-span-4">
-              <LeafMark light className="w-24" />
-            </div>
-            <div className="grid gap-8 text-[17px] leading-[1.55] text-sand-50/90 sm:grid-cols-2 md:col-span-7 md:col-start-6">
-              {t.ch[3].p!.map((x) => (
-                <p key={x}>{x}</p>
-              ))}
-            </div>
-          </div>
-          <p className="mt-16 max-w-[900px] text-[clamp(22px,2.2vw,32px)] leading-[1.3] font-light text-pretty md:mt-24">{d.about.mission}</p>
-        </div>
-      </section>
-
-      {/* 05: photo with figures over it, brands on the cream side */}
+      {/* 04: photo with figures over it, brands on the cream side */}
       <section className="grid bg-sand-50 md:min-h-svh md:grid-cols-2">
         <div data-tone="dark" className="relative isolate min-h-[70svh] overflow-hidden text-sand-50 md:min-h-0">
           <Image src="/media/img/combine-field.webp" alt="CLAAS combine harvesting" fill sizes="(max-width:768px) 100vw, 50vw" className="-z-10 object-cover" />
@@ -209,7 +188,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </dl>
         </div>
         <div className="flex flex-col justify-between gap-14 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead n={5} title={t.ch[4].t} />
+          <ChapterHead n={4} title={t.ch[4].t} />
           <div>
             <p className="max-w-[460px] text-[17px] leading-[1.55] text-ink-900/80">{t.brandsLead}</p>
             <ul className="mt-8 divide-y divide-ink-900/10 border-y border-ink-900/10">
