@@ -64,7 +64,7 @@ export function MiniPlanner() {
   const field = "w-full min-w-0 rounded-none border border-sand-50/15 bg-sand-50/[0.04] px-5 py-3.5 text-sand-50 outline-none transition placeholder:text-sand-50/45 focus:border-green-300";
 
   return (
-    <div data-no-reveal className="rounded-none border border-ink-900/10 bg-sand-50 p-5 text-ink-900 sm:p-8">
+    <div data-no-reveal className="rounded-none border border-sand-50/15 bg-sand-50/[0.04] p-5 text-sand-50 sm:p-8">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
         {/* choices */}
         <div className="space-y-8">
@@ -79,7 +79,7 @@ export function MiniPlanner() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setCrop(c.id)}
-                    className={`rounded-none border p-4 text-start text-sm transition ${on ? "border-green-700 bg-green-700/10 text-ink-900" : "border-ink-900/10 text-ink-900/70 hover:border-ink-900/40"}`}
+                    className={`rounded-none border p-4 text-start text-sm transition ${on ? "border-green-300 bg-green-300/15 text-sand-50" : "border-sand-50/15 text-sand-50/70 hover:border-sand-50/45"}`}
                   >
                     {c[l]}
                   </button>
@@ -90,12 +90,12 @@ export function MiniPlanner() {
 
           <label className="block">
             <span className="mb-2 flex items-baseline justify-between text-sm">
-              <span className="text-ink-900/65">{ar ? "مساحة الأرض" : "Land size"}</span>
-              <span className="font-semibold text-green-700">
+              <span className="text-sand-50/65">{ar ? "مساحة الأرض" : "Land size"}</span>
+              <span className="font-semibold text-green-300">
                 {ha} {ar ? "هكتار" : "ha"}
               </span>
             </span>
-            <input type="range" min={5} max={1500} step={5} value={ha} onChange={(e) => setHa(Number(e.target.value))} className="w-full accent-[#3f6b2a]" />
+            <input type="range" min={5} max={1500} step={5} value={ha} onChange={(e) => setHa(Number(e.target.value))} className="w-full accent-[#b5d28a]" />
           </label>
 
           <div>
@@ -109,7 +109,7 @@ export function MiniPlanner() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id]))}
-                    className={`flex items-center gap-2 rounded-none border px-4 py-2.5 text-sm transition ${on ? "border-green-700 bg-green-700 text-sand-50" : "border-ink-900/15 hover:border-ink-900/50"}`}
+                    className={`flex items-center gap-2 rounded-none border px-4 py-2.5 text-sm transition ${on ? "border-green-300 bg-green-300 text-ink-900" : "border-sand-50/15 text-sand-50/85 hover:border-sand-50/50"}`}
                   >
                     {on && <Check />}
                     {g[l]}
@@ -121,7 +121,7 @@ export function MiniPlanner() {
         </div>
 
         {/* recommendation */}
-        <div data-tone="dark" className="flex flex-col gap-4 rounded-none bg-gradient-to-br from-green-900 to-[#16220f] p-6 text-sand-50">
+        <div data-tone="dark" className="flex flex-col gap-4 rounded-none border border-sand-50/10 bg-black/20 p-6 text-sand-50">
           <p className="text-sm text-sand-50/55">{ar ? "المقترح" : "Recommended"}</p>
           <div aria-live="polite">
             <p className="text-5xl font-semibold tracking-tight text-green-300">{tier[l]}</p>

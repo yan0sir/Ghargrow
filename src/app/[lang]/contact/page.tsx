@@ -4,10 +4,10 @@ import { hasLocale, locales } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
 import { site, branches } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
-import { PageHero } from "@/components/ui/PageHero";
+import Image from "next/image";
+import { ContactForm } from "@/components/contact/ContactForm";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { PlannerSection } from "@/components/interactive/PlannerSection";
-import { ContactButton } from "@/components/contact/ContactButton";
 import { IconMail, IconPhone, IconWhatsApp } from "@/components/ui/Icons";
 
 export function generateStaticParams() {
@@ -25,61 +25,39 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const d = getDict(lang);
   return (
     <>
-      <PageHero eyebrow={d.nav.contact} title={d.contact.title} lead={d.contact.subtitle}>
-        <div className="relative z-10 mt-10 flex flex-wrap gap-3">
-          <a
-            href={waLink(site.defaultWhatsapp, d.contact.waGeneral)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-14 items-center gap-3 bg-whatsapp px-8 text-lg text-ink-900 hover:brightness-95"
-          >
-            <IconWhatsApp className="size-6" /> {d.cta.askWhatsapp}
-          </a>
-          <ContactButton variant="dark" className="h-14!">
-            {d.cta.inquire}
-          </ContactButton>
-        </div>
-      </PageHero>
-
-      <section className="section-y">
-        <div className="wrap grid gap-px bg-ink-900/10 md:grid-cols-3">
-          {branches.map((b) => (
-            <div key={b.id} className="bg-sand-50 p-8 md:p-10">
-              
-              <p className="display mt-3">{b.city[lang]}</p>
-              <p dir="ltr" className={`mt-6 font-mono text-ink-900 ${lang === "ar" ? "text-right" : ""}`}>
-                {b.phoneDisplay}
-              </p>
-              <div className="mt-6 flex gap-2">
-                <a href={`tel:${b.phone}`} className="inline-flex h-11 items-center gap-2 bg-ink-900 px-4 text-sm text-white hover:bg-green-700">
-                  <IconPhone className="size-4" /> {d.cta.call}
-                </a>
-                <a
-                  href={waLink(b.whatsapp, d.contact.waGeneral)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 bg-whatsapp px-4 text-sm text-ink-900"
-                >
-                  <IconWhatsApp className="size-4" /> {d.cta.whatsapp}
-                </a>
-              </div>
+      {/* Hero: field photo, headline and direct lines on the start side, the inquiry form on the end side */}
+      <section data-tone="dark" className="relative isolate overflow-hidden text-sand-50">
+        <Image src="/media/img/team-field.webp" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/45 to-black/30 rtl:bg-gradient-to-l" />
+        <div className="wrap grid min-h-svh gap-12 pt-32 pb-16 md:grid-cols-12 md:items-center md:pt-36">
+          <div className="md:col-span-6">
+            <h1 className="max-w-[12ch] text-[clamp(44px,5.6vw,80px)] leading-[1.02] font-medium tracking-[-0.035em]">{d.contact.title}</h1>
+            <p className="mt-6 max-w-[460px] text-[18px] leading-[1.5] text-sand-50/85">{d.contact.subtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href={waLink(site.defaultWhatsapp, d.contact.waGeneral)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center gap-3 bg-whatsapp px-6 text-ink-900 hover:brightness-95"
+              >
+                <IconWhatsApp /> {d.cta.askWhatsapp}
+              </a>
+              <a href={`tel:${branches[0].phone}`} className="inline-flex h-12 items-center gap-3 border border-sand-50/40 px-6 transition hover:bg-sand-50 hover:text-ink-900">
+                <IconPhone /> {d.cta.call}
+              </a>
             </div>
-          ))}
-        </div>
-        <div className="wrap mt-10 flex flex-wrap items-center gap-8 text-ink-900">
-          <a href={`mailto:${site.email}`} className="inline-flex items-center gap-3 hover:text-green-700">
-            <IconMail /> {site.email}
-          </a>
-          <span className="text-ink-400">{d.contact.follow}:</span>
-          <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-green-700">
-            Facebook
-          </a>
-          <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-green-700">
-            Instagram
-          </a>
-          <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-green-700">
-            LinkedIn
-          </a>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-sand-50/85">
+              <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2 hover:text-green-300">
+                <IconMail /> {site.email}
+              </a>
+              <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-green-300">Facebook</a>
+              <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-green-300">Instagram</a>
+              <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-green-300">LinkedIn</a>
+            </div>
+          </div>
+          <div className="md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
+            <ContactForm />
+          </div>
         </div>
       </section>
 
