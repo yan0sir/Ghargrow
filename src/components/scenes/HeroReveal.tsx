@@ -12,8 +12,8 @@ import { mountFarm } from "@/components/three/mosslineFarm";
 /**
  * Home hero — the 3D farm from the 3D page fills the screen from the first frame, with the
  * headline, line and buttons over the sky on the start side. Scrolling pins the stage: the copy
- * lifts away, the camera pushes on across the farm, the product hotspots pop up on the models,
- * and the closing dictionary entry for the name holds so it can be read.
+ * lifts away, the camera pushes on across the farm and the product hotspots pop up on the models;
+ * the stage then stays put while the next section slides up over it.
  */
 /** Farm flight positions: resting (landed, the machines and the pivot in view) → end of the push-in. */
 const K0 = 0.4;
@@ -101,7 +101,7 @@ export function HeroReveal() {
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: "+=240%",
+            end: "+=300%",
             pin: q("[data-stage]")[0],
             scrub: 0.6,
             onUpdate: (st) => {
@@ -114,11 +114,14 @@ export function HeroReveal() {
           },
         });
         tl.to(q("[data-copy]"), { autoAlpha: 0, x: desktop ? (rtl ? 60 : -60) : 0, y: desktop ? 0 : -40, filter: "blur(6px)", duration: 0.25 }, 0)
-          .to(q("[data-shade]"), { opacity: 1, duration: 0.3 }, 0.5)
-          .fromTo(q("[data-outro]"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.25 }, 0.62)
           // (autoAlpha also sets visibility, so buttons that are faded out can't be reached with Tab)
-          // hold so the products and the closing entry can be read before the page moves on
-          .to({}, { duration: 0.5 });
+          .to({}, { duration: 0.75 });
+        // the scene stays in place at the end: the next section slides up over the still-pinned stage
+        const next = root.current!.nextElementSibling as HTMLElement | null;
+        if (next) Object.assign(next.style, { marginTop: "-100svh", position: "relative", zIndex: "30" });
+        return () => {
+          if (next) Object.assign(next.style, { marginTop: "", position: "", zIndex: "" });
+        };
       });
     },
     { scope: root },
@@ -136,7 +139,6 @@ export function HeroReveal() {
           />
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-ink-900/45 to-transparent" />
-        <div data-shade className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-900/65 via-ink-900/5 to-transparent opacity-0" />
 
         {/* headline over the scene, on the start side. On phones it sits above the floating WhatsApp / call pill;
             on desktop its last line is level with the pill */}
@@ -182,26 +184,6 @@ export function HeroReveal() {
           })}
         </div>
 
-        {/* the dictionary entry for the name */}
-        <div data-outro className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-[var(--gutter)] pb-[10vh] text-white opacity-0 invisible">
-          <div className="pointer-events-auto mx-auto grid max-w-[1440px] gap-8 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-6">
-              <p className="display text-white!">{lang === "ar" ? "غرغار" : "Ghargrow"}</p>
-            </div>
-            <div className="md:col-span-6">
-              <p className="text-[clamp(20px,1.9vw,28px)] leading-snug font-light text-white/90">{d.home.nameDef}</p>
-              {/* different next steps from the headline's buttons, so the hero doesn't repeat itself */}
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Btn href={href("/find-your-machine", lang)} variant="primary">
-                  {d.nav.quiz}
-                </Btn>
-                <Btn href={href("/spare-parts", lang)} variant="light">
-                  {d.nav.parts}
-                </Btn>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

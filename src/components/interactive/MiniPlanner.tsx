@@ -138,7 +138,7 @@ export function MiniPlanner() {
               <div className="h-full rounded-full bg-gradient-to-r from-green-300 to-[#e4f0b8] transition-[width] duration-500" style={{ width: `${Math.min(100, scale)}%` }} />
             </div>
           </div>
-          <ul className="space-y-1.5 text-sm text-sand-50/70">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-sand-50/70">
             {plan.length === 0 ? (
               <li>{ar ? "اختر هدفاً واحداً على الأقل." : "Pick at least one goal."}</li>
             ) : (

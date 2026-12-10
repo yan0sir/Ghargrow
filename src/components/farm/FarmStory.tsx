@@ -95,6 +95,26 @@ export function FarmStory() {
     const bales = buildBales(BALES);
     bales.position.y = 0.23;
     scene.add(comb.group, cart.group, bales);
+    // final sweep eraser: a tall open cylinder over the whole circle that clears pixels to transparent inside the
+    // angle the arm has already swept, so the field, crop, machines and pivot vanish just behind the turning arm
+    const eraserMat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      blending: THREE.NoBlending,
+      transparent: true, // drawn in the transparent pass, after the field and crop (which are transparent too)
+      depthWrite: false,
+      uniforms: { uStart: { value: 0 }, uSweep: { value: 0 } },
+      vertexShader: "varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+      fragmentShader: `uniform float uStart; uniform float uSweep; varying vec3 vW;
+        void main(){ float a = atan(vW.z, vW.x); float d = mod(a - uStart, 6.2831853); if (d > uSweep) discard; gl_FragColor = vec4(0.0); }`,
+    });
+    const eraser = new THREE.Group();
+    const ecyl = new THREE.Mesh(new THREE.CylinderGeometry(R + 5, R + 5, 16, 128, 1, false), eraserMat);
+    ecyl.position.y = 7.5;
+    eraser.add(ecyl);
+    eraser.renderOrder = 10;
+    ecyl.renderOrder = 10;
+    eraser.visible = false;
+    scene.add(eraser);
     const balePose = Array.from({ length: BALES }, (_, k) => {
       const s = (k + 0.6) / BALES;
       const p = harvestPose(R, RINGS, s);
@@ -108,9 +128,9 @@ export function FarmStory() {
     const prev = rootEl.previousElementSibling as HTMLElement | null;
     const joined = !lite && !!prev?.matches("[data-pg]:not([data-still])") && window.matchMedia("(min-width: 768px)").matches;
     const REVEAL = joined ? 0.18 : 0;
-    const EXIT = 0.12; // last stretch: the finished field eases back and fades into the next section's sand colour
+    const EXIT = 0.2; // last stretch: one final pivot sweep erases the field behind the arm, then the stage turns sand
     const stageEl = rootEl.querySelector("[data-stage]") as HTMLElement;
-    const content = (Array.from(stageEl.children) as HTMLElement[]).filter((c) => !c.hasAttribute("data-step"));
+    const content = Array.from(stageEl.querySelectorAll<HTMLElement>("h2"));
     let exitX = 0;
     if (joined) {
       rootEl.style.marginTop = "-100svh";
@@ -122,7 +142,7 @@ export function FarmStory() {
       : ScrollTrigger.create({
           trigger: rootEl,
           start: "top top",
-          end: joined ? "+=370%" : "+=320%",
+          end: joined ? "+=420%" : "+=370%",
           pin: stageEl,
           scrub: true,
           onUpdate: (s) => {
@@ -132,15 +152,14 @@ export function FarmStory() {
               stageEl.style.clipPath = k >= 1 ? "" : `inset(${c}% 0 ${c}% 0)`;
             }
             progress = clamp((s.progress - REVEAL) / (1 - REVEAL - EXIT));
-            const x = ease(clamp((s.progress - (1 - EXIT)) / EXIT));
+            const x = clamp((s.progress - (1 - EXIT)) / EXIT);
             exitX = x;
+            // after the sweep the empty stage (title fading) turns the next section's sand colour; nothing moves
+            const tint = ease(clamp((x - 0.75) / 0.25));
             const from = [0xf1, 0xf5, 0xf8],
-              to = [0xf1, 0xee, 0xe9]; // sand-50, the next section's background
-            stageEl.style.backgroundColor = `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * x)).join(",")})`;
-            content.forEach((c) => {
-              c.style.opacity = x > 0 ? String(1 - x) : "";
-              c.style.translate = x > 0 ? `0 ${(-40 * x).toFixed(1)}px` : "";
-            });
+              to = [0xf1, 0xee, 0xe9];
+            stageEl.style.backgroundColor = `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * tint)).join(",")})`;
+            content.forEach((c) => (c.style.opacity = x > 0 ? String(1 - clamp((x - 0.55) / 0.4)) : ""));
           },
         });
 
@@ -176,7 +195,14 @@ export function FarmStory() {
       const cut = clamp((h - 0.1) / 0.85);
 
       /* pivot: sweeps the circle once while watering, keeps turning while the crop grows, then sits opposite the combine */
-      const theta = p < STAGES[3][0] ? ease(water) * Math.PI * 2 + clamp((p - STAGES[1][0]) / 0.44) * Math.PI * 4 : cut * Math.PI * 2 * RINGS + Math.PI;
+      let theta = p < STAGES[3][0] ? ease(water) * Math.PI * 2 + clamp((p - STAGES[1][0]) / 0.44) * Math.PI * 4 : cut * Math.PI * 2 * RINGS + Math.PI;
+      // exit: one more full turn; everything the arm passes is erased
+      const thetaEnd = Math.PI * 2 * RINGS + Math.PI;
+      const sweep = ease(clamp(exitX / 0.8)) * Math.PI * 2;
+      if (exitX > 0) theta = thetaEnd + sweep;
+      eraser.visible = exitX > 0;
+      eraserMat.uniforms.uStart.value = thetaEnd % (Math.PI * 2);
+      eraserMat.uniforms.uSweep.value = sweep >= Math.PI * 2 - 0.001 ? 7 : sweep;
       pv.arm.rotation.y = -theta;
       pv.wheels.forEach((w, wi) => (w.rotation.z = -(theta * (R * ((wi >> 1) + 1)) / 3) / 0.67));
       const spray = pv.spray.material as THREE.ShaderMaterial;

@@ -23,16 +23,16 @@ import { ScrollTrigger } from "@/lib/gsap";
  */
 const GALLERY: { src: string | null; alt?: string; h: number; ratio: number }[] = [
   // box sizes roughly follow each file's own shape (heights in % of the screen, ratio = width / height)
-  { src: null, alt: "CLAAS baler in an alfalfa field from above", h: 30, ratio: 1.33 },
-  { src: null, alt: "Western pivot irrigating ripe wheat", h: 26, ratio: 1.5 },
-  { src: null, alt: "Western pivot watering a young crop", h: 29, ratio: 1.56 },
-  { src: null, alt: "Arcusin AutoStack loading bale stacks", h: 24, ratio: 2.4 },
-  { src: null, alt: "Sheep grazing, seen from above", h: 32, ratio: 1.78 },
-  { src: null, alt: "CLAAS tractor mowing alfalfa", h: 27, ratio: 1.33 },
-  { src: null, alt: "Western pivot over a green maize field", h: 23, ratio: 1.78 },
-  { src: null, alt: "Sulphur Bentonite 90 fertilizer bag on soil", h: 31, ratio: 1.69 },
-  { src: null, alt: "Camels on a farm", h: 25, ratio: 1.78 },
-  { src: null, alt: "Engineer assembling a pivot tower", h: 30, ratio: 1.5 },
+  { src: null, alt: "CLAAS baler in an alfalfa field from above", h: 24, ratio: 1.45 },
+  { src: null, alt: "Western pivot irrigating ripe wheat", h: 24, ratio: 1.45 },
+  { src: null, alt: "Western pivot watering a young crop", h: 24, ratio: 1.45 },
+  { src: null, alt: "Arcusin AutoStack loading bale stacks", h: 24, ratio: 1.45 },
+  { src: null, alt: "Sheep grazing, seen from above", h: 24, ratio: 1.45 },
+  { src: null, alt: "CLAAS tractor mowing alfalfa", h: 24, ratio: 1.45 },
+  { src: null, alt: "Western pivot over a green maize field", h: 24, ratio: 1.45 },
+  { src: null, alt: "Sulphur Bentonite 90 fertilizer bag on soil", h: 24, ratio: 1.45 },
+  { src: null, alt: "Camels on a farm", h: 24, ratio: 1.45 },
+  { src: null, alt: "Engineer assembling a pivot tower", h: 24, ratio: 1.45 },
 ];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -82,6 +82,12 @@ export function ProvenGallery({
       raf = 0;
     const others = Array.from(strip.querySelectorAll<HTMLElement>("li")).filter((li) => li !== last);
     const box = { w0: 0, h0: 0, w1: 0, h1: 0, dy: 0 };
+    // every photo is the same size; while it is near the end edge it shows bigger and shrinks to that size by mid-screen
+    const items = Array.from(strip.querySelectorAll<HTMLElement>("li"));
+    let base: number[] = [],
+      iw = 0,
+      ih = 0;
+    const BIG = 0.75; // extra size at the end edge (1.75×)
 
     const reset = () => {
       strip.style.transform = "";
@@ -89,7 +95,7 @@ export function ProvenGallery({
       h1.style.opacity = h1.style.transform = "";
       h2.style.opacity = h2.style.transform = "";
       last.style.width = last.style.height = last.style.transform = "";
-      others.forEach((li) => (li.style.opacity = ""));
+      others.forEach((li) => (li.style.opacity = li.style.width = li.style.height = ""));
     };
 
     const measure = () => {
@@ -107,6 +113,13 @@ export function ProvenGallery({
       const rtl = document.documentElement.dir === "rtl";
       const gutter = parseFloat(getComputedStyle(text).paddingInlineStart) || 24;
       const r = last.getBoundingClientRect();
+      // each photo's start position (unscaled, before any travel), measured from the start edge
+      base = items.map((li) => {
+        const b = li.getBoundingClientRect();
+        return rtl ? vw - b.right : b.left;
+      });
+      iw = r.width;
+      ih = r.height;
       // 1: until the last photo's start edge reaches the gutter
       slide = Math.max(0, rtl ? vw - gutter - r.right : r.left - gutter);
       // 2: it grows into a large frame, vertically centred on the screen
@@ -141,16 +154,30 @@ export function ProvenGallery({
       // phase 1: the strip travels
       const shift = Math.min(slide, Math.max(0, y));
       strip.style.transform = `translate3d(${rtl ? shift : -shift}px, 0, 0)`;
+      // photos grow toward the end edge; each one's extra width pushes the ones after it along
+      const vw = window.innerWidth;
+      let extra = 0;
+      items.forEach((li, i) => {
+        if (li === last && y > slide) return; // phase 2 owns the last photo's size
+        const pos = base[i] - shift + extra;
+        const t = clamp((pos - vw * 0.45) / (vw * 0.5));
+        const k = 1 + BIG * t * t * (3 - 2 * t);
+        li.style.width = `${(iw * k).toFixed(1)}px`;
+        li.style.height = `${(ih * k).toFixed(1)}px`;
+        extra += iw * (k - 1);
+      });
       text.style.opacity = String(Math.max(0, 1 - Math.max(0, shift - text.offsetWidth * 0.35) / (text.offsetWidth * 0.9)));
       // phase 2: the last photo grows, heading one gives way to heading two
       const q = ease(clamp((y - slide) / (grow * 0.75)));
       // phase 3: the frame closes to a line about its middle
       const r = ease(clamp((y - slide - grow) / shrink));
       const H = r > 0 ? box.h1 * (1 - r) : lerp(box.h0, box.h1, q);
-      last.style.width = `${lerp(box.w0, box.w1, q)}px`;
-      last.style.height = `${H}px`;
+      if (y > slide) {
+        last.style.width = `${lerp(box.w0, box.w1, q)}px`;
+        last.style.height = `${H}px`;
+      }
       last.style.transform = `translate3d(0, ${r > 0 ? box.dy - (box.h1 - H) / 2 : box.dy * q}px, 0)`;
-      others.forEach((li) => (li.style.opacity = String(1 - q)));
+      others.forEach((li) => (li.style.opacity = q > 0 ? String(1 - q) : ""));
       h1.style.opacity = String(1 - clamp(q * 2.2));
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;
       const t2 = clamp((q - 0.45) / 0.55);
