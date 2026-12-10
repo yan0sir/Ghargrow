@@ -11,7 +11,7 @@ import { FarmStory } from "@/components/farm/FarmStory";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { SplitHeading } from "@/components/motion/Reveal";
 import { ProvenGallery } from "@/components/scenes/ProvenGallery";
-import { MiniPlanner } from "@/components/interactive/MiniPlanner";
+import { PlannerSection } from "@/components/interactive/PlannerSection";
 import { galleryPhotos } from "@/lib/galleryPhotos";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { IconArrow } from "@/components/ui/Icons";
@@ -105,23 +105,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* Farm planner teaser: answer a few questions, get a product list with quantities, send it on WhatsApp */}
-      <section data-tone="dark" className="bg-green-900 text-sand-50">
-        <div className="wrap section-y">
-          <div className="mb-12 max-w-3xl">
-            <SplitHeading className="h2 text-sand-50!">
-              {lang === "ar" ? "لست متأكداً مما تحتاجه أرضك؟" : "Not Sure What Your Land Needs?"}
-            </SplitHeading>
-            <p className="mt-6 max-w-[560px] text-[17px] leading-[1.45] text-pretty text-sand-50/75">
-              {lang === "ar" ? "اختر محصولك ومساحتك واحتياجاتك، وشاهد المعدات المقترحة فوراً. " : "Pick your crop, land size and needs, and see the equipment you need right away. "}
-              <Link href={href("/find-your-machine", lang)} className="text-green-300 underline underline-offset-4 hover:text-sand-50">
-                {lang === "ar" ? "المخطط الكامل" : "Open the full planner"}
-              </Link>
-            </p>
-          </div>
-          <MiniPlanner />
-        </div>
-      </section>
+      <PlannerSection lang={lang} />
 
       {/* Map */}
       <section className="section-y border-t border-ink-900/10 bg-sand-100">

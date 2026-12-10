@@ -6,6 +6,7 @@ import { site, branches } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
 import { PageHero } from "@/components/ui/PageHero";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
+import { PlannerSection } from "@/components/interactive/PlannerSection";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { IconMail, IconPhone, IconWhatsApp } from "@/components/ui/Icons";
 
@@ -81,6 +82,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
           </a>
         </div>
       </section>
+
+      <PlannerSection lang={lang} />
 
       <section className="section-y border-t border-ink-900/10 bg-sand-100">
         <div className="wrap">

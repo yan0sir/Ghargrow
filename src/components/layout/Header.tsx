@@ -81,8 +81,9 @@ export function Header() {
   const switchHref = pathname.replace(/^\/(en|ar)/, `/${otherLocale(lang)}`);
   const nav = [
     { label: d.nav.services, path: "/services" },
-    { label: d.nav.news, path: "/news" },
     { label: d.nav.about, path: "/about" },
+    { label: d.nav.news, path: "/news" },
+    { label: d.nav.contact, path: "/contact" },
   ];
   const isActive = (p: string) => pathname.startsWith(href(p, lang));
 
@@ -222,7 +223,7 @@ export function Header() {
           </div>
           <nav className="wrap mt-8 flex-1">
             <ul className="space-y-1">
-              {[{ label: d.nav.products, path: "/products" }, ...nav, { label: d.nav.careers, path: "/careers" }, { label: d.nav.contact, path: "/contact" }].map(
+              {[{ label: d.nav.products, path: "/products" }, ...nav, { label: d.nav.careers, path: "/careers" }].map(
                 (n) => (
                   <li key={n.path} className="overflow-hidden">
                     <Link data-item href={href(n.path, lang)} className="flex items-center justify-between py-2 font-display text-[44px] leading-tight font-light">
