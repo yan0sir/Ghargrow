@@ -108,7 +108,10 @@ export function FarmStory() {
     const prev = rootEl.previousElementSibling as HTMLElement | null;
     const joined = !lite && !!prev?.matches("[data-pg]:not([data-still])") && window.matchMedia("(min-width: 768px)").matches;
     const REVEAL = joined ? 0.18 : 0;
+    const EXIT = 0.12; // last stretch: the finished field eases back and fades into the next section's sand colour
     const stageEl = rootEl.querySelector("[data-stage]") as HTMLElement;
+    const content = (Array.from(stageEl.children) as HTMLElement[]).filter((c) => !c.hasAttribute("data-step"));
+    let exitX = 0;
     if (joined) {
       rootEl.style.marginTop = "-100svh";
       rootEl.style.background = "linear-gradient(transparent 100svh, #f1f5f8 100svh)";
@@ -119,7 +122,7 @@ export function FarmStory() {
       : ScrollTrigger.create({
           trigger: rootEl,
           start: "top top",
-          end: joined ? "+=330%" : "+=280%",
+          end: joined ? "+=370%" : "+=320%",
           pin: stageEl,
           scrub: true,
           onUpdate: (s) => {
@@ -128,7 +131,16 @@ export function FarmStory() {
               const c = 50 * (1 - k) ** 3;
               stageEl.style.clipPath = k >= 1 ? "" : `inset(${c}% 0 ${c}% 0)`;
             }
-            progress = REVEAL ? clamp((s.progress - REVEAL) / (1 - REVEAL)) : s.progress;
+            progress = clamp((s.progress - REVEAL) / (1 - REVEAL - EXIT));
+            const x = ease(clamp((s.progress - (1 - EXIT)) / EXIT));
+            exitX = x;
+            const from = [0xf1, 0xf5, 0xf8],
+              to = [0xf1, 0xee, 0xe9]; // sand-50, the next section's background
+            stageEl.style.backgroundColor = `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * x)).join(",")})`;
+            content.forEach((c) => {
+              c.style.opacity = x > 0 ? String(1 - x) : "";
+              c.style.translate = x > 0 ? `0 ${(-40 * x).toFixed(1)}px` : "";
+            });
           },
         });
 
@@ -227,7 +239,7 @@ export function FarmStory() {
       texts.forEach((tx, i) => {
         const [a, b] = STAGES[i];
         const on = clamp((p - a + 0.02) / 0.04) * (i === 3 ? 1 : 1 - clamp((p - b + 0.02) / 0.04));
-        tx.style.opacity = String(on);
+        tx.style.opacity = String(on * (1 - exitX));
         tx.style.transform = `translate3d(0, ${(1 - on) * 24}px, 0)`;
         tx.style.visibility = on > 0.01 ? "visible" : "hidden";
       });
@@ -241,7 +253,7 @@ export function FarmStory() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       st?.kill();
-      rootEl.style.marginTop = rootEl.style.background = stageEl.style.clipPath = "";
+      rootEl.style.marginTop = rootEl.style.background = stageEl.style.clipPath = stageEl.style.backgroundColor = "";
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();

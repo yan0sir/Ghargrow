@@ -120,7 +120,7 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
   };
   const endScrub = () => rail.current && (rail.current.style.scrollSnapType = "");
 
-  const btn = "grid size-12 place-items-center rounded-full border transition-colors duration-300 disabled:cursor-default";
+  const btn = "grid size-12 place-items-center rounded-none border transition-colors duration-300 disabled:cursor-default";
   // more to scroll that way: filled green; nothing left: outline only
   const arrow = (more: boolean) => (more ? { background: olive, borderColor: olive, color: "#f6f3ee" } : { background: "transparent", borderColor: olive, color: olive });
   return (
@@ -148,7 +148,7 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
       >
         {items.map((f, i) => (
           <li key={f.key} className={`w-[min(78vw,320px)] shrink-0 md:w-1/3 snap-start px-7 pb-8 ${i ? "border-s border-ink-900/15" : ""}`}>
-            <div className="relative aspect-square overflow-hidden rounded-[3px] bg-sand-200">
+            <div className="relative aspect-square overflow-hidden rounded-none bg-sand-200">
               <Image src={f.image} alt="" fill sizes="320px" draggable={false} className="object-cover" />
             </div>
             <h3 className="mt-6 text-[20px] leading-tight text-ink-900">{f.title}</h3>
@@ -167,11 +167,11 @@ export function FeatureRail({ items, olive, labels, title }: { items: Item[]; ol
         className="relative mt-4 h-9 cursor-pointer touch-none"
       >
         {/* unsown field */}
-        <div className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-[3px] bg-[#6b5437]" />
+        <div className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-none bg-[#6b5437]" />
         {/* sown trail: dark furrows with pale seed lines, from the start up to the tractor */}
         <div
           ref={trail}
-          className="absolute start-0 top-1/2 h-5 -translate-y-1/2 rounded-s-[3px]"
+          className="absolute start-0 top-1/2 h-5 -translate-y-1/2 rounded-none"
           style={{
             width: 0,
             background: "repeating-linear-gradient(to bottom, #2f2416 0 2px, #4a3a26 2px 3.5px, #8f7a58 3.5px 4.5px, #4a3a26 4.5px 5px)",

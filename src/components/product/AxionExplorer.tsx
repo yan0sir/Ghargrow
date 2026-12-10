@@ -604,7 +604,7 @@ export function AxionExplorer({ lang }: { lang: Locale }) {
               <span className="absolute inset-0 animate-ping rounded-full bg-[#c6f35c]/50" />
             </span>
             <span className="absolute start-4 -top-9 h-px w-16 origin-left -rotate-[30deg] bg-[#c6f35c]" />
-            <span className="absolute start-[4.5rem] -top-[4.4rem] rounded-full border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur">
+            <span className="absolute start-[4.5rem] -top-[4.4rem] rounded-none border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur">
               {ch.title[lang]}
             </span>
           </div>

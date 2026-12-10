@@ -84,7 +84,7 @@ export function SpecRecord({
         {/* right: photo, table, paragraphs */}
         <div>
           <figure>
-            <div className="relative aspect-[5/3] overflow-hidden rounded-[10px] bg-sand-200">
+            <div className="relative aspect-[5/3] overflow-hidden rounded-none bg-sand-200">
               <Image src={photo} alt="" fill sizes="(max-width:768px) 92vw, 46vw" className="object-cover sepia-[.15]" />
             </div>
             <figcaption className="mt-3 text-center text-[14px] text-ink-900/60">{caption}</figcaption>
@@ -94,7 +94,7 @@ export function SpecRecord({
             <thead>
               <tr>
                 {cols.map((c) => (
-                  <th key={c} scope="col" className="rounded-[6px] bg-[#1b1b18] px-4 py-3 text-start text-[14px] font-medium text-sand-50">
+                  <th key={c} scope="col" className="rounded-none bg-[#1b1b18] px-4 py-3 text-start text-[14px] font-medium text-sand-50">
                     {c}
                   </th>
                 ))}
@@ -103,9 +103,9 @@ export function SpecRecord({
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.label}>
-                  <td className={`rounded-[6px] px-4 py-4 align-top transition-colors duration-300 ${i === n - 1 ? "bg-[#e2ddd2]" : "bg-[#e6e3dc]"} text-ink-900/85`}>{r.label}</td>
+                  <td className={`rounded-none px-4 py-4 align-top transition-colors duration-300 ${i === n - 1 ? "bg-[#e2ddd2]" : "bg-[#e6e3dc]"} text-ink-900/85`}>{r.label}</td>
                   <td
-                    className={`rounded-[6px] px-4 py-4 align-top text-[18px] font-medium tracking-[-0.01em] transition-colors duration-300 ${i === n - 1 ? "bg-[#e2ddd2]" : "bg-[#e6e3dc]"}`}
+                    className={`rounded-none px-4 py-4 align-top text-[18px] font-medium tracking-[-0.01em] transition-colors duration-300 ${i === n - 1 ? "bg-[#e2ddd2]" : "bg-[#e6e3dc]"}`}
                     style={{ color: i === n - 1 ? olive : "#14140f" }}
                   >
                     {r.value}

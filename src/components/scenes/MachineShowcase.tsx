@@ -62,10 +62,9 @@ export function MachineShowcase() {
       cards.forEach((card, i) => {
         const k =
           i < n - 1 ? Math.min(1, Math.max(0, (x - i * step) / step)) : 0;
-        // a covered card eases back a touch; it never fades, so the card on top always reads clearly
-        card.style.transform = k > 0 ? `scale(${1 - 0.05 * k})` : "";
+        // a covered card stays full size (no shrinking, so nothing shows behind it) and dims slightly
         const shade = card.querySelector<HTMLElement>("[data-shade]");
-        if (shade) shade.style.opacity = String(0.12 * k);
+        if (shade) shade.style.opacity = String(0.08 * k);
       });
     };
     const onScroll = () => {
@@ -86,7 +85,7 @@ export function MachineShowcase() {
       ref={root}
       data-active="0"
       data-tone="dark"
-      className="relative bg-green-900 text-ink-900"
+      className="relative bg-sand-50 text-ink-900"
       aria-label={d.home.featured}
     >
       <div className="grid md:grid-cols-2">
@@ -155,7 +154,7 @@ export function MachineShowcase() {
                 className="group mt-6 block"
                 aria-label={prod.name}
               >
-                <div className="relative aspect-[502/280] w-full overflow-hidden rounded-md bg-sand-200">
+                <div className="relative aspect-[502/280] w-full overflow-hidden rounded-none bg-sand-200">
                   <Image
                     src={photo}
                     alt={prod.name}
@@ -170,7 +169,7 @@ export function MachineShowcase() {
               </Link>
               <div
                 data-shade
-                className="pointer-events-none absolute inset-0 bg-green-900 opacity-0"
+                className="pointer-events-none absolute inset-0 bg-ink-900 opacity-0"
               />
             </article>
           ))}

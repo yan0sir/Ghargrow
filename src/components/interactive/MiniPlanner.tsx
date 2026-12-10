@@ -61,10 +61,10 @@ export function MiniPlanner() {
     window.open(waLink(site.defaultWhatsapp, msg), "_blank", "noopener");
   };
 
-  const field = "w-full min-w-0 rounded-full border border-sand-50/15 bg-sand-50/[0.04] px-5 py-3.5 text-sand-50 outline-none transition placeholder:text-sand-50/45 focus:border-green-300";
+  const field = "w-full min-w-0 rounded-none border border-sand-50/15 bg-sand-50/[0.04] px-5 py-3.5 text-sand-50 outline-none transition placeholder:text-sand-50/45 focus:border-green-300";
 
   return (
-    <div data-no-reveal className="rounded-[2rem] border border-ink-900/10 bg-sand-50 p-5 text-ink-900 sm:p-8">
+    <div data-no-reveal className="rounded-none border border-ink-900/10 bg-sand-50 p-5 text-ink-900 sm:p-8">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
         {/* choices */}
         <div className="space-y-8">
@@ -79,7 +79,7 @@ export function MiniPlanner() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setCrop(c.id)}
-                    className={`rounded-2xl border p-4 text-start text-sm transition ${on ? "border-green-700 bg-green-700/10 text-ink-900" : "border-ink-900/10 text-ink-900/70 hover:border-ink-900/40"}`}
+                    className={`rounded-none border p-4 text-start text-sm transition ${on ? "border-green-700 bg-green-700/10 text-ink-900" : "border-ink-900/10 text-ink-900/70 hover:border-ink-900/40"}`}
                   >
                     {c[l]}
                   </button>
@@ -109,7 +109,7 @@ export function MiniPlanner() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id]))}
-                    className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition ${on ? "border-green-700 bg-green-700 text-sand-50" : "border-ink-900/15 hover:border-ink-900/50"}`}
+                    className={`flex items-center gap-2 rounded-none border px-4 py-2.5 text-sm transition ${on ? "border-green-700 bg-green-700 text-sand-50" : "border-ink-900/15 hover:border-ink-900/50"}`}
                   >
                     {on && <Check />}
                     {g[l]}
@@ -121,7 +121,7 @@ export function MiniPlanner() {
         </div>
 
         {/* recommendation */}
-        <div data-tone="dark" className="flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-green-900 to-[#16220f] p-6 text-sand-50">
+        <div data-tone="dark" className="flex flex-col gap-4 rounded-none bg-gradient-to-br from-green-900 to-[#16220f] p-6 text-sand-50">
           <p className="text-sm text-sand-50/55">{ar ? "المقترح" : "Recommended"}</p>
           <div aria-live="polite">
             <p className="text-5xl font-semibold tracking-tight text-green-300">{tier[l]}</p>
@@ -154,7 +154,7 @@ export function MiniPlanner() {
             <form onSubmit={send} className="mt-5 grid gap-2 sm:grid-cols-2">
               <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder={ar ? "اسمك" : "Your name"} autoComplete="name" />
               <input required value={contact} onChange={(e) => setContact(e.target.value)} className={field} placeholder={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} autoComplete="tel" />
-              <button disabled={plan.length === 0} className="rounded-full bg-green-300 px-6 py-3.5 font-semibold text-ink-900 transition hover:scale-[1.02] disabled:opacity-50 sm:col-span-2">
+              <button disabled={plan.length === 0} className="rounded-none bg-green-300 px-6 py-3.5 font-semibold text-ink-900 transition hover:scale-[1.02] disabled:opacity-50 sm:col-span-2">
                 {ar ? "أرسل لي السعر" : "Get my quote"}
               </button>
             </form>

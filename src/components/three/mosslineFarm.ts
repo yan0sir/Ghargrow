@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { agWheel, buildAxion, buildPivot, fbm } from "@/components/farm/models";
 
 /*
@@ -535,7 +536,7 @@ function buildTufts() {
     s.set(1, 0.05 + Math.random() * (inClearing(x, z) ? 0.05 : 0.14), 1);
     m.compose(p, q, s);
     mesh.setMatrixAt(i, m);
-    col.setHSL(0.22 + Math.random() * 0.05, 0.45, 0.19 + Math.random() * 0.1);
+    col.setHSL(0.19 + Math.random() * 0.08, 0.38 + Math.random() * 0.2, 0.14 + Math.random() * 0.14);
     mesh.setColorAt(i, col);
   }
   mesh.receiveShadow = true;
@@ -591,13 +592,38 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 18, 200);
+  // aerial haze: the far field fades into the horizon colour, the near ground stays crisp
+  scene.fog = new THREE.Fog(SKY, 30, 240);
+  // image-based light: paint, glass and steel pick up soft studio-like reflections
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.55;
 
-  scene.add(new THREE.HemisphereLight(0xeef1ee, 0x5f6e44, 1.7));
-  const sun = new THREE.DirectionalLight(0xfff6ea, 1.6);
+  // sky dome: horizon matches the haze, the zenith deepens to a soft daylight blue
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(700, 32, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(0xa9c2db) } },
+      vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader:
+        `uniform vec3 uH; uniform vec3 uZ; varying vec3 vD; void main(){ float t = smoothstep(0.02, 0.55, vD.y); gl_FragColor = vec4(mix(uH, uZ, t), 1.0);
+#include <colorspace_fragment>
+}`,
+    }),
+  );
+  skyDome.renderOrder = -1;
+
+  // lower fill and a stronger, warmer sun: real daylight contrast with crisp, soft-edged shadows
+  scene.add(new THREE.HemisphereLight(0xe6eef5, 0x4d5a33, 0.85));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.9);
   sun.position.set(-30, 45, 25);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 140 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
@@ -605,7 +631,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
   // moss floor; the product clearing is cropped shorter (lighter, finer) and the far field turns to crop
   const tex = mossTexture();
-  const groundMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
+  const groundMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, envMapIntensity: 0.2 });
   groundMat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWp;")
@@ -618,7 +644,14 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         vec2 cq = vec2(clamp(vWp.x, -12.5, 10.5), clamp(vWp.z, -3.0, 16.0));
         float clearing = 1.0 - smoothstep(0.0, 6.0, length(vWp.xz - cq));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.1, 0.96), clearing);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.58, 0.36), smoothstep(-52.0, -66.0, vWp.z) * 0.5);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.58, 0.36), smoothstep(-52.0, -66.0, vWp.z) * 0.5);
+        // large, uneven patches: lusher and drier grass, the odd worn earthy spot, so the field never reads as one flat green
+        vec2 gq = vWp.xz * 0.06;
+        float gn = sin(gq.x * 1.7 + sin(gq.y * 1.3)) * 0.5 + sin(gq.y * 2.3 + sin(gq.x * 0.9) * 1.6) * 0.5;
+        float gn2 = sin(vWp.x * 0.37 + vWp.z * 0.21) * sin(vWp.z * 0.43 - vWp.x * 0.17);
+        diffuseColor.rgb *= 0.9 + 0.16 * gn;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.08, 0.7), smoothstep(0.35, 0.9, gn2) * 0.45);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.2), smoothstep(0.82, 0.98, gn2 * gn) * 0.35);`,
       );
   };
   const ground = new THREE.Mesh(groundGeometry(START.x, START.z), groundMat);
@@ -664,6 +697,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     if (Array.isArray(mat)) mat.forEach(bendMaterial);
     else if (mat) bendMaterial(mat);
   });
+
+  scene.add(skyDome); // after the bend pass: the sky stays a fixed dome
 
   const armPoint = new THREE.Vector3();
   const anchors: FarmAnchor[] = [
@@ -738,6 +773,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     armPoint.set(34 * 0.55, 4.6, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), pivot.arm.rotation.y).add(pivot.group.position);
     anchors[1].pos.copy(armPoint);
 
+    skyDome.position.copy(camera.position);
     renderer.render(scene, camera);
     // every few frames, note the colours along the header's line (40px down) so the header can match them
     if (++frames % 12 === 0) {
@@ -773,6 +809,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
       else mat?.dispose();
     });
+    envTex.dispose();
+    pmrem.dispose();
     renderer.dispose();
   };
   return { update, dispose };

@@ -117,7 +117,7 @@ export function ArcList({
             <div aria-hidden className="pointer-events-none absolute top-1/2 will-change-transform" style={{ left: C - TYRE, width: TYRE * 2, height: TYRE * 2, marginTop: -TYRE, transform: `rotate(${(-pos * step).toFixed(4)}rad)` }}>
               <Image src="/images/tyre.webp" alt="" fill unoptimized className="object-contain" />
             </div>
-            <div className="absolute top-1/2 overflow-hidden rounded-[14px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style={{ left: C + TYRE * 0.55 - S, width: S, height: S, marginTop: -S / 2 }}>
+            <div className="absolute top-1/2 overflow-hidden rounded-none shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style={{ left: C + TYRE * 0.55 - S, width: S, height: S, marginTop: -S / 2 }}>
               {/* instant swap: only the active photo is shown */}
               {items.map((it, i) => (
                 <Image key={it.key} src={it.image} alt="" fill sizes={`${S}px`} className="object-cover" style={{ opacity: i === active ? 1 : 0 }} />

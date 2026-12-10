@@ -117,9 +117,9 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         <div className="wrap section-y md:min-h-svh md:content-center">
           <ChapterHead n={3} title={s3.title[lang]} light />
           <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:items-center">
-            <div className="relative aspect-square w-[min(100%,320px)] overflow-hidden rounded-[28px] border border-sand-50/25 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] md:col-span-4">
+            <div className="relative aspect-square w-[min(100%,320px)] overflow-hidden rounded-none border border-sand-50/25 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] md:col-span-4">
               <Image src={s3.image} alt="" fill sizes="320px" className="object-cover" />
-              <div className="absolute inset-x-3 bottom-3 grid place-items-center rounded-[18px] border border-sand-50/25 bg-sand-50/15 py-4 backdrop-blur-md">
+              <div className="absolute inset-x-3 bottom-3 grid place-items-center rounded-none border border-sand-50/25 bg-sand-50/15 py-4 backdrop-blur-md">
                 <LeafMark light className="w-10" />
               </div>
             </div>
@@ -142,7 +142,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           <ul className="mt-14 grid border-b border-ink-900/15 md:mt-20 md:grid-cols-3">
             {branches.map((b, i) => (
               <li key={b.id} className={`pb-12 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15 md:ps-7" : ""} ${i < 2 ? "md:pe-7" : ""}`}>
-                <div className="relative aspect-[426/479] overflow-hidden rounded-[3px] md:aspect-auto md:h-[min(34vw,600px)]">
+                <div className="relative aspect-[426/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(34vw,600px)]">
                   <Image src={`/media/img/${["expo-team", "agronomist", "team-duo"][i]}.webp`} alt="" fill sizes="(max-width:640px) 80vw, 30vw" className="object-cover" />
                 </div>
                 <p className="mt-8 text-[20px] leading-tight text-ink-900">{b.city[lang]}</p>

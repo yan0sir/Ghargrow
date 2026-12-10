@@ -21,7 +21,7 @@ function Pill({ href: to, children, light = false }: { href: string; children: R
   return (
     <Link
       href={to}
-      className={`inline-flex h-9 items-center gap-2 rounded-md border px-4 text-[13px] tracking-wide transition ${
+      className={`inline-flex h-9 items-center gap-2 rounded-none border px-4 text-[13px] tracking-wide transition ${
         light ? "border-white/30 text-white hover:bg-white hover:text-ink-900" : "border-ink-900/20 text-ink-900 hover:bg-ink-900 hover:text-white"
       }`}
     >
@@ -94,7 +94,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 href={href(`/services#${s.id}`, lang)}
                 className={`group block pb-12 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15 md:ps-7" : ""} ${i < services.length - 1 ? "md:pe-7" : ""}`}
               >
-                <div className="relative aspect-[426/479] overflow-hidden rounded-[3px] md:aspect-auto md:h-[min(34vw,600px)]">
+                <div className="relative aspect-[426/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(34vw,600px)]">
                   <Image src={s.image} alt="" fill sizes="(max-width:768px) 90vw, 30vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 </div>
                 <p className="mt-8 text-[20px] leading-tight text-ink-900 group-hover:text-green-700">{s.title[lang]}</p>
@@ -148,7 +148,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 href={href(`/news/${p.slug}`, lang)}
                 className={`group block pb-12 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15 md:ps-7" : ""} ${i < 2 ? "md:pe-7" : ""}`}
               >
-                <div className="relative aspect-[426/479] overflow-hidden rounded-[3px] md:aspect-auto md:h-[min(34vw,600px)]">
+                <div className="relative aspect-[426/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(34vw,600px)]">
                   <Image src={p.cover} alt="" fill sizes="(max-width:768px) 90vw, 30vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 </div>
                 <p className="mt-8 font-mono text-[12px] tracking-[0.12em] text-ink-900/50">{p.date}</p>

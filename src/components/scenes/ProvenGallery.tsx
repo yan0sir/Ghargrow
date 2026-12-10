@@ -76,6 +76,7 @@ export function ProvenGallery({
 
     // measured in measure(): how far the strip travels, and the last photo's start and end boxes
     let slide = 0,
+      hold = 0,
       grow = 0,
       shrink = 0,
       raf = 0;
@@ -116,13 +117,14 @@ export function ProvenGallery({
       // it grows upwards from the strip's bottom line; this lifts it so it ends centred on the screen
       const bottom = r.bottom - stage.current!.getBoundingClientRect().top;
       box.dy = vh / 2 + box.h1 / 2 - bottom;
+      hold = vh * 0.6; // the copy stays put for a while before the strip starts to travel
       grow = vh * 1.1;
       shrink = vh * 0.8;
       // the second heading sits beside the final frame, centred on it
       const start = gutter + box.w1 + vw * 0.045;
       h2.style.setProperty("--x", `${start}px`);
       h2.style.setProperty("--w", `${vw - start - gutter}px`);
-      const height = `${vh + slide + grow + shrink}px`;
+      const height = `${vh + hold + slide + grow + shrink}px`;
       if (section.style.height !== height) {
         section.style.height = height;
         // the pinned 3D section below depends on where this one ends
@@ -134,12 +136,12 @@ export function ProvenGallery({
     const update = () => {
       raf = 0;
       if (!slide) return;
-      const y = -section.getBoundingClientRect().top;
+      const y = -section.getBoundingClientRect().top - hold;
       const rtl = document.documentElement.dir === "rtl";
       // phase 1: the strip travels
       const shift = Math.min(slide, Math.max(0, y));
       strip.style.transform = `translate3d(${rtl ? shift : -shift}px, 0, 0)`;
-      text.style.opacity = String(Math.max(0, 1 - shift / (text.offsetWidth * 0.9)));
+      text.style.opacity = String(Math.max(0, 1 - Math.max(0, shift - text.offsetWidth * 0.35) / (text.offsetWidth * 0.9)));
       // phase 2: the last photo grows, heading one gives way to heading two
       const q = ease(clamp((y - slide) / (grow * 0.75)));
       // phase 3: the frame closes to a line about its middle
@@ -189,7 +191,7 @@ export function ProvenGallery({
           {/* copy: first in the strip, so it leaves first */}
           <div ref={copy} className="px-[var(--gutter)] md:w-[calc(min(400px,28vw)+var(--gutter))] md:shrink-0 md:pe-0">
             <p className="max-w-[400px] text-[clamp(15px,1.25vw,18px)] leading-[1.35] text-pretty text-[#524f4b]">{body}</p>
-            <Link href={ctaHref} className="group mt-7 inline-flex h-12 items-stretch overflow-hidden rounded-[3px] text-[15px] font-medium text-black">
+            <Link href={ctaHref} className="group mt-7 inline-flex h-12 items-stretch overflow-hidden rounded-none text-[15px] font-medium text-black">
               <span className="grid w-12 place-items-center bg-[#d7ecb4] transition-colors group-hover:bg-green-700 group-hover:text-white">
                 <IconArrow className="size-4 rtl:rotate-180" />
               </span>
@@ -209,7 +211,7 @@ export function ProvenGallery({
               <li
                 key={i}
                 data-slot={i + 1}
-                className="relative h-[200px] shrink-0 snap-start overflow-hidden rounded-[3px] bg-[#dfe6ea] md:h-[var(--h)] md:will-change-[width,height,transform]"
+                className="relative h-[200px] shrink-0 snap-start overflow-hidden rounded-none bg-[#dfe6ea] md:h-[var(--h)] md:will-change-[width,height,transform]"
                 style={{ "--h": `${g.h}svh`, aspectRatio: String(g.ratio) } as React.CSSProperties}
               >
                 {g.src && /\.(mp4|webm)$/i.test(g.src) ? (

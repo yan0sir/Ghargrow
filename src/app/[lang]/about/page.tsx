@@ -163,7 +163,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <ul className="mt-14 grid border-b border-ink-900/15 md:mt-20 md:-mx-7 md:grid-cols-3">
             {d.values.map((v, i) => (
               <li key={v.t} className={`pb-12 md:px-7 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15" : ""}`}>
-                <div className="relative aspect-square overflow-hidden rounded-[3px] bg-sand-200">
+                <div className="relative aspect-square overflow-hidden rounded-none bg-sand-200">
                   <Image src={`https://images.unsplash.com/${["photo-1594771804886-a933bb2d609b", "photo-1791570923966-e113b13766a7", "photo-1738598665698-7fd7af4b5e0c"][i]}?w=1200&h=1200&fit=crop`} alt="" fill sizes="(max-width:640px) 80vw, 30vw" className="object-cover" />
                 </div>
                 <p className="mt-8 text-[20px] leading-tight text-ink-900">{v.t}</p>
@@ -181,7 +181,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="wrap section-y md:min-h-svh md:content-center">
           <ChapterHead n={4} title={t.ch[3].t} light />
           <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:items-center">
-            <div className="grid aspect-square w-[min(100%,300px)] place-items-center rounded-[28px] border border-sand-50/25 bg-sand-50/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] backdrop-blur-md md:col-span-4">
+            <div className="grid aspect-square w-[min(100%,300px)] place-items-center rounded-none border border-sand-50/25 bg-sand-50/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] backdrop-blur-md md:col-span-4">
               <LeafMark light className="w-24" />
             </div>
             <div className="grid gap-8 text-[17px] leading-[1.55] text-sand-50/90 sm:grid-cols-2 md:col-span-7 md:col-start-6">
