@@ -9,6 +9,8 @@ import { ChapterHead } from "@/components/ui/ChapterHead";
 import { RevealPanels } from "@/components/ui/RevealPanels";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
+import { PivotHero } from "@/components/about/PivotHero";
+import { ScrollPhoto, CountUp } from "@/components/about/ScrollPhoto";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -28,6 +30,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
 const C = {
   en: {
     eyebrow: "About us",
+    heroT: "We turn sand into seasons.",
+    watered: "Watered",
     ch: [
       {
         t: "We started in the field",
@@ -68,6 +72,8 @@ const C = {
   },
   ar: {
     eyebrow: "من نحن",
+    heroT: "نحوّل الرمال إلى مواسم.",
+    watered: "مروي",
     ch: [
       {
         t: "بدأنا من الحقل",
@@ -114,23 +120,12 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
   return (
     <>
-      {/* Hero: full-bleed field photo, statement top-left, story bottom-right */}
-      <section data-tone="dark" className="relative isolate min-h-svh overflow-hidden bg-ink-900 text-sand-50">
-        <Image src="/media/img/field-aerial.webp" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/15 to-black/60" />
-        <div className="wrap flex min-h-svh flex-col justify-between pt-32 pb-12 md:pt-40 md:pb-16">
-          <div>
-            <h1 className="max-w-[14ch] text-[clamp(44px,6vw,80px)] leading-[1.02] font-medium tracking-[-0.035em] text-balance">{d.about.lead}</h1>
-          </div>
-          <p className="max-w-[460px] self-end text-[17px] leading-[1.5] text-pretty text-sand-50/90">{d.about.story}</p>
-        </div>
-      </section>
+      {/* Hero: a pivot arm sweeps over the desert and waters it green as you scroll */}
+      <PivotHero title={t.heroT} body={d.about.story} watered={t.watered} />
 
       {/* 01: photo left, green panel right */}
       <section data-tone="dark" className="grid bg-green-900 text-sand-50 md:min-h-svh md:grid-cols-2">
-        <div className="relative aspect-[4/3] md:aspect-auto">
-          <Image src="/media/img/team-field.webp" alt="Ghargrow team in a farm field" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-        </div>
+        <ScrollPhoto src="/media/img/team-field.webp" alt="Ghargrow team in a farm field" sizes="(max-width:768px) 100vw, 50vw" className="aspect-[4/3] md:aspect-auto" />
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
           <ChapterHead n={1} title={t.ch[0].t} light />
           <div className="max-w-[520px] space-y-4 text-[17px] leading-[1.55] text-sand-50/90">
@@ -143,9 +138,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
       {/* 02: cream panel left, photo right */}
       <section className="grid bg-sand-50 md:min-h-svh md:grid-cols-2">
-        <div className="relative aspect-[4/3] md:order-2 md:aspect-auto">
-          <Image src="/media/img/pivot-spray.webp" alt="Western centre pivot irrigating a field" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-        </div>
+        <ScrollPhoto src="/media/img/pivot-spray.webp" alt="Western centre pivot irrigating a field" sizes="(max-width:768px) 100vw, 50vw" className="aspect-[4/3] md:order-2 md:aspect-auto" />
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
           <ChapterHead n={2} title={t.ch[1].t} />
           <div className="max-w-[520px] space-y-4 text-[17px] leading-[1.55] text-ink-900/80">
@@ -181,7 +174,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             {t.stats.map(([n, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
-                <dd className="font-display text-[clamp(44px,5vw,72px)] leading-none font-medium">{n}</dd>
+                <dd className="font-display text-[clamp(44px,5vw,72px)] leading-none font-medium">
+                  <CountUp to={Number(n)} />
+                </dd>
                 <dd className="mt-2 text-[14px] leading-snug text-sand-50/85">{l}</dd>
               </div>
             ))}

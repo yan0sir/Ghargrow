@@ -34,7 +34,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL("https://www.ghargrow.com"),
     title: { default: `${site.name[l]} — ${site.tagline[l]}`, template: `%s · ${site.short[l]}` },
     description,
-    icons: { icon: "/media/logo/mark.png" },
     alternates: { languages: { en: "/en", ar: "/ar" } },
     openGraph: { siteName: site.name[l], images: ["/media/img/pivot-sunrise.webp"], locale: l === "ar" ? "ar_LY" : "en_US" },
   };
