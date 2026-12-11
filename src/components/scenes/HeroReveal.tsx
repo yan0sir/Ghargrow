@@ -176,7 +176,7 @@ export function HeroReveal() {
                 <span className="relative grid size-[22px] shrink-0 place-items-center rounded-full bg-green-700 text-sand-50 shadow-[0_0_0_8px_rgba(67,120,14,.28)] ring-2 ring-sand-50 transition group-hover:scale-110">
                   <span className="text-[15px] leading-none">+</span>
                 </span>
-                <span className="rounded bg-sand-50/90 px-2.5 py-1.5 font-mono text-[10.5px] tracking-[0.14em] whitespace-nowrap text-ink-900 uppercase backdrop-blur-md">
+                <span className="rounded bg-sand-50/90 px-2.5 py-1.5 font-mono text-[12px] tracking-[0.14em] whitespace-nowrap text-ink-900 uppercase backdrop-blur-md">
                   {label}
                 </span>
               </a>

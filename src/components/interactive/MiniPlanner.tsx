@@ -152,8 +152,8 @@ export function MiniPlanner() {
           <div className="mt-auto border-t border-sand-50/10 pt-4">
             <p className="text-sm font-semibold">{ar ? "احصل على سعر دقيق لهذه الخطة" : "Get an exact price for this plan"}</p>
             <form onSubmit={send} className="mt-5 grid gap-2 sm:grid-cols-2">
-              <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder={ar ? "اسمك" : "Your name"} autoComplete="name" />
-              <input required value={contact} onChange={(e) => setContact(e.target.value)} className={field} placeholder={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} autoComplete="tel" />
+              <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder={ar ? "اسمك" : "Your name"} aria-label={ar ? "اسمك" : "Your name"} autoComplete="name" />
+              <input required value={contact} onChange={(e) => setContact(e.target.value)} className={field} placeholder={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} aria-label={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} autoComplete="tel" />
               <button disabled={plan.length === 0} className="rounded-none bg-green-300 px-6 py-3.5 font-semibold text-ink-900 transition hover:scale-[1.02] disabled:opacity-50 sm:col-span-2">
                 {ar ? "أرسل لي السعر" : "Get my quote"}
               </button>

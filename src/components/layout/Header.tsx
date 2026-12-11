@@ -117,7 +117,7 @@ export function Header() {
               onClick={() => setMega((v) => !v)}
               data-tone-item
               data-active={isActive("/products") || undefined}
-              className="group"
+              className="group flex h-11 items-center"
               aria-expanded={mega}
             >
               <Roll>{d.nav.products}</Roll>
@@ -129,7 +129,7 @@ export function Header() {
                 data-tone-item
                 data-active={isActive(n.path) || undefined}
                 aria-current={isActive(n.path) ? "page" : undefined}
-                className="group"
+                className="group flex h-11 items-center"
                 onMouseEnter={() => setMega(false)}
               >
                 <Roll>{n.label}</Roll>
@@ -177,12 +177,12 @@ export function Header() {
                   </div>
                   <p className="h3 mt-4 group-hover:text-green-700">{c.title[lang]}</p>
                 </Link>
-                <ul className="mt-3 space-y-1 text-sm">
+                <ul className="mt-2 text-sm">
                   {productsIn(c.slug)
                     .slice(0, 4)
                     .map((p) => (
                       <li key={p.slug}>
-                        <Link href={href(`/products/${c.slug}/${p.slug}`, lang)} className="text-ink-700 hover:text-green-700">
+                        <Link href={href(`/products/${c.slug}/${p.slug}`, lang)} className="inline-block py-1.5 text-ink-700 hover:text-green-700">
                           {p.name}
                         </Link>
                       </li>

@@ -200,8 +200,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                     href={href(`/products/${b === "claas" ? "tractors-machinery" : b === "western" ? "irrigation" : "bale-handling"}`, lang)}
                     className="group flex min-h-24 items-center justify-between gap-6 py-4"
                   >
-                    <Image src={brands[b].logo!} alt={brands[b].name} width={600} height={120} className={`${b === "arcusin" ? "h-14" : "h-7"} w-auto`} />
-                    <span className="text-end text-[14px] text-ink-900/65 transition-colors group-hover:text-green-700">{brands[b].role[lang]} →</span>
+                    <Image src={brands[b].logo!} alt={brands[b].name} width={600} height={120} className={`${b === "arcusin" ? "h-14" : "h-7"} w-auto max-w-[55%] object-contain object-left rtl:object-right`} />
+                    <span className="min-w-0 text-end text-[14px] text-ink-900/65 transition-colors group-hover:text-green-700">{brands[b].role[lang]} →</span>
                   </Link>
                 </li>
               ))}

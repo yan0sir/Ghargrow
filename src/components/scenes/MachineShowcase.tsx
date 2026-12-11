@@ -139,9 +139,9 @@ export function MachineShowcase() {
                   </span>
                   <span>{cat.short[lang]}</span>
                 </p>
-                <h4 className="mt-4 text-[clamp(32px,3.6vw,56px)] font-display leading-[1] font-normal tracking-[-0.03em] text-ink-900 md:mt-6">
+                <h3 className="mt-4 text-[clamp(32px,3.6vw,56px)] font-display leading-[1] font-normal tracking-[-0.03em] text-ink-900 md:mt-6">
                   {prod.name}
-                </h4>
+                </h3>
                 <p className="mt-2 hidden text-[15px] text-green-700 md:block">
                   {prod.type[lang]}
                 </p>

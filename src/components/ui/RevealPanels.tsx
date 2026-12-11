@@ -17,7 +17,7 @@ export function RevealPanels({ items, light, numbered = true, tall = false, clas
         <li
           key={it.title}
           tabIndex={0}
-          className={`group relative isolate flex flex-col justify-between overflow-hidden p-6 outline-none md:p-8 ${tall ? "min-h-[70svh] md:min-h-0" : "min-h-[300px] md:min-h-[440px]"} ${
+          className={`group relative isolate flex flex-col justify-between overflow-hidden p-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-green-500 md:p-8 ${tall ? "min-h-[70svh] md:min-h-0" : "min-h-[300px] md:min-h-[440px]"} ${
             i ? `border-t md:border-t-0 md:border-s ${light ? "border-sand-50/20" : "border-ink-900/15"}` : ""
           }`}
         >
