@@ -362,7 +362,7 @@ export const products: Product[] = [
       {
         title: { en: "Transport", ar: "النقل" },
         stat: "50 km/h",
-        body: { en: "At reduced engine speed, to save fuel on the road.", ar: "بسرعة محرك منخفضة لتوفير الوقود على الطريق." },
+        body: { en: "Reduced engine speed, to save fuel.", ar: "سرعة محرك منخفضة لتوفير الوقود." },
         image: claas("752160/data/d2964b96271f92486f584e41b54d7173/337115.jpg"),
       },
     ],

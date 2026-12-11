@@ -14,6 +14,9 @@ import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButto
 import { Btn } from "@/components/ui/Btn";
 import { href } from "@/lib/i18n";
 
+// category scenes (attachment swap, pivot simulator, bale flow) are off for now, to be reworked
+const SCENES = false;
+
 export function generateStaticParams() {
   return locales.flatMap((lang) => categories.map((c) => ({ lang, category: c.slug })));
 }
@@ -71,8 +74,8 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
         </div>
       </section>
 
-      {c.feature === "attachment-swap" && <AttachmentSwap />}
-      {c.feature === "pivot-simulator" && (
+      {SCENES && c.feature === "attachment-swap" && <AttachmentSwap />}
+      {SCENES && c.feature === "pivot-simulator" && (
         <section data-tone="dark" className="section-y bg-green-900 text-white">
           <div className="wrap">
             <SplitHeading className="h1 mt-3 mb-4 max-w-3xl text-white!">{d.home.irrigationTitle}</SplitHeading>
@@ -81,7 +84,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
           </div>
         </section>
       )}
-      {c.feature === "bale-flow" && (
+      {SCENES && c.feature === "bale-flow" && (
         <section className="section-y bg-sand-100">
           <div className="wrap">
             <BaleFlow />

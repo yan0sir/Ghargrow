@@ -76,7 +76,7 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
   return (
     <section ref={section} className="relative bg-sand-50" aria-label={title}>
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden border-t border-ink-900/10">
-        <div className="flex min-h-0 flex-1 items-center pt-[calc(90px+1rem)]">
+        <div className="flex min-h-0 flex-1 items-center pt-6 pb-16">
           {/* the row: heading, then the cards; everything slides together */}
           <div ref={row} className="flex w-full items-start ps-[var(--gutter)] will-change-transform">
             <h2

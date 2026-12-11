@@ -30,6 +30,7 @@ export function CursorLeaves() {
       uid = 0;
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      if (/\/products(\/|$)/.test(location.pathname)) return; // off on product pages for now
       travelled += Math.hypot(e.clientX - lastX, e.clientY - lastY);
       lastX = e.clientX;
       lastY = e.clientY;
