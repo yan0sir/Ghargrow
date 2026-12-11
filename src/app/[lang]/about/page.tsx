@@ -9,7 +9,7 @@ import { ChapterHead } from "@/components/ui/ChapterHead";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ScrollPhoto, CountUp } from "@/components/about/ScrollPhoto";
-import { ValueDeck } from "@/components/about/ValueDeck";
+import { RevealPanels } from "@/components/ui/RevealPanels";
 import { BrandCards } from "@/components/about/BrandCards";
 
 export function generateStaticParams() {
@@ -134,7 +134,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section data-tone="dark" className="grid bg-green-900 text-sand-50 md:min-h-svh md:grid-cols-2">
         <ScrollPhoto src="/media/img/team-field.webp" alt="Ghargrow team in a farm field" sizes="(max-width:768px) 100vw, 50vw" className="aspect-[4/3] md:aspect-auto" />
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead n={1} title={t.ch[0].t} light />
+          <ChapterHead title={t.ch[0].t} light />
           <div className="max-w-[520px] space-y-4 text-[17px] leading-[1.55] text-sand-50/90">
             {t.ch[0].p!.map((x) => (
               <p key={x}>{x}</p>
@@ -147,7 +147,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section className="grid bg-sand-50 md:min-h-svh md:grid-cols-2">
         <ScrollPhoto src="/media/img/pivot-spray.webp" alt="Western centre pivot irrigating a field" sizes="(max-width:768px) 100vw, 50vw" className="aspect-[4/3] md:order-2 md:aspect-auto" />
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead n={2} title={t.ch[1].t} />
+          <ChapterHead title={t.ch[1].t} />
           <div className="max-w-[520px] space-y-4 text-[17px] leading-[1.55] text-ink-900/80">
             {t.ch[1].p!.map((x) => (
               <p key={x}>{x}</p>
@@ -156,15 +156,19 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </section>
 
-      {/* 03: values, dealt as a deck of cards that stack as you scroll */}
+      {/* Values: full-height text panels that reveal a photo on hover */}
       <section className="border-t border-ink-900/10 bg-sand-50">
-        <div className="wrap section-y">
-          <ValueDeck
-            title={t.ch[2].t}
+        <div className="wrap pt-16 md:pt-24">
+          <ChapterHead title={t.ch[2].t} />
+        </div>
+        <div className="mt-12 md:mt-16">
+          <RevealPanels
+            tall
+            numbered={false}
             items={d.values.map((v, i) => ({
               title: v.t,
               body: v.d,
-              image: `https://images.unsplash.com/${["photo-1594771804886-a933bb2d609b", "photo-1791570923966-e113b13766a7", "photo-1738598665698-7fd7af4b5e0c"][i]}?w=1400&h=1200&fit=crop`,
+              image: `https://images.unsplash.com/${["photo-1594771804886-a933bb2d609b", "photo-1791570923966-e113b13766a7", "photo-1738598665698-7fd7af4b5e0c"][i]}?w=1200&h=1600&fit=crop`,
             }))}
           />
         </div>

@@ -7,7 +7,7 @@ export type RevealItem = { title: string; body?: ReactNode; image: string; alt?:
  * A row of joined, numbered panels: plain text at the top, a large number at the bottom. Hovering (or focusing)
  * a panel fades its photo in behind the text, which turns light. `light` is for dark sections.
  */
-export function RevealPanels({ items, light }: { items: RevealItem[]; light?: boolean }) {
+export function RevealPanels({ items, light, numbered = true, tall = false }: { items: RevealItem[]; light?: boolean; numbered?: boolean; tall?: boolean }) {
   const cols = items.length === 4 ? "md:grid-cols-4" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
   return (
     <ul
@@ -17,7 +17,7 @@ export function RevealPanels({ items, light }: { items: RevealItem[]; light?: bo
         <li
           key={it.title}
           tabIndex={0}
-          className={`group relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden p-6 outline-none md:min-h-[440px] md:p-8 ${
+          className={`group relative isolate flex flex-col justify-between overflow-hidden p-6 outline-none md:p-8 ${tall ? "min-h-[70svh] md:min-h-svh" : "min-h-[300px] md:min-h-[440px]"} ${
             i ? `border-t md:border-t-0 md:border-s ${light ? "border-sand-50/20" : "border-ink-900/15"}` : ""
           }`}
         >
@@ -37,11 +37,13 @@ export function RevealPanels({ items, light }: { items: RevealItem[]; light?: bo
               </div>
             )}
           </div>
+          {numbered && (
           <p
             className={`mt-10 text-[clamp(64px,7vw,80px)] leading-none font-light tracking-[-0.04em] transition-colors duration-500 group-hover:text-sand-50 group-focus-visible:text-sand-50 ${light ? "text-green-300" : "text-green-700"}`}
           >
             {String(i + 1).padStart(2, "0")}
           </p>
+          )}
         </li>
       ))}
     </ul>
