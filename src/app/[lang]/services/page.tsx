@@ -50,7 +50,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   const t = C[lang];
   const [s1, s2, s3] = services;
 
-  const Points = ({ s, light }: { s: (typeof services)[number]; light?: boolean }) => (
+  const points = (s: (typeof services)[number], light?: boolean) => (
     <ul className={`mt-8 divide-y border-y ${light ? "divide-sand-50/15 border-sand-50/15" : "divide-ink-900/10 border-ink-900/10"}`}>
       {s.points.map((pt, k) => (
         <li key={k} className="flex items-center gap-4 py-3.5 text-[16px]">
@@ -81,10 +81,10 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           <Image src={s1.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
         </div>
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead n={1} title={s1.title[lang]} light />
+          <ChapterHead big title={s1.title[lang]} light />
           <div className="max-w-[520px]">
             <p className="text-[17px] leading-[1.55] text-sand-50/90">{s1.body[lang]}</p>
-            <Points s={s1} light />
+            {points(s1, true)}
             <div className="mt-8">
               <ContactButton variant="light" topic={{ label: s1.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
             </div>
@@ -98,10 +98,10 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           <Image src={s2.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
         </div>
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead n={2} title={s2.title[lang]} />
+          <ChapterHead big title={s2.title[lang]} />
           <div className="max-w-[520px]">
             <p className="text-[17px] leading-[1.55] text-ink-900/80">{s2.body[lang]}</p>
-            <Points s={s2} />
+            {points(s2)}
             <div className="mt-8">
               <ContactButton topic={{ label: s2.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
             </div>
@@ -113,16 +113,16 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
       <section id={s3.id} data-tone="dark" className="relative isolate scroll-mt-20 overflow-hidden bg-green-900 text-sand-50">
         <Image src={s3.image} alt="" fill sizes="100vw" className="-z-10 scale-110 object-cover blur-2xl" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-green-900/60" />
-        <div className="wrap section-y md:min-h-svh md:content-center">
-          <ChapterHead n={3} title={s3.title[lang]} light />
+        <div className="wrap flex flex-col pt-16 pb-[var(--gutter)] md:min-h-svh md:pt-24">
+          <ChapterHead big title={s3.title[lang]} light />
           <div className="mt-14 grid gap-8 md:mt-20 md:grid-cols-12 md:items-end">
             <p className="max-w-[620px] text-[clamp(20px,1.8vw,26px)] leading-[1.4] font-light text-pretty md:col-span-8">{s3.body[lang]}</p>
             <div className="md:col-span-4 md:justify-self-end">
               <ContactButton variant="light" topic={{ label: s3.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
             </div>
           </div>
-          <div className="mt-12">
-            <RevealPanels light items={s3.points.map((pt, k) => ({ title: pt[lang], image: [s3.image, "/media/img/axion-cab.webp", "/media/img/combine-field.webp"][k % 3] }))} />
+          <div className="mt-12 flex flex-1 flex-col">
+            <RevealPanels className="flex-1" tall numbered={false} light items={s3.points.map((pt, k) => ({ title: pt[lang], image: [s3.image, "/media/img/axion-cab.webp", "/media/img/combine-field.webp"][k % 3] }))} />
           </div>
         </div>
       </section>
