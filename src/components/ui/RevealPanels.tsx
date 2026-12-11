@@ -7,17 +7,17 @@ export type RevealItem = { title: string; body?: ReactNode; image: string; alt?:
  * A row of joined, numbered panels: plain text at the top, a large number at the bottom. Hovering (or focusing)
  * a panel fades its photo in behind the text, which turns light. `light` is for dark sections.
  */
-export function RevealPanels({ items, light, numbered = true, tall = false }: { items: RevealItem[]; light?: boolean; numbered?: boolean; tall?: boolean }) {
+export function RevealPanels({ items, light, numbered = true, tall = false, className = "" }: { items: RevealItem[]; light?: boolean; numbered?: boolean; tall?: boolean; className?: string }) {
   const cols = items.length === 4 ? "md:grid-cols-4" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
   return (
     <ul
-      className={`grid border ${cols} ${light ? "border-sand-50/20 bg-sand-50/5" : "border-ink-900/15 bg-sand-50"}`}
+      className={`grid border ${cols} ${className} ${light ? "border-sand-50/20 bg-sand-50/5" : "border-ink-900/15 bg-sand-50"}`}
     >
       {items.map((it, i) => (
         <li
           key={it.title}
           tabIndex={0}
-          className={`group relative isolate flex flex-col justify-between overflow-hidden p-6 outline-none md:p-8 ${tall ? "min-h-[70svh] md:min-h-svh" : "min-h-[300px] md:min-h-[440px]"} ${
+          className={`group relative isolate flex flex-col justify-between overflow-hidden p-6 outline-none md:p-8 ${tall ? "min-h-[70svh] md:min-h-0" : "min-h-[300px] md:min-h-[440px]"} ${
             i ? `border-t md:border-t-0 md:border-s ${light ? "border-sand-50/20" : "border-ink-900/15"}` : ""
           }`}
         >

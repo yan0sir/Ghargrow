@@ -10,7 +10,6 @@ import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { ScrollPhoto, CountUp } from "@/components/about/ScrollPhoto";
 import { RevealPanels } from "@/components/ui/RevealPanels";
-import { BrandCards } from "@/components/about/BrandCards";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -63,7 +62,6 @@ const C = {
       ["4", "product ranges"],
     ],
     brandsLead: "The brands we represent, with full after-sales support in Libya.",
-    seeRange: "See the range",
     mapTitle: "Three branches. One call away.",
     ctaT: "Let's talk about your land",
     ctaP: "Tell us what you grow and how big your farm is. We'll suggest the right equipment and visit your site.",
@@ -102,7 +100,6 @@ const C = {
       ["4", "فئات منتجات"],
     ],
     brandsLead: "العلامات التي نمثّلها، مع دعم كامل لما بعد البيع في ليبيا.",
-    seeRange: "تصفّح المنتجات",
     mapTitle: "ثلاثة فروع. اتصال واحد.",
     ctaT: "لنتحدث عن أرضك",
     ctaP: "أخبرنا بما تزرعه وبمساحة مزرعتك، وسنقترح المعدات المناسبة ونزور موقعك.",
@@ -134,7 +131,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section data-tone="dark" className="grid bg-green-900 text-sand-50 md:min-h-svh md:grid-cols-2">
         <ScrollPhoto src="/media/img/team-field.webp" alt="Ghargrow team in a farm field" sizes="(max-width:768px) 100vw, 50vw" className="aspect-[4/3] md:aspect-auto" />
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead title={t.ch[0].t} light />
+          <ChapterHead big title={t.ch[0].t} light />
           <div className="max-w-[520px] space-y-4 text-[17px] leading-[1.55] text-sand-50/90">
             {t.ch[0].p!.map((x) => (
               <p key={x}>{x}</p>
@@ -147,7 +144,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section className="grid bg-sand-50 md:min-h-svh md:grid-cols-2">
         <ScrollPhoto src="/media/img/pivot-spray.webp" alt="Western centre pivot irrigating a field" sizes="(max-width:768px) 100vw, 50vw" className="aspect-[4/3] md:order-2 md:aspect-auto" />
         <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead title={t.ch[1].t} />
+          <ChapterHead big title={t.ch[1].t} />
           <div className="max-w-[520px] space-y-4 text-[17px] leading-[1.55] text-ink-900/80">
             {t.ch[1].p!.map((x) => (
               <p key={x}>{x}</p>
@@ -157,12 +154,13 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Values: full-height text panels that reveal a photo on hover */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="flex flex-col border-t border-ink-900/10 bg-sand-50 md:h-svh">
         <div className="wrap pt-16 md:pt-24">
-          <ChapterHead title={t.ch[2].t} />
+          <ChapterHead big title={t.ch[2].t} />
         </div>
-        <div className="mt-12 md:mt-16">
+        <div className="mt-12 flex flex-1 flex-col md:mt-16">
           <RevealPanels
+            className="flex-1"
             tall
             numbered={false}
             items={d.values.map((v, i) => ({
@@ -174,42 +172,41 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </section>
 
-      {/* 04: the figures over a full-bleed photo, then the partner brands as tilting cards */}
-      <section data-tone="dark" className="relative isolate overflow-hidden text-sand-50">
-        <ScrollPhoto src="/media/img/combine-field.webp" alt="CLAAS combine harvesting" sizes="100vw" className="absolute! inset-0 -z-10" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
-        <div className="wrap flex min-h-[80svh] items-end pt-40 pb-14 md:pb-20">
-          <dl className="grid w-full grid-cols-3 gap-6 border-t border-sand-50/30 pt-8">
+      {/* 04: photo with figures over it, brands on the cream side */}
+      <section className="grid bg-sand-50 md:min-h-svh md:grid-cols-2">
+        <div data-tone="dark" className="relative isolate min-h-[70svh] overflow-hidden text-sand-50 md:min-h-0">
+          <Image src="/media/img/combine-field.webp" alt="CLAAS combine harvesting" fill sizes="(max-width:768px) 100vw, 50vw" className="-z-10 object-cover" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <dl className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-4 p-[var(--gutter)] md:p-12">
             {t.stats.map(([n, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
-                <dd className="font-display text-[clamp(52px,7vw,80px)] leading-none font-medium tracking-[-0.04em]">
+                <dd className="font-display text-[clamp(44px,5vw,72px)] leading-none font-medium">
                   <CountUp to={Number(n)} />
                 </dd>
-                <dd className="mt-3 text-[15px] leading-snug text-sand-50/85">{l}</dd>
+                <dd className="mt-2 text-[14px] leading-snug text-sand-50/85">{l}</dd>
               </div>
             ))}
           </dl>
         </div>
-      </section>
-
-      <section className="bg-sand-50">
-        <div className="wrap section-y">
-          <div className="mb-12 grid gap-6 md:mb-16 md:grid-cols-2 md:items-end">
-            <h2 className="max-w-[14ch] text-[clamp(36px,4.6vw,72px)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-ink-900">{t.ch[4].t}</h2>
-            <p className="max-w-[440px] text-[17px] leading-[1.55] text-ink-900/75 md:justify-self-end">{t.brandsLead}</p>
+        <div className="flex flex-col justify-between gap-14 px-[var(--gutter)] py-14 md:px-14 md:py-20">
+          <ChapterHead big title={t.ch[4].t} />
+          <div>
+            <p className="max-w-[460px] text-[17px] leading-[1.55] text-ink-900/80">{t.brandsLead}</p>
+            <ul className="mt-8 divide-y divide-ink-900/10 border-y border-ink-900/10">
+              {(["claas", "western", "arcusin"] as const).map((b) => (
+                <li key={b}>
+                  <Link
+                    href={href(`/products/${b === "claas" ? "tractors-machinery" : b === "western" ? "irrigation" : "bale-handling"}`, lang)}
+                    className="group flex min-h-24 items-center justify-between gap-6 py-4"
+                  >
+                    <Image src={brands[b].logo!} alt={brands[b].name} width={600} height={120} className={`${b === "arcusin" ? "h-14" : "h-7"} w-auto`} />
+                    <span className="text-end text-[14px] text-ink-900/65 transition-colors group-hover:text-green-700">{brands[b].role[lang]} →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <BrandCards
-            items={(["claas", "western", "arcusin"] as const).map((b) => ({
-              name: brands[b].name,
-              logo: brands[b].logo!,
-              role: brands[b].role[lang],
-              blurb: brands[b].blurb[lang],
-              href: href(`/products/${({ claas: "tractors-machinery", western: "irrigation", arcusin: "bale-handling" } as const)[b]}`, lang),
-              cta: t.seeRange,
-              tall: b === "arcusin",
-            }))}
-          />
         </div>
       </section>
 
