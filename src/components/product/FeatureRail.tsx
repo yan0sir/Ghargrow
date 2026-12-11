@@ -39,7 +39,7 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
       if (t && tr && trail.current) {
         const tw = tr.getBoundingClientRect().width;
         const head = tw + p * (t.clientWidth - tw);
-        tr.style.transform = `translate3d(${(rtl() ? -1 : 1) * (head - tw)}px, -50%, 0)${rtl() ? " scaleX(-1)" : ""}`;
+        tr.style.transform = `translate3d(${(rtl() ? -1 : 1) * (head - tw)}px, 0, 0)${rtl() ? " scaleX(-1)" : ""}`;
         trail.current.style.width = `${head - tw * 0.95}px`;
       }
     };
@@ -76,7 +76,7 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
   return (
     <section ref={section} className="relative bg-sand-50" aria-label={title}>
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden border-t border-ink-900/10">
-        <div className="flex min-h-0 flex-1 items-center pt-6 pb-16">
+        <div className="flex min-h-0 flex-1 items-center py-8">
           {/* the row: heading, then the cards; everything slides together */}
           <div ref={row} className="flex w-full items-start ps-[var(--gutter)] will-change-transform">
             <h2
@@ -104,12 +104,19 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
             role="presentation"
             onPointerDown={scrub}
             onPointerMove={scrub}
-            className="relative h-9 cursor-pointer touch-none"
+            className="relative h-6 cursor-pointer touch-none"
           >
-            <div className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-none bg-[#6b5437]" />
+            {/* standing crop ahead of the tractor: light wheat rows with fine stalks */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-5 rounded-none"
+              style={{
+                background:
+                  "repeating-linear-gradient(100deg, rgba(255,255,255,.22) 0 1px, transparent 1px 5px), repeating-linear-gradient(80deg, rgba(120,95,40,.25) 0 1px, transparent 1px 7px), repeating-linear-gradient(to bottom, #d8c58e 0 3px, #c2ab6c 3px 5px)",
+              }}
+            />
             <div
               ref={trail}
-              className="absolute start-0 top-1/2 h-5 -translate-y-1/2 rounded-none"
+              className="absolute start-0 bottom-0 h-5 rounded-none"
               style={{
                 width: 0,
                 background: "repeating-linear-gradient(to bottom, #2f2416 0 2px, #4a3a26 2px 3.5px, #8f7a58 3.5px 4.5px, #4a3a26 4.5px 5px)",
@@ -118,8 +125,8 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
             <svg
               ref={tractor}
               viewBox="-160 -60 166 120"
-              className="pointer-events-none absolute start-0 top-1/2 h-9 w-auto will-change-transform"
-              style={{ transform: "translate3d(0, -50%, 0)" }}
+              className="pointer-events-none absolute start-0 bottom-0 h-6 w-auto will-change-transform"
+              style={{ transform: "translate3d(0, 0, 0)" }}
               aria-hidden
             >
               <rect x="-152" y="-50" width="10" height="100" rx="2" fill="#c8342a" />
