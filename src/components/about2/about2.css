@@ -1,0 +1,588 @@
+/* About 2: globe hero → horizon glow → pinned stats → services scroll scene.
+   Units (set by About2.tsx on <html>): --a2-uc hero copy, --a2-uv globe frame, --a2-us stats, --a2-u services. */
+.a2 {
+  --acc: #43780e;
+  --acc-d: #2c5209;
+  --lime: #c6f35c;
+  --ink: #14140f;
+  --muted: #5b5852;
+  --hair: #d6d1c7;
+  --bg: #f1eee9;
+  --giant: #e2ddd3;
+  --uc: var(--a2-uc, 1px);
+  --uv: var(--a2-uv, 1px);
+  --us: var(--a2-us, 1px);
+  --u: var(--a2-u, 1px);
+  color: var(--ink);
+  background: var(--bg);
+}
+.a2-caps {
+  font-family: var(--font-anton), var(--font-plex-arabic), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+html[lang="ar"] .a2-caps {
+  font-family: var(--font-plex-arabic), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0 !important;
+}
+.a2-mono {
+  font-family: var(--font-jb), var(--font-plex-arabic), ui-monospace, monospace;
+}
+
+/* entrance guard: hidden until the reveal runs; a 4 s failsafe shows everything */
+.a2-ent {
+  opacity: 0;
+  animation: a2-show 0.01s 4s forwards;
+}
+@keyframes a2-show {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a2-ent {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* ---------- 1. globe hero ---------- */
+.a2-hwrap {
+  position: relative;
+}
+html.a2-sticky .a2-hwrap {
+  height: 165vh;
+}
+.a2-hero {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+html.a2-sticky .a2-hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.a2-gwrap {
+  position: absolute;
+  inset: 0;
+}
+.a2-gwrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.a2-hf {
+  position: absolute;
+  inset-inline-start: 0;
+  top: var(--a2-hf-top, 0px);
+  width: calc(1440 * var(--uc));
+  height: calc(900 * var(--uc));
+}
+.a2-copy {
+  position: absolute;
+  inset-inline-start: max(var(--gutter), calc(64 * var(--uc)));
+  top: calc(300 * var(--uc));
+  width: calc(620 * var(--uc));
+}
+.a2-hl {
+  font-size: min(80px, calc(108 * var(--uc)));
+  line-height: 0.96;
+  letter-spacing: -0.004em;
+}
+.a2-ln {
+  display: block;
+  white-space: nowrap;
+}
+.a2-lede {
+  margin-top: calc(26 * var(--uc));
+  max-width: max(calc(430 * var(--uc)), 250px);
+  font-size: max(calc(18.2 * var(--uc)), 14px);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.a2-btns {
+  margin-top: calc(24 * var(--uc));
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(14 * var(--uc));
+}
+.a2-btn {
+  display: inline-flex;
+  align-items: center;
+  height: max(calc(44 * var(--uc)), 38px);
+  padding: 0 max(calc(24 * var(--uc)), 16px);
+  border: 1.3px solid var(--acc);
+  font-size: max(calc(12 * var(--uc)), 11px);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--acc);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.a2-btn:hover {
+  background: var(--acc);
+  color: #fff;
+}
+.a2-btn.is-fill {
+  background: var(--acc);
+  color: #fff;
+}
+.a2-btn.is-fill:hover {
+  background: var(--acc-d);
+  border-color: var(--acc-d);
+}
+
+/* ---------- 2. horizon glow ---------- */
+.a2-hz {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: none;
+}
+
+/* ---------- 3. stats ---------- */
+.a2-stats {
+  position: relative;
+  z-index: 3;
+}
+.a2-pin {
+  position: sticky;
+  top: min(0px, calc(100vh - 900 * var(--us)));
+  height: calc(900 * var(--us));
+  z-index: 1;
+}
+.a2-ph {
+  position: absolute;
+  inset-inline-start: calc(64 * var(--us));
+  top: calc(93 * var(--us));
+  width: calc(440 * var(--us));
+  height: calc(236 * var(--us));
+  overflow: hidden;
+  background: #2f3a1d;
+}
+.a2-ph i {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+}
+.a2-big {
+  position: absolute;
+  inset-inline-start: calc(64 * var(--us));
+  top: calc(383 * var(--us));
+  font-size: min(80px, calc(96 * var(--us)));
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.a2-col {
+  position: relative;
+  margin-top: calc(-900 * var(--us));
+  height: calc((371 + 5 * 166 + 140) * var(--us));
+}
+.a2-intro {
+  position: absolute;
+  inset-inline-start: calc(594 * var(--us));
+  top: calc(117 * var(--us));
+  width: calc(440 * var(--us));
+  font-size: max(calc(17.9 * var(--us)), 13px);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.a2-intro p + p {
+  margin-top: calc(24 * var(--us));
+}
+.a2-links {
+  margin-top: calc(22 * var(--us));
+  display: flex;
+  gap: calc(26 * var(--us));
+}
+.a2-links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: color 0.2s;
+}
+.a2-links a:hover {
+  color: var(--acc);
+}
+.a2-nums {
+  position: absolute;
+  inset-inline-start: calc(993 * var(--us));
+  top: calc(371 * var(--us));
+  width: calc(384 * var(--us));
+  list-style: none;
+}
+.a2-nums li {
+  position: relative;
+  height: calc(166 * var(--us));
+}
+.a2-nums li + li::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-16 * var(--us));
+  height: 1px;
+  background: var(--hair);
+  transform: scaleX(var(--hl, 1));
+  transform-origin: left;
+}
+html[dir="rtl"] .a2-nums li + li::before {
+  transform-origin: right;
+}
+.a2-n {
+  display: block;
+  font-size: min(80px, calc(82 * var(--us)));
+  line-height: 1;
+  color: var(--acc);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.a2-c {
+  display: block;
+  margin-top: calc(6 * var(--us));
+  font-size: max(calc(17 * var(--us)), 12px);
+  color: var(--muted);
+}
+
+/* ---------- 4. services scroll scene ---------- */
+.a2-track {
+  position: relative;
+  z-index: 4;
+  background: var(--bg);
+}
+.a2-scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+.a2-photo {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  background: #2f3a1d;
+}
+.a2-photo i {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+}
+.a2-giant {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  top: calc(var(--edge-px, 60vh) - 264 * var(--u));
+  font-size: calc(330 * var(--u));
+  line-height: 0.8;
+  color: var(--giant);
+  white-space: nowrap;
+  will-change: transform;
+}
+.a2-band {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: 0;
+  top: var(--band-px, 100vh);
+  background: var(--ink);
+  color: #fff;
+}
+.a2-speed {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: calc(26 * var(--u));
+  top: calc(52 * var(--u) + 72px);
+  font-size: max(calc(10.5 * var(--u)), 10px);
+  letter-spacing: 0.06em;
+  opacity: var(--ph, 0);
+  transition: opacity 0.5s;
+}
+.a2-strip {
+  position: absolute;
+  top: calc(64 * var(--u));
+  inset-inline-start: 0;
+  display: flex;
+  gap: calc(120 * var(--u));
+  align-items: flex-start;
+  will-change: transform;
+}
+.a2-lead {
+  display: flex;
+  gap: calc(64 * var(--u));
+  flex-shrink: 0;
+}
+.a2-lead h2 {
+  font-size: min(80px, calc(64 * var(--u)));
+  line-height: 0.98;
+  white-space: nowrap;
+}
+.a2-lead h2 span {
+  display: block;
+}
+.a2-lead h2 span:last-child {
+  color: var(--lime);
+}
+.a2-lead-p {
+  width: calc(250 * var(--u));
+  font-size: max(calc(12.4 * var(--u)), 12px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+}
+.a2-lead-p p + p {
+  margin-top: 1em;
+}
+.a2-card {
+  width: calc(270 * var(--u));
+  flex-shrink: 0;
+  padding: 0 calc(30 * var(--u));
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.12);
+}
+.a2-card svg {
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+}
+.a2-card h3,
+.a2-card p {
+  background: linear-gradient(90deg, #fff calc(var(--s, 160%) - 34%), var(--lime) calc(var(--s, 160%) - 6%), transparent calc(var(--s, 160%) + 26%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[dir="rtl"] .a2-card h3,
+html[dir="rtl"] .a2-card p {
+  background-image: linear-gradient(270deg, #fff calc(var(--s, 160%) - 34%), var(--lime) calc(var(--s, 160%) - 6%), transparent calc(var(--s, 160%) + 26%));
+}
+.a2-card h3 {
+  margin-top: calc(22 * var(--u));
+  font-size: max(calc(26 * var(--u)), 18px);
+  line-height: 1.05;
+}
+.a2-card p {
+  margin-top: calc(14 * var(--u));
+  font-size: max(calc(12.4 * var(--u)), 12px);
+  line-height: 1.5;
+}
+.a2-pill {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(36 * var(--u));
+  display: flex;
+  justify-content: center;
+  opacity: var(--ph, 0);
+  transform: translateY(calc((1 - var(--ph, 0)) * 24px));
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.a2-pill a {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  padding: calc(11 * var(--u)) calc(22 * var(--u));
+  font-size: max(calc(10 * var(--u)), 11px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.a2-pill a:hover {
+  background: #fff;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .a2-speed,
+  .a2-pill {
+    transition: none;
+  }
+}
+
+/* ---------- phones and short landscape ---------- */
+html.a2-port .a2-hero {
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+html.a2-port .a2-hf {
+  position: relative;
+  top: auto;
+  width: auto;
+  height: auto;
+  padding: 0 22px;
+}
+html.a2-port .a2-copy {
+  position: static;
+  width: auto;
+  padding-top: calc(90px + clamp(24px, 6vh, 72px));
+}
+html.a2-port .a2-hl {
+  font-size: min(17vw, 80px);
+}
+html.a2-port .a2-lede {
+  font-size: 15px;
+  max-width: 420px;
+  margin-top: 20px;
+}
+html.a2-port .a2-btns {
+  margin-top: 20px;
+  gap: 10px;
+}
+html.a2-port .a2-gwrap {
+  position: relative;
+  inset: auto;
+  height: 98vw;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent);
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+html.a2-land .a2-hero {
+  height: auto;
+  min-height: var(--a2-hero-h, 100vh);
+}
+
+html.a2-port .a2-stats,
+html.a2-land .a2-stats {
+  display: flex;
+  flex-direction: column;
+  padding: 56px 22px 72px;
+}
+html.a2-port .a2-pin,
+html.a2-port .a2-col,
+html.a2-land .a2-pin,
+html.a2-land .a2-col {
+  display: contents;
+}
+html.a2-port .a2-ph,
+html.a2-land .a2-ph {
+  position: relative;
+  inset: auto;
+  order: 1;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  aspect-ratio: 440 / 236;
+}
+html.a2-port .a2-intro,
+html.a2-land .a2-intro {
+  position: static;
+  order: 2;
+  width: auto;
+  max-width: 520px;
+  margin-top: 28px;
+  font-size: 15px;
+}
+html.a2-port .a2-intro p + p,
+html.a2-land .a2-intro p + p {
+  margin-top: 16px;
+}
+html.a2-port .a2-links,
+html.a2-land .a2-links {
+  margin-top: 16px;
+  gap: 22px;
+}
+html.a2-port .a2-big,
+html.a2-land .a2-big {
+  position: static;
+  order: 3;
+  margin-top: 48px;
+  font-size: min(15.5vw, 80px);
+}
+html.a2-port .a2-nums,
+html.a2-land .a2-nums {
+  position: static;
+  order: 4;
+  width: auto;
+  margin-top: 44px;
+}
+html.a2-port .a2-nums li,
+html.a2-land .a2-nums li {
+  height: auto;
+  padding: 18px 0;
+}
+html.a2-port .a2-nums li + li::before,
+html.a2-land .a2-nums li + li::before {
+  top: 0;
+}
+html.a2-port .a2-n,
+html.a2-land .a2-n {
+  font-size: min(17vw, 80px);
+}
+html.a2-port .a2-c,
+html.a2-land .a2-c {
+  font-size: 14px;
+}
+
+html.a2-hp .a2-strip {
+  top: calc(44 * var(--u));
+  gap: calc(56 * var(--u));
+  padding-inline-start: 22px;
+}
+html.a2-hp .a2-lead {
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+}
+html.a2-hp .a2-lead h2 {
+  font-size: calc(46 * var(--u));
+}
+html.a2-hp .a2-lead-p {
+  width: calc(300 * var(--u));
+  font-size: calc(13 * var(--u));
+}
+html.a2-hp .a2-card {
+  width: calc(250 * var(--u));
+}
+html.a2-hp .a2-card p {
+  font-size: calc(13 * var(--u));
+}
+html.a2-hp .a2-speed {
+  font-size: 11px;
+  inset-inline-start: 20px;
+  top: 82px;
+}
+html.a2-land .a2-strip {
+  top: calc(14 * var(--u));
+  gap: calc(48 * var(--u));
+}
+html.a2-land .a2-lead {
+  flex-direction: row;
+  gap: calc(28 * var(--u));
+}
+html.a2-land .a2-lead h2 {
+  font-size: calc(34 * var(--u));
+}
+html.a2-land .a2-lead-p {
+  width: calc(230 * var(--u));
+  font-size: max(calc(12 * var(--u)), 10px);
+}
+html.a2-land .a2-card {
+  width: calc(240 * var(--u));
+}
+html.a2-land .a2-card svg {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+html.a2-land .a2-card h3 {
+  font-size: calc(22 * var(--u));
+  margin-top: calc(12 * var(--u));
+}
+html.a2-land .a2-card p {
+  font-size: max(calc(12 * var(--u)), 10px);
+}
+html.a2-land .a2-pill {
+  bottom: calc(12 * var(--u));
+}
+html.a2-port .a2-hf {
+  order: 1;
+}
+html.a2-port .a2-gwrap {
+  order: 2;
+}
