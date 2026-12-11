@@ -98,7 +98,7 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
           </div>
         </div>
         {/* progress as a field at the bottom of the screen: a tractor drives across, the sown rows trail behind it */}
-        <div className="wrap w-full pb-1 md:pb-1.5">
+        <div className="w-full">
           <div
             ref={track}
             role="presentation"

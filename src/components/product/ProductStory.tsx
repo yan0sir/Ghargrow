@@ -43,7 +43,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
     howTitle: ar ? "كيف يعمل" : "How it works",
     howSub: ar ? "أربعة أنظمة تعمل معاً، من المحرك إلى الكابينة." : "Four systems working together, from the engine to the cab.",
     builtTitle: ar ? "مصمم لكل أعمال الموسم." : "Built for the whole season.",
-    builtSub: p.story?.builtSub[lang] ?? (ar ? "من الحراثة إلى النقل، جرار واحد لكل المهام." : "From tillage to transport, one tractor for every job."),
+    builtSub: p.story?.builtSub[lang] ?? (ar ? "من الحراثة والبذر إلى الكبس والنقل، يغطي جرار واحد كل مراحل الموسم. قوة المحرك الإضافية تظهر حين تشتد الحاجة إليها، والهيدروليك يشغّل أثقل المعدات، والكابينة المعلّقة تبقي السائق مرتاحاً في الأيام الطويلة." : "From tillage and drilling to baling and transport, one tractor covers every stage of the season. Extra engine power comes in when the work gets heavy, the hydraulics run the hungriest implements, and the suspended cab keeps the driver fresh through long days."),
     specTitle: ar ? "المواصفات." : "The numbers.",
     closeTitle: ar ? "الموسم لا ينتظر." : "The season doesn't wait.",
     closeSub: p.story?.closeSub[lang] ?? (ar ? "تحدث مع فريقنا عن AXION المناسب لمزرعتك، وعن التسليم والتدريب والصيانة." : "Talk to our team about the right AXION for your farm, with delivery, training and service included."),
@@ -142,7 +142,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
                 <p className="mt-4 max-w-[420px] text-[17px] leading-[1.5] text-sand-50/85">{t.builtSub}</p>
               </>
             }
-            items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], subtitle: a.stat, image: a.image }))}
+            items={p.apps.map((a) => ({ key: a.stat + a.image, title: a.title[lang], body: a.body[lang], image: a.image }))}
           />
         </section>
       )}

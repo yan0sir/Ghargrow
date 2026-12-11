@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * with a slow zoom, and a progress rail + counter track where you are. Everything glides on one eased value, so
  * nothing jumps (no looping wrap, fixed-height rows).
  */
-export type ArcItem = { key: string; title: string; subtitle?: string; image: string };
+export type ArcItem = { key: string; title: string; body?: string; image: string };
 
 type Props = {
   items: ArcItem[];
@@ -102,6 +102,13 @@ export function ArcList({
         <div className="wrap grid w-full items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div>
             {aside}
+            {/* the active entry's description, under the heading */}
+            {items[active]?.body && (
+              <p key={items[active].key} className="mt-6 max-w-[440px] text-[20px] leading-[1.4] font-medium tracking-[-0.01em] [animation:arcin_.5s_ease-out]" style={{ color: activeColor }}>
+                {items[active].body}
+              </p>
+            )}
+            <style>{`@keyframes arcin { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }`}</style>
             {/* counter + progress rail */}
             <div className="mt-10 flex items-center gap-4 text-[14px] tabular-nums" style={{ color: textColor }}>
               <span style={{ color: activeColor }}>{pad(active + 1)}</span>
@@ -147,11 +154,6 @@ export function ArcList({
                   }}
                 >
                   <span style={{ color: w > 0.5 ? activeColor : textColor, transition: "color .3s" }}>{it.title}</span>
-                  {it.subtitle && (
-                    <span className="absolute top-full left-0 text-[15px] font-normal" style={{ color: textColor, opacity: w }}>
-                      {it.subtitle}
-                    </span>
-                  )}
                 </button>
               );
             })}

@@ -25,6 +25,8 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
   const wrap = useRef<HTMLElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const pins = useRef<(HTMLDivElement | null)[]>([]);
+  const copy = useRef<HTMLDivElement>(null);
+  const outro = useRef<HTMLDivElement>(null);
   const [chapter, setChapter] = useState(0);
 
   useEffect(() => {
@@ -277,7 +279,11 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
     const clock = new THREE.Clock();
     let raf = 0,
       shown = -1,
-      frozen = false;
+      frozen = false,
+      side = 0;
+    const flip: boolean[] = [];
+    // the chapters use the first MAIN of the scroll; the rest glides into a held closing view (model to the side)
+    const MAIN = 0.78;
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -289,7 +295,8 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
       const r = section.getBoundingClientRect();
       const span = Math.max(1, section.offsetHeight - window.innerHeight);
       const p = still ? 0 : clamp(-r.top / span);
-      const f = p * (CH.length - 1);
+      const f = clamp(p / MAIN) * (CH.length - 1);
+      const o = still ? 0 : smooth(clamp((p - MAIN) / 0.12)); // closing view, then held to the end
       const i0 = Math.floor(f),
         i1 = Math.min(CH.length - 1, i0 + 1);
       const k = smooth(clamp((f - i0 - 0.25) / 0.5)); // hold on each pose, then glide
@@ -301,7 +308,9 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
 
       // camera
       tmpP.copy(POSES[i0].pos).lerp(POSES[i1].pos, k);
-      tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k).multiplyScalar(rig.scale);
+      tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k);
+      tmpP.lerp(POSES[0].pos, o);
+      tmpT.lerp(POSES[0].tgt, o).multiplyScalar(rig.scale);
       tmpP.x += tiltX * 0.5;
       tmpP.y -= tiltY * 0.3;
       // leaving the section: finish the camera move at once and stop the heavy render so scrolling out stays smooth
@@ -313,14 +322,28 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
       camTgt.lerp(tmpT, ease);
       camera.position.copy(camPos);
       camera.lookAt(camTgt);
+      // closing view: slide the picture so the machine sits on the right, beside the closing copy
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      const s = w >= 768 ? Math.round(-0.2 * o * w) : 0;
+      if (s !== side) {
+        side = s;
+        if (s) camera.setViewOffset(w, h, s, 0, w, h);
+        else camera.clearViewOffset();
+      }
+      if (copy.current) copy.current.style.opacity = String(1 - clamp(o * 2));
+      if (outro.current) {
+        outro.current.style.opacity = String(clamp(o * 2 - 1));
+        outro.current.style.transform = `translate3d(0, ${((1 - o) * 24).toFixed(1)}px, 0)`;
+      }
 
       // turntable: slow spin on the overview, square-on otherwise; drag adds to it
       const spinOn = 1 - clamp(f * 2);
-      turntable.rotation.y = (still ? -0.35 : Math.sin(time * 0.25) * 0.5 * spinOn) + dragX;
+      turntable.rotation.y = (still ? -0.35 : Math.sin(time * 0.25) * 0.5 * spinOn) * (1 - o) + (0.15 + Math.sin(time * 0.2) * 0.12) * o + dragX;
 
       // per-chapter effects, each fading in around its chapter
       const near = (n: number) => clamp(1 - Math.abs(f - n) * 1.6);
-      const e = CH.map((_, n) => (n ? near(n) : 0));
+      const e = CH.map((_, n) => (n ? near(n) * (1 - o) : 0));
       // the highlighted chapter's parts explode out of the assembled machine, float, then settle back
       const outs = e.map((x) => smooth(clamp(x * 1.4)));
       parts.forEach((pt) => {
@@ -337,9 +360,18 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
         proj.copy(a);
         rig.root.localToWorld(proj);
         proj.project(camera);
-        const on = n === active && n > 0 && proj.z < 1;
+        const on = n === active && n > 0 && proj.z < 1 && o < 0.02;
+        const x = ((proj.x + 1) / 2) * w,
+          y = ((1 - proj.y) / 2) * h;
+        // label goes to the left near the right edge (with a dead band, so it never flickers between sides)
+        const fl = flip[n] ? x > w * 0.58 : x > w * 0.7;
+        if (fl !== !!flip[n]) {
+          flip[n] = fl;
+          if (fl) pin.dataset.flip = "";
+          else delete pin.dataset.flip;
+        }
         pin.style.opacity = on ? "1" : "0";
-        pin.style.transform = `translate3d(${((proj.x + 1) / 2) * el.clientWidth}px, ${((1 - proj.y) / 2) * el.clientHeight}px, 0)`;
+        pin.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       });
 
       composer.render();
@@ -371,7 +403,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
 
   const c = CH[chapter];
   return (
-    <section ref={wrap} data-tone="dark" data-immersive className="relative h-[400vh] text-sand-50" style={{ background: "#26301a" }}>
+    <section ref={wrap} data-tone="dark" data-immersive className="relative h-[520vh] text-sand-50" style={{ background: "#26301a" }}>
       <div className="sticky top-0 h-svh overflow-hidden" style={{ background: "radial-gradient(120% 90% at 60% 60%, #55642f 0%, #2f3a1d 55%, #1c2312 100%)" }}>
         <div ref={holder} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing [&>canvas]:size-full" aria-label={`Interactive 3D model of the ${name}`} role="img" />
 
@@ -383,13 +415,15 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
               pins.current[n] = d;
             }}
             aria-hidden
-            className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-500"
+            dir="ltr"
+            className="group pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300"
           >
-            <span className="relative -ms-2 -mt-2 block size-4 rounded-full border-2 border-[#c6f35c] bg-[#c6f35c]/30">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[#c6f35c]/50" />
-            </span>
-            <span className="absolute start-4 -top-9 h-px w-16 origin-left -rotate-[30deg] bg-[#c6f35c]" />
-            <span className="absolute start-[4.5rem] -top-[4.4rem] rounded-none border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur">
+            {/* dot on the anchor, a leader line from its rim, and the label at the end of the line */}
+            <span className="absolute -top-2 -left-2 block size-4 rounded-full border-2 border-[#c6f35c] bg-[#c6f35c]/30" />
+            <svg width="1" height="1" className="absolute top-0 left-0 overflow-visible group-data-[flip]:-scale-x-100" aria-hidden>
+              <path d="M5.7 -5.7 L46 -46 H64" fill="none" stroke="#c6f35c" strokeWidth="1.25" />
+            </svg>
+            <span className="absolute top-[-46px] left-16 -translate-y-1/2 rounded-none border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur group-data-[flip]:right-16 group-data-[flip]:left-auto">
               {ch.title[lang]}
             </span>
           </div>
@@ -405,6 +439,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
               ))}
             </ol>
           </div>
+          <div ref={copy}>
           <div key={c.key} className="grid items-end gap-6 [animation:axin_.7s_cubic-bezier(.2,.7,.2,1)] md:grid-cols-12">
             <div className="md:col-span-5">
               <h2 className=" text-[clamp(30px,3.4vw,52px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">{c.title[lang]}</h2>
@@ -414,6 +449,22 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
               <p className="text-[clamp(64px,8vw,132px)] leading-[0.85] font-medium tracking-[-0.05em] text-[#c6f35c]">{c.stat}</p>
               <p className="mt-2 text-[15px] text-sand-50/85">{c.statLabel[lang]}</p>
             </div>
+          </div>
+          </div>
+        </div>
+
+        {/* closing view: the machine rests on the right; its systems recap on the left */}
+        <div ref={outro} className="wrap pointer-events-none absolute inset-0 flex items-center opacity-0" aria-hidden={chapter < CH.length - 1}>
+          <div className="max-w-[440px]">
+            <h2 className="text-[clamp(34px,4vw,64px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">{name}</h2>
+            <ul className="mt-8 border-b border-sand-50/20">
+              {CH.slice(1).map((ch) => (
+                <li key={ch.key} className="flex items-baseline justify-between gap-6 border-t border-sand-50/20 py-3.5">
+                  <span className="text-[16px] text-sand-50/85">{ch.title[lang]}</span>
+                  <span className="text-[20px] font-medium tracking-[-0.02em] text-[#c6f35c]">{ch.stat}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
         <style>{`@keyframes axin { from { opacity: 0; transform: translateY(24px); filter: blur(6px) } to { opacity: 1; transform: none; filter: none } }`}</style>
