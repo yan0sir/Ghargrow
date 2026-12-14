@@ -1,6 +1,6 @@
 import * as THREE from "three";
+import { models } from "@/components/three/glb";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 /*
  * Procedural 3D models for the "From sand to harvest" story. Units are metres.
@@ -482,112 +482,36 @@ export function animateAnt(ant: Ant, t: number, speed: number) {
 }
 
 /* ───────────── centre pivot ───────────── */
-export type Pivot = { group: THREE.Group; arm: THREE.Group; wheels: THREE.Object3D[]; spray: THREE.Points; mist: THREE.MeshBasicMaterial; R: number };
+export type Pivot = { group: THREE.Group; arm: THREE.Group; wheels: THREE.Object3D[]; spray: THREE.Points; mist: THREE.MeshBasicMaterial; dispose: () => void };
+/** called with each model as it arrives */
+export type Loaded = (o: THREE.Object3D) => void;
 
-/** Sprinkler drop positions along the arm (metres from the centre). */
-const DROPS = (R: number) => {
-  const out: number[] = [];
-  for (let x = 2.5; x <= R + 2.6; x += 2.5) out.push(x);
-  return out;
-};
-const NOZZLE_Y = 1.25; // spinner heads hang ~1.25 m above ground
+/** where the CP600's sprinklers hang, in metres from the pivot point */
+const DROPS = [...Array.from({ length: 13 }, (_, i) => 2.1 + i * 2.96), 40.58, 43.54];
+const NOZZLE_Y = 1.5;
 const SPRAY_R = 1.7; // wetted radius of each head
 
-export function buildPivot(R: number): Pivot {
+export function buildPivot(onLoad?: Loaded): Pivot {
   const group = new THREE.Group();
-  const steel = new THREE.MeshStandardMaterial({ color: 0x30353a, metalness: 0.6, roughness: 0.45 });
-  const galv = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.85, roughness: 0.3 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x1b1b1a, roughness: 0.9 });
-  const rim = new THREE.MeshStandardMaterial({ color: 0x8c9196, metalness: 0.6, roughness: 0.4 });
-  const top = 4.2;
-  // centre tower
-  const corners = [v3(1.5, 0, 1.5), v3(-1.5, 0, 1.5), v3(-1.5, 0, -1.5), v3(1.5, 0, -1.5)];
-  corners.forEach((c) => group.add(rod(c, v3(c.x * 0.1, top, c.z * 0.1), 0.06, steel)));
-  for (let i = 1; i < 5; i++) {
-    const t = i * 0.2;
-    const ring = corners.map((c) => c.clone().lerp(v3(c.x * 0.1, top, c.z * 0.1), t));
-    ring.forEach((p, k) => group.add(rod(p, ring[(k + 1) % 4], 0.03, steel)));
-  }
-  group.add(rod(v3(0, 0, 0), v3(0, top + 0.6, 0), 0.12, galv, 12));
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.3), new THREE.MeshStandardMaterial({ color: 0xbfc4c7, metalness: 0.4, roughness: 0.5 }));
-  box.position.set(0, 1.6, 0.4);
-  group.add(box);
-  // rotating arm
   const arm = new THREE.Group();
-  arm.position.y = 0;
   const wheels: THREE.Object3D[] = [];
-  const pipeY = (x: number) => top + Math.sin((Math.PI * x) / R) * 0.25 * (x < R ? 1 : 0);
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const x = 0.4 + ((R + 3 - 0.4) * i) / 40;
-    pts.push(v3(x, pipeY(x), 0));
-  }
-  arm.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 100, 0.09, 8), galv));
-  const towersX = [R / 3, (2 * R) / 3, R];
-  let prev = 0.4;
-  towersX.forEach((tx) => {
-    // truss under each span
-    for (const s of [-1, 1]) {
-      const tp: THREE.Vector3[] = [];
-      for (let i = 0; i <= 12; i++) {
-        const x = prev + ((tx - prev) * i) / 12;
-        const k = Math.sin((Math.PI * i) / 12);
-        tp.push(v3(x, pipeY(x) - 0.25 - k * 1.3, s * (0.15 + k * 1.0)));
-      }
-      arm.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 40, 0.02, 4), galv));
-      for (let i = 1; i < 4; i++) {
-        const x = prev + ((tx - prev) * i) / 4;
-        const k = Math.sin((Math.PI * i) / 4);
-        arm.add(rod(v3(x, pipeY(x), 0), v3(x, pipeY(x) - 0.25 - k * 1.3, s * (0.15 + k * 1.0)), 0.02, galv, 4));
-      }
-    }
-    // A-frame drive tower
-    const ty = pipeY(tx);
-    for (const s of [-1, 1]) {
-      arm.add(rod(v3(tx, ty, s * 0.15), v3(tx, 0.85, s * 2.0), 0.06, steel));
-      arm.add(rod(v3(tx - 1.2, pipeY(tx - 1.2) - 0.1, 0), v3(tx, 1.5, s * 1.7), 0.035, steel));
-      const wheel = new THREE.Group();
-      const spin = new THREE.Group();
-      const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.17, 10, 22), rubber);
-      spin.add(tyre);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 16), rim);
-      hub.rotation.x = Math.PI / 2;
-      spin.add(hub);
-      wheel.add(spin);
-      wheel.rotation.y = Math.PI / 2; // rolls tangentially
-      wheel.position.set(tx, 0.67, s * 2.0);
-      wheels.push(spin);
-      arm.add(wheel);
-    }
-    arm.add(rod(v3(tx, 0.85, -2.0), v3(tx, 0.85, 2.0), 0.07, steel));
-    prev = tx;
+  group.add(arm);
+  const files = models();
+  files.load("/models/cp600.glb", (part, scene) => {
+    // everything past the pivot point turns with the arm
+    for (const n of ["Swivel", "Span", "Drops", "Tower", "DriveShafts", "GearMotor", "WheelNear", "WheelFar", "Overhang", "Sign"]) arm.add(part(n));
+    for (const n of ["WheelNear", "WheelFar"]) wheels.push(arm.getObjectByName(n)!);
+    group.add(scene);
+    onLoad?.(group);
   });
-  // overhang end gun
-  const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 0.7, 8), steel);
-  gun.position.set(R + 3.2, pipeY(R) + 0.2, 0);
-  gun.rotation.z = -Math.PI / 3;
-  arm.add(gun);
-  // drop hoses every 2.5 m (orange flexible hose, weight + spinner head ~1.2 m above the crop)
-  const hose = new THREE.MeshStandardMaterial({ color: 0xd2532a, roughness: 0.6 });
-  const head = new THREE.MeshStandardMaterial({ color: 0x2b2e31, metalness: 0.3, roughness: 0.5 });
-  for (const x of DROPS(R)) {
-    arm.add(rod(v3(x, pipeY(x) - 0.08, 0), v3(x, NOZZLE_Y + 0.22, 0), 0.025, hose, 6));
-    const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.18, 10), galv);
-    weight.position.set(x, NOZZLE_Y + 0.13, 0);
-    arm.add(weight);
-    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.05, 0.05, 14), head);
-    plate.position.set(x, NOZZLE_Y, 0);
-    arm.add(plate);
-  }
   // spray: droplets along the arm (animated in the shader, in arm space)
-  const n = Math.round(R * 70);
+  const n = 2700;
   const geo = new THREE.BufferGeometry();
   const ax = new Float32Array(n * 3),
     seed = new Float32Array(n * 2);
-  const drops = DROPS(R);
   for (let i = 0; i < n; i++) {
     // every droplet leaves one of the sprinkler heads hanging under the pipe
-    ax[i * 3] = drops[(Math.random() * drops.length) | 0];
+    ax[i * 3] = DROPS[(Math.random() * DROPS.length) | 0];
     ax[i * 3 + 1] = NOZZLE_Y;
     seed[i * 2] = Math.random();
     seed[i * 2 + 1] = Math.random();
@@ -597,9 +521,6 @@ export function buildPivot(R: number): Pivot {
   const spray = new THREE.Points(geo, sprayMaterial());
   spray.frustumCulled = false;
   arm.add(spray);
-  arm.traverse((o) => ((o as THREE.Mesh).castShadow = true));
-  group.add(arm);
-  group.traverse((o) => ((o as THREE.Mesh).castShadow = true));
   // soft mist umbrella under each sprinkler head (apex at the nozzle; all share one material so they fade together)
   // alpha fades from the nozzle down to nothing at the crop so it reads as a veil of spray, not a solid cone
   const fadeCanvas = document.createElement("canvas");
@@ -624,12 +545,12 @@ export function buildPivot(R: number): Pivot {
   });
   const umbrella = new THREE.ConeGeometry(SPRAY_R, NOZZLE_Y - 0.1, 32, 1, true);
   umbrella.translate(0, -(NOZZLE_Y - 0.1) / 2, 0); // apex at origin, skirt down at the crop
-  for (const x of drops) {
+  for (const x of DROPS) {
     const cone = new THREE.Mesh(umbrella, mist);
     cone.position.set(x, NOZZLE_Y, 0);
     arm.add(cone);
   }
-  return { group, arm, wheels, spray, mist, R };
+  return { group, arm, wheels, spray, mist, dispose: files.stop };
 }
 
 export function sprayMaterial() {
@@ -897,8 +818,8 @@ export function fieldMaterial(R: number) {
         c = mix(c, vec3(0.78, 0.67, 0.43), cut);
         c = mix(c, vec3(0.22, 0.5, 0.12), uLush);
         c *= 0.9 + 0.1 * sin(d * 5.7);
-        // wheel tracks
-        for (int i = 1; i <= 3; i++) { float tr = uR * float(i) / 3.0; c *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, 0.5, abs(d - tr - 2.0))); }
+        // the tower's wheel track
+        c *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, 0.5, abs(d - 38.4)));
         c *= mix(0.3, 1.0, uDay);
         gl_FragColor = vec4(c, alpha);
         #include <logdepthbuf_fragment>
@@ -908,564 +829,28 @@ export function fieldMaterial(R: number) {
 }
 
 /* ───────────── machines: CLAAS-style AXION tractor, combine, grain cart ───────────── */
-export type Machine = { group: THREE.Group; wheels: THREE.Object3D[]; reel?: THREE.Object3D };
+export type Machine = { group: THREE.Group; wheels: THREE.Object3D[]; reel?: THREE.Object3D; dispose: () => void };
 
-const LIME = 0xaabf12;
-const ORANGE_RED = 0xe0401c;
-export const limePaint = () => new THREE.MeshPhysicalMaterial({ color: LIME, roughness: 0.34, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.25 });
-export const blackPaint = () => new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: 0.5, metalness: 0.3 });
-export const whitePaint = () => new THREE.MeshPhysicalMaterial({ color: 0xf3f3ef, roughness: 0.35, clearcoat: 0.5 });
-export const tintGlass = () =>
-  new THREE.MeshPhysicalMaterial({ color: 0x1d2a2e, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.42, clearcoat: 1, side: THREE.DoubleSide });
-
-/** Raised sidewall lettering (Kleber · TOPKER · size), drawn once; used as colour + bump on the sidewall lathe. */
-let sidewallTex: THREE.CanvasTexture | null = null;
-function sidewallTexture() {
-  if (typeof document === "undefined") return null;
-  if (sidewallTex) return sidewallTex;
-  const c = document.createElement("canvas");
-  c.width = 4096;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#8c8c8c";
-  g.fillRect(0, 0, c.width, c.height);
-  // fine concentric ribs near the rim bead
-  g.fillStyle = "#a4a4a4";
-  for (let y = 200; y < 250; y += 9) g.fillRect(0, y, c.width, 3);
-  g.fillStyle = "#ffffff";
-  g.textBaseline = "middle";
-  for (const off of [0, 2048]) {
-    g.font = "italic 900 92px Arial Black, Arial, sans-serif";
-    g.fillText("Kleber", off + 140, 96);
-    g.font = "800 74px Arial, sans-serif";
-    g.fillText("TOPKER", off + 760, 98);
-    g.font = "600 36px Arial, sans-serif";
-    g.fillText("710/70 R42  173D  TL", off + 1320, 104);
-    g.font = "500 28px Arial, sans-serif";
-    g.fillText("RADIAL · MADE IN EU", off + 1760, 150);
-  }
-  sidewallTex = new THREE.CanvasTexture(c);
-  sidewallTex.colorSpace = THREE.SRGBColorSpace;
-  sidewallTex.anisotropy = 8;
-  return sidewallTex;
-}
-
-/** Lug-tread agricultural tyre on a red-orange dished rim, all real geometry. Rolls around local Z. */
-export function agWheel(radius: number, width: number) {
-  const g = new THREE.Group();
-  const spin = new THREE.Group();
-  g.add(spin);
-  // lathe frame: lathes spin around Y; turn Y onto the axle (Z)
-  const lf = new THREE.Group();
-  lf.rotation.x = Math.PI / 2;
-  spin.add(lf);
-  const SEG = 112;
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.92 });
-  const h = radius * 0.1; // lug height
-  const Rb = radius - h; // tread base
-  const ri = radius * 0.58; // rim seat
-  const d = new THREE.Object3D();
-
-  // tread band
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(Rb + 0.01, Rb + 0.01, width * 0.8, SEG, 1, true), rubber);
-  lf.add(band);
-  // sidewalls: bulged lathe profile, bead → shoulder, with raised lettering
-  for (const s of [-1, 1]) {
-    const pts: THREE.Vector2[] = [];
-    const n = 14;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const r = ri + (Rb - ri) * t;
-      const bulge = Math.sin(Math.PI * Math.min(1, t * 1.05)) * 0.06 + (t > 0.85 ? -(((t - 0.85) / 0.15) ** 2) * 0.08 : 0);
-      pts.push(new THREE.Vector2(r, s * width * (0.42 + bulge)));
-    }
-    pts[n].y = s * width * 0.37;
-    const mat = rubber.clone();
-    if (typeof document !== "undefined") {
-      const tex = sidewallTexture();
-      if (tex) {
-        const tt = tex.clone();
-        tt.wrapS = THREE.RepeatWrapping;
-        if (s > 0) tt.repeat.x = -1;
-        tt.needsUpdate = true;
-        Object.assign(mat, { map: tt, bumpMap: tt, bumpScale: 3, color: new THREE.Color(0x262626) });
-        mat.userData.rubber = true;
-      }
-    }
-    mat.side = THREE.DoubleSide;
-    lf.add(new THREE.Mesh(new THREE.LatheGeometry(pts, SEG), mat));
-  }
-
-  // chevron lugs: tall angled bars across each half of the tread, wrapping over the shoulder onto the sidewall
-  const N = Math.max(10, Math.round(radius * 21));
-  const ang = 0.62;
-  const len = width * 0.62;
-  const thick = radius * 0.135;
-  const lugGeo = new RoundedBoxGeometry(h + 0.02, thick, len, 2, Math.min(0.02, h * 0.3));
-  const shGeo = new RoundedBoxGeometry(radius * 0.2, thick, h * 0.9, 2, Math.min(0.02, h * 0.25));
-  const lug = new THREE.InstancedMesh(lugGeo, rubber, N * 2);
-  const sh = new THREE.InstancedMesh(shGeo, rubber, N * 2);
-  const da = -(Math.sin(ang) * len) / 2 / Rb;
-  for (let i = 0; i < N * 2; i++) {
-    const half = i % 2 ? 1 : -1;
-    const a = ((Math.floor(i / 2) + (half > 0 ? 0.5 : 0)) / N) * Math.PI * 2;
-    const rc = Rb + h / 2 - 0.01;
-    d.position.set(Math.cos(a) * rc, Math.sin(a) * rc, half * width * 0.2);
-    d.rotation.set(0, 0, a);
-    d.rotateX(half * ang);
-    d.updateMatrix();
-    lug.setMatrixAt(i, d.matrix);
-    // shoulder block at the lug's outer end, lying on the sidewall
-    const a2 = a + da;
-    const rs = Rb - radius * 0.07;
-    d.position.set(Math.cos(a2) * rs, Math.sin(a2) * rs, half * (width * 0.41 + h * 0.2));
-    d.rotation.set(0, 0, a2);
-    d.updateMatrix();
-    sh.setMatrixAt(i, d.matrix);
-  }
-  spin.add(lug, sh);
-
-  // rim: flanged barrel, dished centre disc with a raised ring, grey hub and ten wheel nuts
-  const red = new THREE.MeshPhysicalMaterial({ color: ORANGE_RED, roughness: 0.36, clearcoat: 0.6, side: THREE.DoubleSide });
-  const barrel = [
-    [ri + 0.035, -0.43],
-    [ri + 0.03, -0.4],
-    [ri, -0.37],
-    [ri * 0.96, -0.3],
-    [ri * 0.96, 0.3],
-    [ri, 0.37],
-    [ri + 0.03, 0.4],
-    [ri + 0.035, 0.43],
-  ].map(([r, y]) => new THREE.Vector2(r, y * width));
-  lf.add(new THREE.Mesh(new THREE.LatheGeometry(barrel, SEG), red));
-  const hubMat = new THREE.MeshStandardMaterial({ color: 0x55595c, metalness: 0.7, roughness: 0.38 });
-  const nutMat = new THREE.MeshStandardMaterial({ color: 0x9a9da0, metalness: 0.85, roughness: 0.28 });
-  for (const s of [-1, 1]) {
-    const disc = [
-      [ri * 0.96, 0.1],
-      [ri * 0.86, 0.13],
-      [ri * 0.62, 0.2],
-      [ri * 0.52, 0.215],
-      [ri * 0.47, 0.25],
-      [ri * 0.41, 0.25],
-      [ri * 0.37, 0.225],
-      [ri * 0.31, 0.225],
-    ].map(([r, y]) => new THREE.Vector2(r, s * y * width));
-    lf.add(new THREE.Mesh(new THREE.LatheGeometry(disc, SEG), red));
-    const y0 = 0.225 * width;
-    const hub = [
-      [ri * 0.31, y0],
-      [ri * 0.3, y0 + 0.03],
-      [ri * 0.27, y0 + 0.045],
-      [ri * 0.17, y0 + 0.045],
-      [ri * 0.155, y0 + 0.13],
-      [ri * 0.12, y0 + 0.15],
-      [0.001, y0 + 0.15],
-    ].map(([r, y]) => new THREE.Vector2(r, s * y));
-    lf.add(new THREE.Mesh(new THREE.LatheGeometry(hub, 48), hubMat));
-    const nuts = new THREE.InstancedMesh(new THREE.CylinderGeometry(ri * 0.028, ri * 0.028, 0.05, 6), nutMat, 10);
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2;
-      d.position.set(Math.cos(a) * ri * 0.225, s * (y0 + 0.06), Math.sin(a) * ri * 0.225);
-      d.rotation.set(0, a, 0);
-      d.updateMatrix();
-      nuts.setMatrixAt(k, d.matrix);
-    }
-    lf.add(nuts);
-  }
-  g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
-  return { g, spin };
-}
-
-/** Arc fender (annulus sector in X-Y, extruded along Z). */
-function fender(rOuter: number, thick: number, a0: number, a1: number, width: number, mat: THREE.Material) {
-  const s = new THREE.Shape();
-  s.absarc(0, 0, rOuter, a0, a1, false);
-  s.absarc(0, 0, rOuter - thick, a1, a0, true);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: width, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 32 });
-  geo.translate(0, 0, -width / 2);
-  const m = new THREE.Mesh(geo, mat);
-  m.castShadow = true;
+/** a machine modelled in Blender (scripts/claas), in its light version for distant views */
+function fromFiles(urls: string[], onLoad?: Loaded): Machine {
+  const group = new THREE.Group();
+  const files = models();
+  const m: Machine = { group, wheels: [], dispose: files.stop };
+  for (const url of urls)
+    files.load(url, (_, scene) => {
+      group.add(scene);
+      scene.traverse((o) => {
+        if (/^(Wheel|Cart[NF])/.test(o.name) && !(o as THREE.Mesh).isMesh) m.wheels.push(o);
+        if (o.name === "Reel") m.reel = o;
+        if (/^Gear[ABC]$/.test(o.name)) o.visible = false; // only shown on the product page
+      });
+      onLoad?.(scene);
+    });
   return m;
 }
-
-/** White model panel with "CLAAS"-style red wordmark and a model line, as a decal plane. */
-export function badge(model: string, line: string) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 200;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#f6f6f2";
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.lineTo(512, 0);
-  g.lineTo(512, 200);
-  g.lineTo(60, 200);
-  g.quadraticCurveTo(0, 200, 0, 140);
-  g.closePath();
-  g.fill();
-  g.fillStyle = "#d4202a";
-  g.font = "italic 900 92px Arial Black, Arial, sans-serif";
-  g.fillText("CLAAS", 40, 98);
-  g.fillStyle = "#1c1c1c";
-  g.font = "300 34px Arial, sans-serif";
-  g.fillText(line, 196, 140);
-  g.font = "600 52px Arial, sans-serif";
-  g.fillText(model, 150, 186);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 });
-}
-
-function ventTexture() {
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#121314";
-  g.fillRect(0, 0, 128, 128);
-  g.fillStyle = "#3a3d3f";
-  for (let x = 6; x < 128; x += 16) g.fillRect(x, 6, 6, 116);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-}
-
-/** CLAAS AXION-style tractor, ~5.3 m long, 3.1 m high. Rear axle at x = 0, faces +X. */
-/** AXION 820 by default; `{ duals: false, model: ["ARION", "640"] }` gives the single-wheel ARION look. */
-export function buildAxion(opts: { duals?: boolean; model?: [string, string] } = {}): Machine {
-  const duals = opts.duals ?? true;
-  const group = new THREE.Group();
-  const lime = limePaint();
-  const black = blackPaint();
-  const white = whitePaint();
-  const glass = tintGlass();
-  const steel = new THREE.MeshStandardMaterial({ color: 0x3a3e41, roughness: 0.45, metalness: 0.6 });
-  const silver = new THREE.MeshStandardMaterial({ color: 0xb9bdc0, roughness: 0.25, metalness: 0.9 });
-  const add = <T extends THREE.Object3D>(o: T) => (group.add(o), o);
-  const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z = 0, r = 0.04) => {
-    const geo = r > 0 ? new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) - 0.001) : new THREE.BoxGeometry(w, h, d);
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    return add(mesh);
-  };
-
-  // chassis / engine block / fuel tank & steps
-  box(3.1, 0.32, 0.72, steel, 1.65, 0.92, 0, 0.03);
-  box(1.0, 0.45, 0.6, black, 2.35, 0.75, 0, 0.05);
-  for (const s of [-1, 1]) {
-    // open step ladder: two black stringers, three treads with silver plates, side guard behind
-    for (const x of [0.7, 1.2]) box(0.05, 1.05, 0.06, black, x, 1.02, s * 0.74, 0.015);
-    for (let k = 0; k < 3; k++) box(0.46, 0.05, 0.2, black, 0.95, 0.6 + k * 0.32, s * 0.72, 0.01);
-    box(0.5, 0.9, 0.03, black, 0.95, 1.08, s * 0.6, 0.02);
-  }
-
-  // hood: sculpted side profile, extruded and bevelled
-  const hp = new THREE.Shape();
-  hp.moveTo(1.3, 1.12);
-  hp.lineTo(3.42, 1.12);
-  hp.quadraticCurveTo(3.62, 1.14, 3.62, 1.34);
-  hp.lineTo(3.6, 1.7);
-  hp.quadraticCurveTo(3.56, 1.96, 3.22, 2.0);
-  hp.quadraticCurveTo(2.3, 2.1, 1.3, 2.2);
-  hp.closePath();
-  const hoodGeo = new THREE.ExtrudeGeometry(hp, { depth: 0.94, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 5, curveSegments: 16 });
-  hoodGeo.translate(0, 0, -0.47);
-  const hood = add(new THREE.Mesh(hoodGeo, lime));
-  hood.castShadow = true;
-  // black grille nose with four round lights
-  box(0.12, 0.66, 0.9, black, 3.64, 1.52, 0, 0.06);
-  for (const z of [-0.33, -0.17, 0.17, 0.33]) {
-    const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d0, emissiveIntensity: 0.6, roughness: 0.1 })));
-    l.rotation.z = Math.PI / 2;
-    l.position.set(3.71, 1.3, z);
-  }
-  box(0.5, 0.3, 1.04, black, 3.3, 1.2, 0, 0.05); // lower front panel
-  // side vents, badge and black lower hood band on both sides
-  const vents = ventTexture();
-  const plate = badge(...(opts.model ?? ["AXION", "820"]));
-  for (const s of [-1, 1]) {
-    void vents;
-    box(0.46, 0.4, 0.02, black, 2.56, 1.76, s * 0.552, 0.01).rotation.z = -0.12; // recess
-    for (let k = 0; k < 8; k++) box(0.032, 0.44, 0.04, lime, 2.36 + k * 0.056, 1.76 + k * 0.01, s * 0.566, 0.012).rotation.z = -0.18;
-    const b = add(new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.36), plate));
-    b.position.set(1.9, 1.78, s * 0.557);
-    b.rotation.y = s < 0 ? Math.PI : 0;
-  }
-
-  // cab: black frame, tinted glass, white rounded roof, beacon, mirrors
-  const cx0 = -0.28,
-    cx1 = 1.32,
-    cy0 = 1.62,
-    cy1 = 3.02,
-    cz = 0.66;
-  box(cx1 - cx0, 0.36, cz * 2, black, (cx0 + cx1) / 2, cy0 + 0.18, 0, 0.05);
-  const g2 = add(new THREE.Mesh(new THREE.BoxGeometry(cx1 - cx0 - 0.08, cy1 - cy0 - 0.4, cz * 2 - 0.08), glass));
-  g2.position.set((cx0 + cx1) / 2, (cy0 + 0.36 + cy1) / 2, 0);
-  for (const x of [cx0 + 0.04, 0.55, cx1 - 0.04])
-    for (const s of [-1, 1]) box(0.055, cy1 - cy0 - 0.2, 0.055, black, x, (cy0 + cy1) / 2 + 0.08, s * (cz - 0.04), 0.02);
-  box(0.06, 0.06, cz * 2, black, cx1 - 0.04, cy1 - 0.08, 0, 0);
-  box(1.88, 0.2, cz * 2 + 0.26, white, (cx0 + cx1) / 2 + 0.06, cy1 + 0.1, 0, 0.09);
-  box(0.12, 0.1, cz * 2 + 0.12, black, cx1 + 0.12, cy1 + 0.05, 0, 0.03); // roof light bar
-  const beacon = add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xff9a1a, emissive: 0xff7a00, emissiveIntensity: 0.5, roughness: 0.2 })));
-  beacon.position.set(cx0 + 0.25, cy1 + 0.3, -cz + 0.15);
-  add(rod(v3(cx0 + 0.25, cy1 + 0.2, -cz + 0.15), v3(cx0 + 0.25, cy1 + 0.25, -cz + 0.15), 0.02, black));
-  for (const s of [-1, 1]) {
-    add(rod(v3(cx1 - 0.1, cy1 - 0.25, s * cz), v3(cx1 + 0.05, cy1 - 0.35, s * (cz + 0.42)), 0.02, black));
-    box(0.06, 0.34, 0.16, black, cx1 + 0.06, cy1 - 0.5, s * (cz + 0.45), 0.02);
-  }
-
-  // exhaust with perforated silver guard, front-right corner of the cab
-  add(rod(v3(1.45, 2.0, 0.4), v3(1.45, 3.3, 0.4), 0.065, black, 14));
-  add(rod(v3(1.45, 2.05, 0.4), v3(1.45, 2.95, 0.4), 0.085, black, 16));
-  add(rod(v3(1.45, 3.3, 0.4), v3(1.5, 3.38, 0.4), 0.06, black, 12)); // angled tip
-
-  // fenders: lime over the rear wheels, black over the front wheels
-  for (const s of [-1, 1]) {
-    const rf = add(fender(1.2, 0.06, Math.PI * 0.06, Math.PI * 0.86, 0.8, lime));
-    rf.position.set(0, 1.05, s * 1.0);
-    const ff = add(fender(0.92, 0.04, Math.PI * 0.12, Math.PI * 0.82, 0.56, black));
-    ff.position.set(2.95, 0.8, s * 0.98);
-  }
-
-  // front weight block + rear linkage
-  box(0.24, 0.34, 0.5, steel, 3.77, 1.0, 0, 0.03);
-  for (const s of [-1, 1]) add(rod(v3(-0.25, 0.9, s * 0.35), v3(-0.75, 0.55, s * 0.42), 0.04, steel));
-  add(rod(v3(-0.25, 1.35, 0), v3(-0.75, 1.0, 0), 0.035, steel));
-
-  // --- details from the studio photo ---
-  const amber = new THREE.MeshStandardMaterial({ color: 0xff8a1a, emissive: 0xff6a00, emissiveIntensity: 0.35, roughness: 0.3 });
-  const lamp = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d0, emissiveIntensity: 0.5, roughness: 0.1 });
-  const orange = new THREE.MeshStandardMaterial({ color: 0xe0561f, roughness: 0.45, metalness: 0.3 });
-  for (const s of [-1, 1]) {
-    // black front side panel of the bonnet (the big dark "eye" behind the nose)
-    const eye = new THREE.Shape();
-    eye.moveTo(3.6, 1.28);
-    eye.quadraticCurveTo(3.0, 1.22, 2.84, 1.5);
-    eye.quadraticCurveTo(2.74, 1.88, 2.9, 1.96);
-    eye.quadraticCurveTo(3.28, 1.94, 3.5, 1.88);
-    eye.quadraticCurveTo(3.61, 1.76, 3.61, 1.5);
-    eye.closePath();
-    const ep = add(new THREE.Mesh(new THREE.ShapeGeometry(eye, 12), black));
-    ep.position.z = s * 0.56;
-    if (s < 0) ep.rotation.y = Math.PI, (ep.position.x = 0), ep.scale.set(-1, 1, 1);
-    // black swoosh band along the lower bonnet
-    {
-      const c = new THREE.CatmullRomCurve3([v3(2.95, 1.28, s * 0.56), v3(2.5, 1.4, s * 0.565), v3(2.0, 1.5, s * 0.565), v3(1.45, 1.56, s * 0.56)]);
-      const sw = add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.028, 8), black));
-      sw.scale.z = 1;
-    }
-    // headlights in the bonnet sides
-    const hl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16), lamp));
-    hl.rotation.x = Math.PI / 2;
-    hl.position.set(3.5, 1.4, s * 0.56);
-    // amber side marker by the cab front pillar
-    box(0.06, 0.1, 0.05, amber, cx1 + 0.02, 2.0, s * (cz + 0.05), 0.01);
-    // grab rail beside the door and a ladder with rails down to the step
-    add(rod(v3(cx1 - 0.18, 1.9, s * (cz + 0.05)), v3(cx1 - 0.18, 2.75, s * (cz + 0.05)), 0.018, black));
-    for (const dx of [0.72, 1.18]) add(rod(v3(dx, 0.55, s * 0.74), v3(dx, 1.55, s * 0.74), 0.018, steel));
-    // orange cab-suspension springs at the cab corners
-    for (const x of [cx0 + 0.15, cx1 - 0.15]) {
-      const sp = add(new THREE.Mesh(new THREE.TorusKnotGeometry(0.05, 0.012, 32, 6, 1, 4), orange));
-      sp.position.set(x, cy0 - 0.02, s * (cz - 0.12));
-      sp.rotation.x = Math.PI / 2;
-    }
-    // front fender stays
-    add(rod(v3(3.25, 1.12, s * 0.52), v3(3.1, 1.22, s * 0.92), 0.025, black));
-    // black lip on the rear fender edge
-    const lip = add(fender(1.23, 0.025, Math.PI * 0.06, Math.PI * 0.86, 0.1, black));
-    lip.position.set(0, 1.05, s * 1.4);
-    // rear wipers
-    add(rod(v3(cx0 - 0.01, cy0 + 0.6, s * 0.2), v3(cx0 - 0.01, cy0 + 1.0, s * 0.05), 0.01, black));
-  }
-  // roof: front lamps in the light bar, AXION sign, door window frame bar
-  for (const z of [-0.5, -0.3, 0.3, 0.5]) {
-    const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), lamp));
-    l.rotation.z = Math.PI / 2;
-    l.position.set(cx1 + 0.19, cy1 + 0.05, z);
-  }
-  box(0.04, 0.09, 0.4, white, cx1 + 0.19, cy1 + 0.05, 0, 0.01);
-  box(cx1 - cx0 - 0.1, 0.05, 0.05, black, (cx0 + cx1) / 2, cy0 + 0.95, cz - 0.03, 0.01);
-  // front three-point linkage: silver arms and top link ahead of the weight
-  for (const s of [-1, 1]) {
-    add(rod(v3(3.82, 0.85, s * 0.3), v3(4.24, 0.7, s * 0.34), 0.04, silver));
-    box(0.08, 0.22, 0.06, silver, 4.25, 0.78, s * 0.34, 0.02);
-  }
-  add(rod(v3(3.92, 1.25, 0), v3(4.27, 1.05, 0), 0.035, silver));
-  box(0.1, 0.36, 0.22, steel, 4.14, 1.0, 0, 0.03);
-  // black fuel tank under the cab door side
-  const tank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 24), black));
-  tank.position.set(1.55, 1.05, 0.55);
-
-  // cab interior seen through the glass: air seat, steering column + wheel, armrest console, dash
-  box(0.42, 0.12, 0.46, black, 0.25, 2.12, 0, 0.05); // seat cushion
-  box(0.12, 0.62, 0.46, black, 0.02, 2.46, 0, 0.05).rotation.z = 0.12; // backrest
-  box(0.36, 0.1, 0.12, black, 0.32, 2.28, 0.32, 0.03); // armrest console
-  add(rod(v3(0.95, 1.98, 0), v3(0.72, 2.44, 0), 0.035, black)); // steering column
-  const sw = add(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 10, 40), black));
-  sw.position.set(0.7, 2.48, 0);
-  sw.rotation.y = Math.PI / 2;
-  sw.rotation.x = 0.45;
-  box(0.22, 0.3, 0.9, black, 1.15, 2.08, 0, 0.04); // dash
-  box(0.05, 0.16, 0.2, new THREE.MeshStandardMaterial({ color: 0x0a1418, emissive: 0x204a5a, emissiveIntensity: 0.4, roughness: 0.2 }), 1.0, 2.55, cz - 0.15, 0.01); // terminal screen
-  // roof visor sign: AXION lettering on the black front light bar
-  if (typeof document !== "undefined") {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 64;
-    const gx = c.getContext("2d")!;
-    gx.fillStyle = "#16181a";
-    gx.fillRect(0, 0, 256, 64);
-    gx.fillStyle = "#e9e9e4";
-    gx.font = "700 40px Arial, sans-serif";
-    gx.textAlign = "center";
-    gx.textBaseline = "middle";
-    gx.fillText(opts.model?.[0] ?? "AXION", 128, 34);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    const sign = add(new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.085), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })));
-    sign.position.set(cx1 + 0.185, cy1 + 0.05, 0);
-    sign.rotation.y = Math.PI / 2;
-  }
-  // door handle, mirror heads with glass, step treads in silver chequer plate
-  for (const s of [-1, 1]) {
-    box(0.03, 0.18, 0.03, silver, cx1 - 0.3, 2.2, s * (cz + 0.02), 0.01);
-    box(0.02, 0.3, 0.13, glass, cx1 + 0.095, cy1 - 0.5, s * (cz + 0.45), 0.01);
-    for (let k = 0; k < 3; k++) box(0.42, 0.012, 0.18, silver, 0.95, 0.63 + k * 0.32, s * 0.72, 0);
-    // radiator grille mesh on the nose sides
-    box(0.03, 0.4, 0.02, steel, 3.62, 1.5, s * 0.44, 0.005);
-  }
-
-  // wheels
-  const wheels: THREE.Object3D[] = [];
-  for (const s of [-1, 1]) {
-    const r = agWheel(1.05, 0.7);
-    r.g.position.set(0, 1.05, s * 1.03);
-    add(r.g);
-    wheels.push(r.spin);
-    // dual rear wheel bolted outboard, as on the working machine
-    if (duals) {
-      const r2 = agWheel(1.05, 0.66);
-      r2.g.position.set(0, 1.05, s * 1.75);
-      add(r2.g);
-      wheels.push(r2.spin);
-    }
-    const f = agWheel(0.8, 0.54);
-    f.g.position.set(2.95, 0.8, s * 1.0);
-    add(f.g);
-    wheels.push(f.spin);
-  }
-  group.traverse((o) => ((o as THREE.Mesh).castShadow = true));
-  return { group, wheels };
-}
-
-/** CLAAS-style combine: lime body, white roof, glass cab, red header with reel, unloading auger. Faces +X. */
-export function buildCombine(): Machine {
-  const group = new THREE.Group();
-  const lime = limePaint();
-  const black = blackPaint();
-  const white = whitePaint();
-  const glass = tintGlass();
-  const red = new THREE.MeshPhysicalMaterial({ color: 0xc8342a, roughness: 0.4, clearcoat: 0.5 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x3a3e41, roughness: 0.45, metalness: 0.6 });
-  const add = <T extends THREE.Object3D>(o: T) => (group.add(o), o);
-  const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z = 0, r = 0.08) => {
-    const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) - 0.001), m);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    return add(mesh);
-  };
-  box(6.4, 2.2, 3.0, lime, -0.7, 2.25, 0, 0.18); // body
-  box(5.6, 0.5, 3.04, black, -0.9, 1.25, 0, 0.06); // lower band
-  box(3.0, 1.2, 2.9, lime, -1.3, 3.9, 0, 0.2); // grain tank
-  box(2.9, 0.12, 2.95, black, -1.3, 4.52, 0, 0.04);
-  // cab
-  const cab = add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.7, 2.1), glass));
-  cab.position.set(1.85, 4.1, 0);
-  for (const x of [1.0, 2.7]) for (const s of [-1, 1]) box(0.08, 1.8, 0.08, black, x, 4.1, s * 1.02, 0.02);
-  box(2.2, 0.2, 2.4, white, 1.85, 5.05, 0, 0.09);
-  box(1.8, 0.7, 2.2, black, 1.85, 3.0, 0, 0.06);
-  const beacon = add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0xff9a1a, emissive: 0xff7a00, emissiveIntensity: 0.5 })));
-  beacon.position.set(1.2, 5.3, -0.9);
-  // badges
-  const plate = badge("LEXION", "");
-  for (const s of [-1, 1]) {
-    const b = add(new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.62), plate));
-    b.position.set(-0.4, 2.7, s * 1.52);
-    b.rotation.y = s < 0 ? Math.PI : 0;
-  }
-  // feeder house + header + reel
-  box(1.6, 1.0, 1.6, black, 2.9, 1.6, 0, 0.06);
-  box(1.3, 0.7, 7.4, red, 3.75, 0.8, 0, 0.1);
-  box(0.2, 0.18, 7.5, steel, 4.42, 0.32, 0, 0.03);
-  for (const s of [-1, 1]) box(1.3, 1.1, 0.08, red, 3.75, 1.05, s * 3.68, 0.03);
-  const reel = new THREE.Group();
-  for (let k = 0; k < 6; k++) {
-    const bat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 7.0), lime);
-    const a = (k / 6) * Math.PI * 2;
-    bat.position.set(Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0);
-    reel.add(bat);
-    for (const z of [-3.2, 0, 3.2]) reel.add(rod(v3(0, 0, z), v3(Math.cos(a) * 0.55, Math.sin(a) * 0.55, z), 0.015, steel, 4));
-  }
-  reel.add(rod(v3(0, 0, -3.5), v3(0, 0, 3.5), 0.05, steel));
-  reel.position.set(4.05, 1.55, 0);
-  add(reel);
-  // unloading auger + exhaust
-  add(rod(v3(-1.8, 4.4, 1.3), v3(-4.0, 5.1, 4.6), 0.17, lime, 12));
-  add(rod(v3(-4.0, 5.1, 4.6), v3(-4.1, 4.7, 4.75), 0.17, lime, 12));
-  add(rod(v3(-2.8, 4.5, -1.0), v3(-2.8, 5.6, -1.0), 0.08, black, 12));
-  const wheels: THREE.Object3D[] = [];
-  for (const s of [-1, 1]) {
-    const f = agWheel(0.98, 0.78);
-    f.g.position.set(1.25, 0.98, s * 1.75);
-    add(f.g);
-    wheels.push(f.spin);
-    const b = agWheel(0.62, 0.5);
-    b.g.position.set(-3.0, 0.62, s * 1.55);
-    add(b.g);
-    wheels.push(b.spin);
-    const ff = add(fender(1.12, 0.05, Math.PI * 0.1, Math.PI * 0.85, 0.8, lime));
-    ff.position.set(1.25, 0.98, s * 1.75);
-  }
-  group.traverse((o) => ((o as THREE.Mesh).castShadow = true));
-  return { group, wheels, reel };
-}
-
-/** AXION tractor pulling a Ghargrow-green grain cart (cart behind, along -X). */
-export function buildTractorCart(): Machine {
-  const group = new THREE.Group();
-  const t = buildAxion();
-  group.add(t.group);
-  const green = new THREE.MeshPhysicalMaterial({ color: 0x43780e, roughness: 0.4, metalness: 0.2, clearcoat: 0.5 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x3a3e41, roughness: 0.45, metalness: 0.6 });
-  const shape = new THREE.Shape();
-  shape.moveTo(-2.3, 0);
-  shape.lineTo(2.3, 0);
-  shape.lineTo(2.6, 1.7);
-  shape.lineTo(-2.6, 1.7);
-  shape.closePath();
-  const body = new THREE.ExtrudeGeometry(shape, { depth: 2.3, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 });
-  body.translate(0, 0, -1.15);
-  const cart = new THREE.Mesh(body, green);
-  cart.position.set(-4.4, 1.15, 0);
-  cart.castShadow = true;
-  group.add(cart);
-  const grain = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.1, 2.2), new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 1 }));
-  grain.position.set(-4.4, 2.7, 0);
-  group.add(grain);
-  group.add(rod(v3(-0.75, 0.55, 0), v3(-2.2, 1.0, 0), 0.07, steel));
-  const wheels = [...t.wheels];
-  for (const s of [-1, 1]) {
-    const w = agWheel(0.78, 0.55);
-    w.g.position.set(-4.4, 0.78, s * 1.48);
-    group.add(w.g);
-    wheels.push(w.spin);
-  }
-  group.traverse((o) => ((o as THREE.Mesh).castShadow = true));
-  return { group, wheels };
-}
+export const buildAxion = (onLoad?: Loaded) => fromFiles(["/models/axion-low.glb"], onLoad);
+export const buildCombine = (onLoad?: Loaded) => fromFiles(["/models/dominator-low.glb"], onLoad);
+export const buildTractorCart = (onLoad?: Loaded) => fromFiles(["/models/axion-low.glb", "/models/cart.glb"], onLoad);
 
 /** Straw bales dropped behind each combine, revealed along the harvest path. */
 export function buildBales(count: number) {

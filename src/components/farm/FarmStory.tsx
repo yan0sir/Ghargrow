@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useSite } from "@/components/providers/SiteProvider";
 import { buildBales, buildCombine, buildPivot, buildTractorCart, buildWheat, fieldMaterial, harvestPose, RIN, v3 } from "./models";
@@ -76,6 +77,11 @@ export function FarmStory() {
     const sun = new THREE.DirectionalLight(0xfff0d6, 2.4);
     sun.position.set(-60, 90, 40);
     scene.add(sun);
+    // something for the paint, glass and steel to reflect
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.5;
 
     /* one field: sand disc, crop, pivot, harvest machines */
     const fieldMat = fieldMaterial(R);
@@ -87,7 +93,7 @@ export function FarmStory() {
     wheat.frustumCulled = false;
     const wheatMat = wheat.material as THREE.ShaderMaterial;
     scene.add(wheat);
-    const pv = buildPivot(R);
+    const pv = buildPivot();
     scene.add(pv.group);
     const comb = buildCombine();
     const cart = buildTractorCart();
@@ -204,7 +210,7 @@ export function FarmStory() {
       eraserMat.uniforms.uStart.value = thetaEnd % (Math.PI * 2);
       eraserMat.uniforms.uSweep.value = sweep >= Math.PI * 2 - 0.001 ? 7 : sweep;
       pv.arm.rotation.y = -theta;
-      pv.wheels.forEach((w, wi) => (w.rotation.z = -(theta * (R * ((wi >> 1) + 1)) / 3) / 0.67));
+      pv.wheels.forEach((w) => (w.rotation.x = (theta * 38.4) / 0.6));
       const spray = pv.spray.material as THREE.ShaderMaterial;
       const sprayOn = clamp(water * 8) * (1 - clamp((p - STAGES[3][0]) * 30));
       spray.uniforms.uTime.value = time;
@@ -230,8 +236,8 @@ export function FarmStory() {
       /* combine + cart: drive in, then spiral to the centre, dropping bales */
       const arrive = clamp(h / 0.1);
       const pose = harvestPose(R, RINGS, cut);
-      let x = pose.x,
-        z = pose.z,
+      const x = pose.x;
+      let z = pose.z,
         hd = pose.heading;
       if (arrive < 1) {
         z = THREE.MathUtils.lerp(-70, pose.z, ease(arrive));
@@ -277,6 +283,7 @@ export function FarmStory() {
 
     return () => {
       cancelAnimationFrame(raf);
+      for (const m of [pv, comb, cart]) m.dispose();
       ro.disconnect();
       st?.kill();
       rootEl.style.marginTop = rootEl.style.background = stageEl.style.clipPath = stageEl.style.backgroundColor = "";
@@ -286,6 +293,8 @@ export function FarmStory() {
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
+      envTex.dispose();
+      pmrem.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

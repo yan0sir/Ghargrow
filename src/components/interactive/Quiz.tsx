@@ -114,7 +114,7 @@ export function planFarm(a: Answers): Line[] {
 
   // forage chain: mow → rake → bale → stack
   if (g.has("forage")) {
-    if (ha < 120) push("claas-disco-3600", 1, "Mower sized for smaller fields", "محشة تناسب الحقول الأصغر");
+    if (ha < 120) push("claas-disco-9300", 1, "Start with the DISCO 3600 front mower on its own", "ابدأ بمحشة DISCO 3600 الأمامية وحدها");
     else push("claas-disco-9300", ha / 500, "Wide triple mower, ~500 ha per unit", "محشة ثلاثية عريضة، ~500 هكتار لكل وحدة");
     push("claas-liner-2800", ha / 400, "Rake to row up the cut crop, ~400 ha per unit", "مكبس لجمع المحصول في صفوف، ~400 هكتار لكل وحدة");
     if (ha < 200) push("claas-markant-650", ha / 150, "Small square baler, ~150 ha per unit", "مكبس بالات صغيرة، ~150 هكتار لكل وحدة");

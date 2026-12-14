@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { agWheel, buildAxion, buildPivot, fbm } from "@/components/farm/models";
+import { buildAxion, buildPivot, fbm } from "@/components/farm/models";
+import { models } from "./glb";
 
 /*
  * The 3D farm behind the home hero: as the camera comes down to eye level the moss
@@ -15,228 +15,10 @@ const SKY = 0xdfe3e0;
 export type FarmAnchor = { id: string; pos: THREE.Vector3 };
 
 /* ───────── textures ───────── */
-function labelTexture(lines: { text: string; font: string; y: number; color: string }[], bg: string, band?: string) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 320;
-  const g = c.getContext("2d")!;
-  g.fillStyle = bg;
-  g.fillRect(0, 0, 512, 320);
-  // woven polypropylene texture
-  g.globalAlpha = 0.08;
-  g.fillStyle = "#000";
-  for (let y = 0; y < 320; y += 4) g.fillRect(0, y, 512, 1);
-  for (let x = 0; x < 512; x += 4) g.fillRect(x, 0, 1, 320);
-  g.globalAlpha = 1;
-  if (band) {
-    g.fillStyle = band;
-    g.fillRect(0, 210, 512, 60);
-  }
-  g.textAlign = "center";
-  lines.forEach((l) => {
-    g.font = l.font;
-    g.fillStyle = l.color;
-    g.fillText(l.text, 256, l.y);
-  });
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
-function strawTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#d8bb6a";
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2600; i++) {
-    const x = Math.random() * 256,
-      y = Math.random() * 256;
-    g.strokeStyle = ["#c9a650", "#e8d48e", "#b38f3e", "#f0e2a8"][(Math.random() * 4) | 0];
-    g.globalAlpha = 0.7;
-    g.lineWidth = 1 + Math.random();
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + 6 + Math.random() * 14, y + (Math.random() - 0.5) * 3);
-    g.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 /* ───────── pieces ───────── */
-function pallet(w: number, d: number) {
-  const g = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ color: 0xb48a5a, roughness: 0.9 });
-  for (let i = 0; i < 7; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.022, d / 9), wood);
-    b.position.set(0, 0.135, -d / 2 + d / 14 + (i * (d - d / 7)) / 6);
-    g.add(b);
-  }
-  for (const x of [-w / 2 + 0.05, 0, w / 2 - 0.05]) {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, d), wood);
-    s.position.set(x, 0.07, 0);
-    g.add(s);
-  }
-  return g;
-}
-
 /** Seeds & fertilizers: a pallet of branded woven sacks with a couple leaning against it. */
-function buildSacks() {
-  const g = new THREE.Group();
-  g.add(pallet(1.25, 1.05));
-  const seedTex = labelTexture(
-    [
-      { text: "GHARGROW", font: "600 54px Inter Tight, Arial", y: 92, color: "#10291a" },
-      { text: "CERTIFIED SEED", font: "500 30px JetBrains Mono, monospace", y: 150, color: "#43780e" },
-      { text: "ALFALFA · 25 KG", font: "500 30px JetBrains Mono, monospace", y: 252, color: "#ffffff" },
-    ],
-    "#f1eee6",
-    "#43780e",
-  );
-  const fertTex = labelTexture(
-    [
-      { text: "GHARGROW", font: "600 54px Inter Tight, Arial", y: 92, color: "#ffffff" },
-      { text: "NPK 20-20-20", font: "500 34px JetBrains Mono, monospace", y: 156, color: "#c6f35c" },
-      { text: "FERTILIZER · 50 KG", font: "500 28px JetBrains Mono, monospace", y: 252, color: "#10291a" },
-    ],
-    "#1f4a2a",
-    "#c6f35c",
-  );
-  const sack = (tex: THREE.Texture) => {
-    const geo = new RoundedBoxGeometry(0.58, 0.2, 0.9, 4, 0.08);
-    // pillowy: bulge the middle, pinch the corners
-    const p = geo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i) / 0.29,
-        z = p.getZ(i) / 0.45;
-      const k = (1 - x * x * 0.5) * (1 - z * z * 0.6);
-      p.setY(i, p.getY(i) * (0.55 + 0.75 * k) + fbm(x * 3, z * 3) * 0.015);
-    }
-    geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
-    m.castShadow = m.receiveShadow = true;
-    return m;
-  };
-  let y = 0.2;
-  for (let layer = 0; layer < 4; layer++) {
-    for (let i = 0; i < 2; i++) {
-      const s = sack(layer % 2 ? fertTex : seedTex);
-      const rot = layer % 2 ? Math.PI / 2 : 0;
-      s.rotation.y = rot + (Math.random() - 0.5) * 0.06;
-      if (layer % 2) s.position.set(0, y, (i - 0.5) * 0.6);
-      else s.position.set((i - 0.5) * 0.6, y, 0);
-      g.add(s);
-    }
-    y += 0.2;
-  }
-  // a sack slumped against the pallet
-  const lean = sack(seedTex);
-  lean.position.set(0.95, 0.38, 0.1);
-  lean.rotation.set(0, 0.2, 1.15);
-  g.add(lean);
-  return g;
-}
-
 /** Bale handling: a stacked block of small square bales, as an accumulator leaves them. */
-function buildBaleStack() {
-  const g = new THREE.Group();
-  const tex = strawTexture();
-  const mat = new THREE.MeshStandardMaterial({ map: tex, color: 0xf3e2a6, roughness: 0.95 });
-  const twine = new THREE.MeshStandardMaterial({ color: 0xd8502a, roughness: 0.7 });
-  const geo = new RoundedBoxGeometry(1.0, 0.42, 0.48, 3, 0.05);
-  const bale = (x: number, y: number, z: number, ry: number) => {
-    const b = new THREE.Group();
-    const m = new THREE.Mesh(geo, mat);
-    m.castShadow = m.receiveShadow = true;
-    b.add(m);
-    for (const dx of [-0.22, 0.22]) {
-      const t = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.008, 4, 4), twine);
-      t.scale.set(1, 0.95, 1);
-      t.rotation.set(0, Math.PI / 2, Math.PI / 4);
-      t.position.x = dx;
-      b.add(t);
-    }
-    b.position.set(x, y, z);
-    b.rotation.y = ry + (Math.random() - 0.5) * 0.05;
-    g.add(b);
-  };
-  // a tidy block, as an accumulator + grab leaves them: 2 long × 4 deep, 3 high, stepped top
-  for (let l = 0; l < 3; l++) {
-    const y = 0.21 + l * 0.42;
-    const deep = l === 2 ? 2 : 4;
-    for (let i = 0; i < 2; i++)
-      for (let j = 0; j < deep; j++) bale((i - 0.5) * 1.02, y, (j - (deep - 1) / 2) * 0.49, 0);
-  }
-  // a few loose bales on the grass
-  bale(1.8, 0.21, 0.9, 0.5);
-  bale(2.1, 0.21, -0.4, 1.3);
-  bale(1.9, 0.63, 0.3, 0.9);
-  return g;
-}
-
 /** Spare parts: a pallet with tyres, a crate of genuine parts and a gear. */
-function buildParts() {
-  const g = new THREE.Group();
-  g.add(pallet(1.6, 1.2));
-  // crate
-  const crateTex = labelTexture(
-    [
-      { text: "GENUINE PARTS", font: "600 50px Inter Tight, Arial", y: 140, color: "#2f2a20" },
-      { text: "GHARGROW · CLAAS", font: "500 30px JetBrains Mono, monospace", y: 200, color: "#43780e" },
-    ],
-    "#c79c66",
-  );
-  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.6), new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.85 }));
-  crate.position.set(-0.35, 0.45, 0);
-  crate.castShadow = crate.receiveShadow = true;
-  g.add(crate);
-  // slats on the crate
-  const slat = new THREE.MeshStandardMaterial({ color: 0xa57c4c, roughness: 0.9 });
-  for (const y of [0.2, 0.7]) {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.06, 0.62), slat);
-    s.position.set(-0.35, y, 0);
-    g.add(s);
-  }
-  // stacked tyres lying flat
-  for (let i = 0; i < 2; i++) {
-    const w = agWheel(0.42, 0.28);
-    w.g.rotation.x = Math.PI / 2;
-    w.g.position.set(0.45, 0.3 + i * 0.29, 0.05);
-    g.add(w.g);
-  }
-  // a tyre leaning on the pallet
-  const lean = agWheel(0.48, 0.3);
-  lean.g.position.set(0.3, 0.5, 0.78);
-  lean.g.rotation.set(0.35, 0.3, 0);
-  g.add(lean.g);
-  // gear wheel
-  const shape = new THREE.Shape();
-  const teeth = 18,
-    ro = 0.24,
-    ri = 0.2;
-  for (let i = 0; i <= teeth * 4; i++) {
-    const a = (i / (teeth * 4)) * Math.PI * 2;
-    const r = i % 4 < 2 ? ro : ri;
-    if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  const hole = new THREE.Path();
-  hole.absarc(0, 0, 0.06, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-  const gear = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }),
-    new THREE.MeshStandardMaterial({ color: 0x8e9499, metalness: 0.85, roughness: 0.35 }),
-  );
-  gear.rotation.set(-1.2, 0, 0.3);
-  gear.position.set(-0.35, 0.82, 0.05);
-  gear.castShadow = true;
-  g.add(gear);
-  return g;
-}
-
 /** Distant crops and a windbreak of trees, so it reads as a farm, not a lawn. */
 function buildSurroundings() {
   const g = new THREE.Group();
@@ -660,13 +442,18 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   scene.add(buildTufts());
   scene.add(buildSurroundings());
 
-  /* products */
-  const tractor = buildAxion();
+  /* products, modelled in Blender: each stands in its place as soon as its file arrives */
+  const arrive = (o: THREE.Object3D) =>
+    o.traverse((x) => {
+      const mat = (x as THREE.Mesh).material as THREE.Material | undefined;
+      if (mat) bendMaterial(mat);
+    });
+  const tractor = buildAxion(arrive);
   tractor.group.position.set(-7.2, 0, 2.5);
   tractor.group.rotation.y = -0.55;
   scene.add(tractor.group);
 
-  const pivot = buildPivot(34);
+  const pivot = buildPivot(arrive);
   pivot.group.position.set(24, 0, -34);
   const armBase = Math.atan2(20, -30); // arm sweeps across the back of the view
   pivot.arm.rotation.y = armBase;
@@ -675,20 +462,20 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   pivot.mist.opacity = 0.08;
   scene.add(pivot.group);
 
-  const bales = buildBaleStack();
-  bales.position.set(6.2, 0, 3.5);
-  bales.rotation.y = -0.4;
-  scene.add(bales);
-
-  const sacks = buildSacks();
-  sacks.position.set(-1.6, 0, 9.5);
-  sacks.rotation.y = 0.35;
-  scene.add(sacks);
-
-  const parts = buildParts();
-  parts.position.set(3.4, 0, 12.2);
-  parts.rotation.y = -0.5;
-  scene.add(parts);
+  const props = models();
+  props.load("/models/farm.glb", (part, set) => {
+    const at: [string, number, number, number][] = [
+      ["Bales", 6.2, 3.5, -0.4],
+      ["Sacks", -1.6, 9.5, 0.35],
+      ["Spares", 3.4, 12.2, -0.5],
+    ];
+    for (const [name, x, z, turn] of at) {
+      part(name).position.set(x, 0, z);
+      part(name).rotation.y = turn;
+    }
+    arrive(set);
+    scene.add(set);
+  });
 
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
@@ -768,7 +555,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     pivot.arm.rotation.y = armBase + Math.sin(time * 0.05) * 0.04 + k * 0.12;
     sprayMat.uniforms.uTime.value = time;
     sprayMat.uniforms.uPx.value = renderer.getPixelRatio() * (canvas.clientHeight / 900);
-    pivot.wheels.forEach((w) => (w.rotation.z = -k * 3));
+    pivot.wheels.forEach((w) => (w.rotation.x = k * 3));
     // irrigation anchor: part-way along the arm, at pipe height
     armPoint.set(34 * 0.55, 4.6, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), pivot.arm.rotation.y).add(pivot.group.position);
     anchors[1].pos.copy(armPoint);
@@ -801,6 +588,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   };
 
   const dispose = () => {
+    for (const m of [tractor, pivot]) m.dispose();
+    props.stop();
     window.removeEventListener("resize", size);
     scene.traverse((o) => {
       const m = o as THREE.Mesh;

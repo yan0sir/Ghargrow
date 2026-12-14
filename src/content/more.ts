@@ -301,7 +301,7 @@ export const quiz: QuizQuestion[] = [
     id: "size",
     q: { en: "How big is your farm?", ar: "ما حجم مزرعتك؟" },
     options: [
-      { id: "s", label: { en: "Under 50 ha", ar: "أقل من 50 هكتار" }, scores: { "western-small-field-pivot": 3, "claas-arion-640c": 2, "claas-disco-3600": 2, "claas-markant-650": 1 } },
+      { id: "s", label: { en: "Under 50 ha", ar: "أقل من 50 هكتار" }, scores: { "western-small-field-pivot": 3, "claas-arion-640c": 2, "claas-disco-9300": 2, "claas-markant-650": 1 } },
       { id: "m", label: { en: "50 – 300 ha", ar: "50 – 300 هكتار" }, scores: { "western-center-pivot": 2, "claas-axion-820": 2, "claas-markant-650": 2, "claas-liner-2800": 1 } },
       { id: "l", label: { en: "Over 300 ha", ar: "أكثر من 300 هكتار" }, scores: { "western-center-pivot": 2, "western-linear-pivot": 2, "claas-quadrant-5200-evo": 3, "claas-disco-9300": 2, "arcusin-autostack-xp": 2, "western-icontrol-remote": 2 } },
     ],

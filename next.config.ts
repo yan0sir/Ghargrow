@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     { protocol: "https", hostname: "www.claas.com", pathname: "/caas/v1/media/**" },
   ] },
   partialPrefetching: false,
+  // the two mowers share one page now
+  redirects: async () => [
+    { source: "/:lang/products/tractors-machinery/claas-disco-3600", destination: "/:lang/products/tractors-machinery/claas-disco-9300", permanent: true },
+  ],
   turbopack: {
     rules: {
       "*.css": {
