@@ -1,4 +1,5 @@
-"""Line drawing of the CP600 for the product page. Run inside Blender after build_pivot.py with OUT = png path."""
+"""Line drawings for the product pages. Run inside Blender after a build script with OUT = png path, optionally
+SPANS = how many spans to string together and VIEW = (camera, target, lens)."""
 import bpy
 from mathutils import Vector as V
 
@@ -9,8 +10,22 @@ if not cam:
     cam = bpy.data.objects.new("CPCam", bpy.data.cameras.new("CPCam"))
     sc.collection.objects.link(cam)
 sc.camera = cam
-p, t = V((57, -19, 4.6)), V((30.2, 0, 2.3))
-cam.location, cam.data.lens = p, 43
+bpy.context.view_layer.update()
+STEP = 37.94  # one span to the next: the pipe of the next span starts in the joint of the last tower
+for k in range(1, globals().get("SPANS", 1)):
+    for name in ("Span", "Drops", "Tower", "DriveShafts", "GearMotor", "WheelNear", "WheelFar"):
+        for o in bpy.data.objects[name].children:
+            c = o.copy()
+            c.parent = None
+            c.matrix_world = o.matrix_world.copy()
+            c.location.x += STEP * k
+            sc.collection.objects.link(c)
+if globals().get("SPANS", 1) > 1:
+    for name in ("Sign", "Overhang"):
+        bpy.data.objects[name].location.x += STEP * (SPANS - 1)
+p, t, lens = globals().get("VIEW", ((57, -19, 4.6), (30.2, 0, 2.3), 43))
+p, t = V(p), V(t)
+cam.location, cam.data.lens = p, lens
 cam.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler()
 white = bpy.data.materials.get("CP_lineart") or bpy.data.materials.new("CP_lineart")
 nt = white.node_tree

@@ -117,6 +117,13 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
       gtao.updateGtaoMaterial({ radius: rig.ao });
       gtao.blendIntensity = 0.55;
     }
+    if (rig.reach) {
+      // long machines: wider floor and shadow
+      floor.scale.setScalar(rig.reach / 7);
+      Object.assign(key.shadow.camera, { left: -rig.reach, right: rig.reach, top: rig.reach, bottom: -rig.reach, far: 45 });
+      key.shadow.camera.updateProjectionMatrix();
+    }
+    const sway = rig.sway ?? 1;
     const turntable = new THREE.Group();
     turntable.scale.setScalar(rig.scale);
     scene.add(turntable);
@@ -326,8 +333,8 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
       tmpT.copy(POSES[i0].tgt).lerp(POSES[i1].tgt, k);
       tmpP.lerp(POSES[0].pos, o);
       tmpT.lerp(POSES[0].tgt, o).multiplyScalar(rig.scale);
-      tmpP.x += tiltX * 0.5;
-      tmpP.y -= tiltY * 0.3;
+      tmpP.x += tiltX * 0.5 * sway;
+      tmpP.y -= tiltY * 0.3 * sway;
       // leaving the section: finish the camera move at once and stop the heavy render so scrolling out stays smooth
       const leaving = r.bottom < window.innerHeight - 2;
       if (leaving && frozen) return;
@@ -445,8 +452,8 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
           </div>
         ))}
 
-        {/* the pivot stands on a pale concrete pad: shade the corner the copy sits in */}
-        {kind === "pivot" && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141a0d]/85 to-transparent" aria-hidden />}
+        {/* pale pads, hoses and steel run behind the copy on the irrigation models: shade that corner */}
+        {["pivot", "smallpivot", "linear", "icontrol"].includes(kind) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141a0d]/85 to-transparent" aria-hidden />}
 
         {/* chapter copy + big figure */}
         <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pt-28 pb-10 md:pb-24">
@@ -473,8 +480,8 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
         </div>
 
         {/* closing view: the machine rests on the right; its systems recap on the left */}
-        <div ref={outro} className="wrap pointer-events-none absolute inset-0 flex items-center opacity-0" aria-hidden={chapter < CH.length - 1}>
-          <div className="max-w-[440px]">
+        <div ref={outro} className="wrap pointer-events-none absolute inset-0 flex items-center opacity-0 max-md:items-end max-md:bg-gradient-to-t max-md:from-[#141a0d]/95 max-md:via-[#141a0d]/75 max-md:via-45% max-md:to-transparent max-md:to-70% max-md:pb-28" aria-hidden={chapter < CH.length - 1}>
+          <div className="w-full max-w-[440px]">
             <h2 className="text-[clamp(34px,4vw,64px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">{name}</h2>
             <ul className="mt-8 border-b border-sand-50/20">
               {CH.slice(1).map((ch) => (

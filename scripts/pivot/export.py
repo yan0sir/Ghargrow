@@ -1,5 +1,6 @@
 """Export the CP600 scene to the website. Run inside Blender after build_pivot.py with OUT = path for the raw .glb;
-then shrink it: python scripts/pivot/quantize.py raw.glb public/models/cp600.glb"""
+then shrink it: python scripts/pivot/quantize.py raw.glb public/models/<name>.glb
+The four models: cp600.glb (build_pivot), cp-small.glb (build_pivot, PIPE = 0.0635), linear.glb (build_linear), icontrol.glb (build_panel)"""
 import bpy
 
 sc = bpy.data.scenes["WesternCP600"]

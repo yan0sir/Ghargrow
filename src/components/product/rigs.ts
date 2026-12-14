@@ -31,6 +31,10 @@ export type Rig = {
   narrow?: Rig["poses"];
   /** how much the overview swings on the turntable (1 = default; long machines need less) */
   spin?: number;
+  /** half-width of the floor and its shadow, in world units (default 7) */
+  reach?: number;
+  /** how far the camera drifts with the pointer (1 = default) */
+  sway?: number;
   /** reach of the contact shading, in world units (thin structures want less) */
   ao?: number;
   /** called when the explorer goes away (models that load from a file) */
@@ -105,6 +109,27 @@ export const CHAPTERS: Record<RigKind, Chapter[]> = {
     c("panel", "iControl", ["One panel runs it all", "Start, stop, reverse and speed, behind a stainless steel door. Add iControlRemote to follow the pivot from your phone.", "ISO 9001 control panel"], ["لوحة واحدة تدير كل شيء", "تشغيل وإيقاف وعكس وسرعة، خلف باب من الفولاذ المقاوم للصدأ. أضف iControlRemote لمتابعة المحور من هاتفك.", "لوحة تحكم بمعيار ISO 9001"]),
     c("water", "1.48 m", ["Even, gentle water", "Drops bring each sprinkler down close to the crop. Pressure regulators hold the flow steady from the centre to the last tower.", "between outlets"], ["ري متساوٍ ولطيف", "تقرّب الخراطيم المتدلية كل رشاش من المحصول، وتحافظ منظمات الضغط على ثبات التدفق من المركز حتى آخر برج.", "بين المخارج"]),
     c("drive", "95%", ["Every tower drives itself", "A central gearmotor turns both wheels through shafts and worm gearboxes, with the torque to keep walking on soft ground.", "motor efficiency"], ["كل برج يقود نفسه", "محرك تروس مركزي يدير العجلتين عبر أعمدة وعلب تروس دودية، بعزم يكفي لمواصلة السير على الأرض الرخوة.", "كفاءة المحرك"]),
+  ],
+  smallpivot: [
+    intro("Small Field", "30 ha", "maximum field size", "أقصى مساحة للحقل"),
+    c("joint", "15%", ["Walks over uneven ground", "An internal ball and socket links span and tower. The tower can lean with the slope, and the twist is not passed on to the next span.", "maximum slope"], ["يسير فوق الأرض غير المستوية", "وصلة كروية داخلية تربط الامتداد بالبرج، فيميل البرج مع المنحدر دون أن ينتقل الالتواء إلى الامتداد التالي.", "أقصى ميل"]),
+    c("truss", "5/8″", ["Light, not weak", "Galvanised truss rods with forged heads carry the 127 mm pipe. Less weight means a shallower wheel track in heavy soil.", "truss rods"], ["خفيف لكنه متين", "قضبان شد مجلفنة برؤوس مطروقة تحمل أنبوباً بقطر 127 مم. ووزن أقل يعني أثراً أخف للعجلات في التربة الثقيلة.", "قضبان الشد"]),
+    c("drive", "14.9×24", ["A drive sized for the job", "The gearmotor and gearboxes are matched to the lighter spans, which keeps the cost down. The standard pivot drive is available as an option.", "tyres, up to"], ["نظام حركة بالحجم المناسب", "محرك وعلب تروس متوافقة مع الامتدادات الأخف، ما يخفض التكلفة. ويتوفر نظام الحركة القياسي كخيار.", "مقاس الإطارات حتى"]),
+    c("panel", "iControl", ["The same control as a big pivot", "Every Western panel fits, and iControlRemote lets you follow the pivot from your phone.", "all panels available"], ["تحكم المحاور الكبيرة نفسه", "يقبل جميع لوحات Western، ويتيح لك iControlRemote متابعة المحور من هاتفك.", "جميع اللوحات متاحة"]),
+  ],
+  linear: [
+    intro("Linear", "90%+", "of a rectangular field irrigated", "من الحقل المستطيل يُروى"),
+    c("cart", "LS400", ["The cart that leads the way", "Four driven wheels carry the engine-generator, fuel tank and panel, so the machine brings its own power. It can also run from a drag cable.", "four-wheel cart"], ["عربة تقود الطريق", "أربع عجلات مدفوعة تحمل المولّد وخزان الوقود واللوحة، فتحمل الآلة طاقتها معها. ويمكن تشغيلها أيضاً بكابل مجرور.", "عربة بأربع عجلات"]),
+    c("hose", "150 m", ["Water follows the machine", "A swivel elbow tows the hose as the cart moves. Other carts draw straight from a canal beside the field.", "of 160 mm hose"], ["المياه تتبع الآلة", "كوع دوّار يسحب الخرطوم مع حركة العربة. وتسحب عربات أخرى المياه مباشرة من قناة بجانب الحقل.", "من خرطوم 160 مم"]),
+    c("water", "98%", ["The same depth, end to end", "Every sprinkler covers the same strip, so each one puts down the same amount. No corner is left dry.", "uniformity, up to"], ["عمق واحد من الطرف إلى الطرف", "يغطي كل رشاش شريطاً متساوياً، فيعطي كل منها الكمية نفسها، ولا تبقى زاوية جافة.", "تجانس التوزيع حتى"]),
+    c("drive", "3", ["It keeps its own line", "Every tower has its own motor. The cart follows a furrow, a cable above ground or a buried wire read by antennas.", "ways to steer"], ["تحافظ على مسارها", "لكل برج محركه الخاص. وتتبع العربة أخدوداً أو كابلاً فوق الأرض أو سلكاً مدفوناً تلتقطه الهوائيات.", "طرق للتوجيه"]),
+  ],
+  icontrol: [
+    intro("iControl Standard", "8", "functions built in", "وظائف أساسية"),
+    c("timer", "0–100%", ["One dial sets the water", "The percentage timer sets how fast the pivot moves. Slower puts down more water on each pass, faster puts down less.", "percentage timer"], ["قرص واحد يضبط المياه", "يحدد المؤقت النسبي سرعة المحور. السرعة الأبطأ تعطي مياهاً أكثر في كل دورة، والأسرع تعطي أقل.", "المؤقت النسبي"]),
+    c("meter", "600 V", ["See the power and the hours", "A voltmeter shows the supply at a glance, and the hour meter beside it tells you when service is due.", "voltmeter scale, up to"], ["تابع الكهرباء والساعات", "يعرض الفولتميتر جهد التغذية بنظرة واحدة، ويخبرك عدّاد الساعات بجانبه بموعد الصيانة.", "تدريج الفولتميتر حتى"]),
+    c("switches", "3 s", ["A switch for every job", "Manual or automatic start, forward or reverse, water or fertigation, and on or off. Solid knobs you can turn with gloves on.", "timed safety stop"], ["مفتاح لكل مهمة", "تشغيل يدوي أو آلي، أمام أو خلف، ري أو تسميد، تشغيل أو إيقاف. مقابض متينة تديرها حتى مع القفازات.", "إيقاف أمان مؤقت"]),
+    c("remote", "Remote", ["Add your phone when you're ready", "The panel takes iControlRemote as an option, with no further adjustment. One switch turns remote control on or off.", "iControlRemote option"], ["أضف هاتفك متى شئت", "تقبل اللوحة iControlRemote كخيار دون أي تعديل إضافي. ومفتاح واحد يشغّل التحكم عن بُعد أو يوقفه.", "خيار iControlRemote"]),
   ],
 };
 
@@ -987,7 +1012,7 @@ function dominatorRig(): Rig {
 /* ───────────── WESTERN CP600: one 38.38 m span, modelled in Blender (scripts/pivot) ───────────── */
 
 /** water leaving every sprinkler: short streaks plus a soft mist, all of it computed on the GPU */
-function sprinklerWater(nozzles: [number, number, number][], each: number) {
+function sprinklerWater(nozzles: [number, number, number][], each: number, scale: number) {
   const uniforms = { t: { value: 0 }, amt: { value: 0 } };
   // where a drop is `life` (0..1) after leaving the plate; streams turn slowly, broken up by a little scatter
   const flight = `attribute vec4 seed; uniform float t; uniform float amt; varying float vA;
@@ -1042,7 +1067,7 @@ function sprinklerWater(nozzles: [number, number, number][], each: number) {
           float life = fract(t * .4 + seed.z);
           vec4 mv = modelViewMatrix * vec4(flight(life), 1.);
           vA = smoothstep(0., .25, life) * (1. - smoothstep(.6, 1., life));
-          gl_PointSize = clamp(projectionMatrix[1][1] * (110. + 150. * life) / -mv.z, 2., 170.);
+          gl_PointSize = clamp(projectionMatrix[1][1] * ${(scale / 0.24).toFixed(3)} * (110. + 150. * life) / -mv.z, 2., 170.);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `varying float vA; uniform float amt;
@@ -1056,92 +1081,304 @@ function sprinklerWater(nozzles: [number, number, number][], each: number) {
   return { group, u: uniforms };
 }
 
-function pivotRig(): Rig {
+/** loads the Blender models; nothing is added once the explorer is gone */
+function models() {
+  let gone = false;
+  const lenses: THREE.MeshStandardMaterial[] = [];
+  return {
+    lenses,
+    load(url: string, use: (part: (n: string) => THREE.Object3D, scene: THREE.Group) => void) {
+      new GLTFLoader().load(url, ({ scene }) => {
+        scene.traverse((x) => {
+          const mesh = x as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const mat = mesh.material as THREE.MeshStandardMaterial;
+          if (gone) {
+            mesh.geometry.dispose();
+            mat.dispose();
+            return;
+          }
+          mesh.castShadow = mesh.receiveShadow = true;
+          mat.envMapIntensity = 0.85;
+          if (mat.name === "CP_concrete") mat.color.setScalar(0.42); // weathered, so the zinc stays the brightest thing
+          for (const tex of [mat.map, mat.roughnessMap]) if (tex) tex.anisotropy = 8;
+          if (mat.name === "CP_art") mat.color.setScalar(0.5); // keeps the pale control face behind the white copy
+          if (mat.name === "CP_lens") lenses.push(mat);
+        });
+        if (!gone) use((n) => scene.getObjectByName(n)!, scene);
+      });
+    },
+    blink(time: number) {
+      for (const l of lenses) l.emissiveIntensity = 0.6 + 0.6 * Math.max(0, Math.sin(time * 4));
+    },
+    stop() {
+      gone = true;
+    },
+  };
+}
+
+type Shot = [pos: [number, number, number], tgt: [number, number, number]];
+/** camera positions given in real metres from the model's origin */
+const shots = (scale: number, mid: number, list: Shot[]): Rig["poses"] =>
+  list.map(([p, t]) => ({ pos: v3((p[0] - mid) * scale, p[1] * scale, p[2] * scale), tgt: v3(t[0] - mid, t[1], t[2]) }));
+
+const STEP = 37.94; // one span to the next
+const JOINT = 38.38; // where a span meets its tower
+const PER_TOWER = ["Span", "Drops", "Tower", "DriveShafts", "GearMotor", "WheelNear", "WheelFar"];
+
+/** a pivot or linear system: `spans` copies of the modelled span behind a fixed pivot point or a linear cart */
+function irrigator(o: {
+  url: string;
+  cart?: boolean;
+  spans: number;
+  scale: number;
+  shots: Shot[];
+  narrow: Shot[];
+  anchors: [number, number, number][];
+  /** which chapter plays each effect */
+  ch: { swivel?: number; panel?: number; motor?: number; water?: number; lean?: number; genset?: number; elbow?: number };
+}): Rig {
   const root = new THREE.Group();
-  // the moving parts get their containers now, so the explorer can drive them before the file arrives
+  const last = STEP * (o.spans - 1);
+  const mid = (last + JOINT + 5) / 2;
+  // the moving parts get their containers now, so the explorer can drive them before the files arrive
   const swivel = new THREE.Group();
   const panel = new THREE.Group();
   const motor = new THREE.Group();
-  root.add(swivel, panel, motor);
+  const genset = new THREE.Group();
+  const elbow = new THREE.Group();
+  const lean = new THREE.Group(); // the end tower, leaning about its pipe
+  lean.position.y = 4.16;
+  const tower = new THREE.Group();
+  tower.position.y = -4.16;
+  lean.add(tower);
+  tower.add(motor);
+  root.add(swivel, panel, lean, genset, elbow);
   let door: THREE.Object3D | undefined;
   const wheels: THREE.Object3D[] = [];
-  const shafts = { turn: 0 };
-  let gone = false;
-  let tint: THREE.MeshStandardMaterial | undefined;
+  let turn = 0;
+  const files = models();
 
-  new GLTFLoader().load("/models/cp600.glb", ({ scene }) => {
-    const drop = (o: THREE.Object3D) =>
-      o.traverse((x) => {
-        const mesh = x as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        mesh.geometry.dispose();
-        (mesh.material as THREE.Material).dispose();
-      });
-    if (gone) return drop(scene);
-    const part = (n: string) => scene.getObjectByName(n)!;
-    scene.traverse((x) => {
-      const mesh = x as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = mesh.receiveShadow = true;
-      const mat = mesh.material as THREE.MeshStandardMaterial;
-      mat.envMapIntensity = 0.85;
-      if (mat.name === "CP_concrete") mat.color.setScalar(0.42); // weathered, so the zinc stays the brightest thing
-      for (const tex of [mat.map, mat.roughnessMap]) if (tex) tex.anisotropy = 8;
-      if (mat.name === "CP_lens") tint = mat;
-    });
-    door = part("Door");
-    wheels.push(part("WheelNear"), part("WheelFar"));
+  files.load(o.url, (part, scene) => {
+    for (let k = 0; k < o.spans - 1; k++)
+      for (const n of PER_TOWER) {
+        const copy = part(n).clone();
+        copy.position.x += STEP * k;
+        root.add(copy);
+        if (n.startsWith("Wheel")) wheels.push(copy);
+      }
+    for (const n of [...PER_TOWER, "Sign", "Overhang"]) {
+      const it = part(n);
+      it.position.x += last;
+      if (n === "GearMotor") motor.add(it);
+      else if (n === "Span" || n === "Drops" || n === "Overhang") root.add(it);
+      else tower.add(it);
+      if (n.startsWith("Wheel")) wheels.push(it);
+    }
     swivel.add(part("Swivel"));
-    panel.add(part("Panel"));
-    motor.add(part("GearMotor"));
-    root.add(scene);
+    if (o.cart) {
+      for (const n of ["Pad", "PivotPoint", "Panel"]) scene.remove(part(n));
+    } else {
+      door = part("Door");
+      panel.add(part("Panel"));
+      root.add(part("Pad"), part("PivotPoint"));
+    }
   });
+  if (o.cart)
+    files.load("/models/linear.glb", (part) => {
+      genset.add(part("Genset"));
+      elbow.add(part("Elbow"));
+      for (const n of ["Cart", "Hose", "CartPanel", "CartDrive"]) root.add(part(n));
+      for (let i = 1; i <= 4; i++) {
+        const w = part(`CartWheel${i}`);
+        root.add(w);
+        wheels.push(w);
+      }
+    });
 
-  const nozzles = Array.from({ length: 15 }, (_, i): [number, number, number] => [2.1 + i * 2.96, 1.5, 0.25]);
-  const water = sprinklerWater(nozzles, 900);
+  const nozzles: [number, number, number][] = [];
+  for (let k = 0; k < o.spans; k++) for (let i = 0; i < 13; i++) nozzles.push([2.1 + i * 2.96 + STEP * k, 1.5, 0.25]);
+  nozzles.push([40.58 + last, 1.5, 0.25], [43.54 + last, 1.5, 0.25]);
+  const water = sprinklerWater(nozzles, o.spans > 1 ? 560 : 900, o.scale);
   root.add(water.group);
 
+  const part = (obj: THREE.Object3D, off: [number, number, number], ch?: number) => (ch ? [{ o: obj, off: v3(...off), ch }] : []);
   return {
     root,
-    offset: v3(-20, 0, 0),
-    scale: 0.24,
+    offset: v3(-mid, 0, 0),
+    scale: o.scale,
     spin: 0.14,
-    ao: 0.07,
-    contact: [47, 3.4],
-    poses: [
-      { pos: v3(8.7, 1.95, 4.7), tgt: v3(10.5, 1.5, 0) },
-      { pos: v3(-3.35, 1.05, 2.98), tgt: v3(-20.1, 1.67, 0) },
-      { pos: v3(-4.35, 0.62, 1.62), tgt: v3(-20.0, 1.15, 0.9) },
-      { pos: v3(4.6, 0.62, 2.9), tgt: v3(4.5, 1.7, 0) },
-      { pos: v3(6.0, 0.62, 1.25), tgt: v3(18.75, 0.75, 0.1) },
-    ],
-    narrow: [
-      { pos: v3(10.5, 2.1, 3.2), tgt: v3(10.8, -0.9, 0) },
-      { pos: v3(-3.2, 0.87, 2.98), tgt: v3(-19.6, 0.9, 0) },
-      { pos: v3(-4.45, 0.6, 1.8), tgt: v3(-20.6, 0.8, 0.9) },
-      { pos: v3(4.6, 0.62, 2.9), tgt: v3(4.5, 1.2, 0) },
-      { pos: v3(6.75, 0.75, 1.85), tgt: v3(18.9, 0.9, 0.2) },
-    ],
-    anchors: [v3(20, 4.7, 0), v3(0.15, 5.5, 0.1), v3(0.2, 2.1, 1.85), v3(28.74, 1.75, 0.25), v3(39.75, 1.5, 0)],
+    ao: (0.07 * o.scale) / 0.24,
+    sway: o.scale / 0.24,
+    reach: o.spans > 1 ? 11 : 7,
+    contact: [last + 47, 3.4],
+    poses: shots(o.scale, mid, o.shots),
+    narrow: shots(o.scale, mid, o.narrow),
+    anchors: o.anchors.map((a) => v3(...a)),
     parts: [
-      { o: swivel, off: v3(0, 0.75, 0), ch: 1 },
-      { o: panel, off: v3(0, 0.05, 0.35), ch: 2 },
-      { o: motor, off: v3(1.05, 0.35, 0), ch: 4 },
+      ...part(swivel, [0, 0.75, 0], o.ch.swivel),
+      ...part(panel, [0, 0.05, 0.35], o.ch.panel),
+      ...part(motor, [1.05, 0.35, 0], o.ch.motor),
+      ...part(genset, [-1.1, 0.75, 0], o.ch.genset),
+      ...part(elbow, [-0.35, 0.12, 0.1], o.ch.elbow),
     ],
-    update({ time, dt, f, e, outs, o }) {
-      if (door) door.rotation.y = -1.9 * outs[2];
-      shafts.turn += dt * (0.12 + e[4] * 0.9);
-      for (const w of wheels) w.rotation.x = shafts.turn;
-      if (tint) tint.emissiveIntensity = 0.6 + 0.6 * Math.max(0, Math.sin(time * 4));
+    update({ time, dt, f, e, outs, o: end }) {
+      if (door && o.ch.panel) door.rotation.y = -1.9 * outs[o.ch.panel];
+      if (o.ch.lean) lean.rotation.x = 0.065 * Math.sin(time * 0.9) * outs[o.ch.lean];
+      turn += dt * (0.12 + (o.ch.motor ? e[o.ch.motor] * 0.9 : 0));
+      for (const w of wheels) w.rotation.x = turn;
+      files.blink(time);
       // it irrigates in the overview, the water chapter and the closing view; dry while you look at the hardware
-      const amt = Math.max(e[3], 0.75 * Math.max(0, 1 - f * 2.2), 0.75 * o);
+      const amt = Math.max(o.ch.water ? e[o.ch.water] : 0, 0.75 * Math.max(0, 1 - f * 2.2), 0.75 * end);
       water.u.t.value = time;
       water.u.amt.value = amt;
       water.group.visible = amt > 0.01;
     },
-    dispose() {
-      gone = true;
+    dispose: files.stop,
+  };
+}
+
+/** Western Center Pivot: three spans */
+const pivotRig = () =>
+  irrigator({
+    url: "/models/cp600.glb",
+    spans: 3,
+    scale: 0.13,
+    shots: [
+      [[137, 11.5, 29], [95, 1.5, 0]],
+      [[6, 4.4, 12.4], [-0.1, 1.67, 0]],
+      [[1.9, 2.6, 6.75], [0, 1.15, 0.9]],
+      [[77, 2.8, 12.1], [62, 1.7, 0]],
+      [[121, 2.6, 5.2], [114.6, 0.75, 0.1]],
+    ],
+    narrow: [
+      [[168, 15, 24], [94, -6, 0]],
+      [[6.7, 3.6, 12.4], [0.4, 0.9, 0]],
+      [[1.5, 2.5, 7.5], [-0.6, 0.8, 0.9]],
+      [[77, 2.8, 12.1], [62, 1.2, 0]],
+      [[124, 3.1, 7.7], [114.8, 0.9, 0.2]],
+    ],
+    anchors: [[0, 4, 0], [0.15, 5.2, 0.1], [0.2, 2.1, 1.85], [28.74 + STEP, 1.75, 0.25], [39.75 + 2 * STEP, 1.5, 0]],
+    ch: { swivel: 1, panel: 2, water: 3, motor: 4 },
+  });
+
+/** Western Small Field: one light span on 127 mm pipe */
+const smallPivotRig = () =>
+  irrigator({
+    url: "/models/cp-small.glb",
+    spans: 1,
+    scale: 0.24,
+    shots: [
+      [[56, 8.1, 19.6], [30.5, 1.5, 0]],
+      [[46.5, 4.2, 9.6], [38.4, 2.2, 0]],
+      [[29, 3.4, 8.6], [22.4, 2.7, 0]],
+      [[45, 2.6, 5.2], [38.75, 0.75, 0.1]],
+      [[1.9, 2.6, 6.75], [0, 1.15, 0.9]],
+    ],
+    narrow: [
+      [[63.7, 8.7, 13.3], [30.8, -0.9, 0]],
+      [[50, 4.4, 10.5], [38.4, 1.4, 0]],
+      [[29, 3.4, 8.6], [22.4, 1.9, 0]],
+      [[48, 3.1, 7.7], [38.9, 0.9, 0.2]],
+      [[1.5, 2.5, 7.5], [-0.6, 0.8, 0.9]],
+    ],
+    anchors: [[0, 4, 0], [38.5, 4.2, 0.15], [25.56, 3.3, 1.3], [39.75, 1.5, 0], [0.2, 2.1, 1.85]],
+    ch: { lean: 1, motor: 3, panel: 4 },
+  });
+
+/** Western linear: two spans pulled by a hose-drag cart */
+const linearRig = () =>
+  irrigator({
+    url: "/models/cp600.glb",
+    cart: true,
+    spans: 2,
+    scale: 0.17,
+    shots: [
+      [[-25, 9, 27], [17, 1.2, 0]],
+      [[-8.2, 3.6, 8.4], [0.2, 1.75, 0]],
+      [[-6, 2.2, 5.4], [-0.8, 0.5, 0.4]],
+      [[45, 2.8, 12.6], [28, 1.7, 0]],
+      [[83, 2.6, 5.2], [76.7, 0.75, 0.1]],
+    ],
+    narrow: [
+      [[-46, 12, 18], [18, -5, 0]],
+      [[-9.4, 3.6, 9.6], [0, 1, 0]],
+      [[-6.6, 2.4, 6], [-0.9, 0.2, 0.4]],
+      [[45, 2.8, 12.6], [28, 1.2, 0]],
+      [[86, 3.1, 7.7], [76.8, 0.9, 0.2]],
+    ],
+    anchors: [[0, 4, 0], [-1.3, 2.5, -0.7], [-1.5, 0.75, 0.25], [28.74, 1.75, 0.25], [39.75 + STEP, 1.5, 0]],
+    ch: { genset: 1, elbow: 2, water: 3, motor: 4 },
+  });
+
+/** iControl Standard: the stainless panel, its door and every control */
+function panelRig(): Rig {
+  const root = new THREE.Group();
+  const timer = new THREE.Group();
+  const meter = new THREE.Group();
+  const switches = new THREE.Group();
+  const remote = new THREE.Group();
+  root.add(timer, meter, switches, remote);
+  const files = models();
+  let door: THREE.Object3D | undefined;
+  let dial: THREE.Object3D | undefined;
+  let needle: THREE.Object3D | undefined;
+  let remoteKnob: THREE.Object3D | undefined;
+  const knobs: THREE.Object3D[] = [];
+  files.load("/models/icontrol.glb", (part) => {
+    door = part("Door");
+    dial = part("Dial");
+    needle = part("Needle");
+    remoteKnob = part("KnobRemote");
+    for (let i = 1; i <= 5; i++) knobs.push(part(`Knob${i}`));
+    timer.add(part("Timer"));
+    meter.add(part("Voltmeter"));
+    switches.add(part("Switches"));
+    remote.add(part("Remote"));
+    root.add(part("Enclosure"), door, part("Face"), part("MainSwitch"));
+  });
+  const scale = 2.1;
+  return {
+    root,
+    offset: v3(0, 0, 0),
+    scale,
+    spin: 0.7,
+    ao: 0.05,
+    sway: 0.5,
+    contact: [1.3, 0.9],
+    poses: shots(scale, 0, [
+      [[0.95, 1.65, 3.3], [0, 0.98, 0]],
+      [[0.16, 1.42, 1.15], [-0.06, 1.17, 0]],
+      [[0.26, 1.42, 1.15], [0.03, 1.17, 0]],
+      [[0.2, 1.4, 1.05], [0.0, 1.1, 0]],
+      [[0.12, 1.46, 1.5], [-0.2, 1.1, 0]],
+    ]),
+    narrow: shots(scale, 0, [
+      [[0.9, 1.6, 3.6], [0, 0.72, 0]],
+      [[0.12, 1.4, 1.1], [-0.07, 1.22, 0]],
+      [[0.22, 1.4, 1.1], [0.04, 1.22, 0]],
+      [[0.16, 1.38, 1.15], [0.02, 1.1, 0]],
+      [[0.05, 1.45, 1.6], [-0.24, 1.08, 0]],
+    ]),
+    anchors: [v3(0, 1.5, 0.15), v3(-0.05, 1.4, 0.25), v3(0.07, 1.4, 0.25), v3(0.1, 1.27, 0.15), v3(-0.21, 1.4, 0.3)],
+    parts: [
+      { o: timer, off: v3(0, 0, 0.08), ch: 1 },
+      { o: meter, off: v3(0, 0, 0.08), ch: 2 },
+      { o: switches, off: v3(0, 0, 0.05), ch: 3 },
+      { o: remote, off: v3(0, 0, 0.12), ch: 4 },
+    ],
+    update({ time, f, e, outs, o }) {
+      // closed on arrival, opens as you scroll, half open at the end
+      const open = Math.min(1, Math.max(0, (f - 0.15) * 2));
+      if (door) door.rotation.y = -1.95 * open * open * (3 - 2 * open) - (o > 0 ? 0.1 * Math.sin(time * 0.5) * o : 0);
+      if (dial) dial.rotation.z = -1.9 - 0.9 * Math.sin(time * 0.7) * e[1];
+      if (needle) needle.rotation.z = open > 0 ? -0.07 - 0.015 * Math.sin(time * 9) * Math.sin(time * 1.7) : 0.6;
+      // the knobs click between their printed positions, one after the other
+      knobs.forEach((k, i) => (k.rotation.z = 0.7 * outs[3] * Math.max(-1, Math.min(1, 4 * Math.sin(time * 0.9 - i * 0.9)))));
+      if (remoteKnob) remoteKnob.rotation.z = -0.7 * outs[4];
+      files.blink(time);
     },
+    dispose: files.stop,
   };
 }
 
@@ -1154,4 +1391,7 @@ export const BUILD: Record<RigKind, () => Rig> = {
   markant: markantRig,
   dominator: dominatorRig,
   pivot: pivotRig,
+  smallpivot: smallPivotRig,
+  linear: linearRig,
+  icontrol: panelRig,
 };

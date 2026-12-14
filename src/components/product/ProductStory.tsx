@@ -32,12 +32,18 @@ const ICONS = [
   <svg key="b" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M7 12h10" /></svg>,
   <svg key="l" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 5 10h4v5h6v-5h4l-7-7zM5 18h14v3H5z" /></svg>,
 ];
-/* the same three for irrigation: span, outlets, worldwide */
-const WATER_ICONS = [
-  <svg key="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6v12M21 6v12M3 12h18M7 8.5 3.5 12 7 15.5M17 8.5l3.5 3.5-3.5 3.5" /></svg>,
-  <svg key="d" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c4 5 6.5 8.2 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.3 2.5-6.5 6.5-11.5z" /></svg>,
-  <svg key="w" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18" /></svg>,
-];
+const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+/* named icons for irrigation products (stat.icon) */
+const STAT_ICONS = {
+  wide: <svg {...line}><path d="M3 6v12M21 6v12M3 12h18M7 8.5 3.5 12 7 15.5M17 8.5l3.5 3.5-3.5 3.5" /></svg>,
+  drop: <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c4 5 6.5 8.2 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.3 2.5-6.5 6.5-11.5z" /></svg>,
+  globe: <svg {...line}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18" /></svg>,
+  tower: <svg {...line}><path d="M10 4h4M10.5 4 5 20M13.5 4 19 20M8 12h8M6 17h12" /></svg>,
+  target: <svg {...line}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /></svg>,
+  dial: <svg {...line}><circle cx="12" cy="12" r="9" /><path d="M12 12l4-5" /></svg>,
+  shield: <svg {...line}><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5" /></svg>,
+  plus: <svg {...line}><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>,
+};
 const val = (v: string | L, lang: Locale) => (typeof v === "string" ? v : v[lang]);
 
 export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale; d: Dict; related: Product[] }) {
@@ -94,7 +100,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
           <dl className={`mt-10 grid gap-12 md:grid-cols-3 md:gap-10 ${p.category === "irrigation" ? "md:mt-14" : "md:-mt-6"}`}>
             {stats.slice(0, 3).map((s, i) => (
               <div key={s.value} className="max-w-[340px]">
-                <span aria-hidden className="block size-7" style={{ color: OLIVE }}>{(p.category === "irrigation" ? WATER_ICONS : ICONS)[i % 3]}</span>
+                <span aria-hidden className="block size-7" style={{ color: OLIVE }}>{s.icon ? STAT_ICONS[s.icon] : ICONS[i % 3]}</span>
                 <dt className="mt-6 text-[clamp(26px,2.3vw,34px)] leading-[1.12] font-medium tracking-[-0.02em]" style={{ color: OLIVE }}>
                   <bdi dir="ltr">{s.value}</bdi> {s.label[lang]}
                 </dt>

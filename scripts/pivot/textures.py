@@ -91,6 +91,27 @@ photo = Image.open("public/media/img/part-icontrol-panel.webp").convert("RGB")
 face = photo.transform((1024, 872), Image.QUAD, (248, 163, 248, 585, 740, 585, 740, 167), Image.BICUBIC)
 face.save(f"{out}/panel_face.png")
 
+# iControl Standard face for the close-up model: the line drawing in Western's leaflet, printed on silver-grey paint.
+# Optional second argument: the drawing, cut from page 2 of the ICS-ENG-18 PDF at 2048 px wide.
+if len(sys.argv) > 2:
+    art = Image.open(sys.argv[2]).convert("L")
+    art = art.crop((8, 14, 2034, 1396)).resize((2048, 1397), Image.LANCZOS)
+    ink = np.asarray(art).astype(float).copy()
+    H, W = ink.shape
+    s = 2048 / 2026
+    ox, oy = 8, 14
+    ink[int((404 - oy) * s) : int((520 - oy) * s), int((1112 - ox) * s) : int((1122 - ox) * s)] = 255  # the needle is modelled
+    # the darker field under the arc is everything a fill from the top corners cannot reach
+    sky = Image.fromarray(np.where(ink < 246, 0, 255).astype(np.uint8))
+    for x in (12, W // 2, W - 12):
+        ImageDraw.floodfill(sky, (x, 12), 128)
+    inside = np.asarray(sky.filter(ImageFilter.MaxFilter(1))) != 128
+    paint = np.where(inside[..., None], [186, 189, 190], [214, 216, 216]).astype(float)
+    for a, b, c_, e in ((637, 390, 884, 637), (992, 390, 1241, 638), (1366, 496, 1480, 532)):  # dials and the LCD are white
+        paint[int((b - oy) * s) : int((e - oy) * s), int((a - ox) * s) : int((c_ - ox) * s)] = [244, 243, 236]
+    k = ink[..., None] / 255
+    save(paint * k + np.array([24, 25, 26]) * (1 - k), "face_art")
+
 # door plate lettering on stainless
 door = Image.open(f"{out}/steel_color.png").resize((1024, 872))
 d = ImageDraw.Draw(door)
