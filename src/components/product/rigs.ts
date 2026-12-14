@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { agWheel, badge, blackPaint, buildAxion, limePaint, rod, tintGlass, v3, whitePaint } from "@/components/farm/models";
 
@@ -11,7 +12,7 @@ type L = { en: string; ar: string };
 export type Chapter = { key: string; title: L; body: L; stat: string; statLabel: L };
 export type Pose = { pos: THREE.Vector3; tgt: THREE.Vector3 };
 export type Part = { o: THREE.Object3D; off: THREE.Vector3; ch: number };
-export type FX = { time: number; dt: number; f: number; e: number[]; outs: number[] };
+export type FX = { time: number; dt: number; f: number; e: number[]; outs: number[]; /** closing view, 0..1 */ o: number };
 export type Rig = {
   root: THREE.Group;
   /** where the model sits on the turntable (model units) */
@@ -26,6 +27,14 @@ export type Rig = {
   anchors: THREE.Vector3[];
   parts: Part[];
   update: (fx: FX) => void;
+  /** framing for portrait screens, when the wide one would crop the machine */
+  narrow?: Rig["poses"];
+  /** how much the overview swings on the turntable (1 = default; long machines need less) */
+  spin?: number;
+  /** reach of the contact shading, in world units (thin structures want less) */
+  ao?: number;
+  /** called when the explorer goes away (models that load from a file) */
+  dispose?: () => void;
 };
 import type { RigKind } from "./rigKinds";
 export type { RigKind };
@@ -89,6 +98,13 @@ export const CHAPTERS: Record<RigKind, Chapter[]> = {
     c("walkers", "5", ["Five straw walkers", "Five closed 3.80 m walkers with four steps shake out every last grain before the straw leaves.", "straw walkers, 3.80 m"], ["خمسة هزّازات قش", "خمسة هزّازات مغلقة بطول 3.80 م وأربع درجات تستخلص آخر حبة قبل خروج القش.", "هزّازات قش، 3.80 م"]),
     c("tank", "5,800 l", ["A big tank, fast unloading", "A 5,800-litre grain tank empties at up to 90 l/s, so you spend more time cutting.", "grain tank"], ["خزان كبير وتفريغ سريع", "خزان حبوب سعة 5,800 لتر يُفرَّغ بسرعة تصل إلى 90 لتراً/ثانية، لوقت حصاد أطول.", "خزان الحبوب"]),
     c("chopper", "36", ["Chopped and spread", "A 36-knife chopper with a 55-knife shear bar spreads fine straw evenly behind the machine.", "chopper knives"], ["فرم ونثر", "فرّامة بـ36 سكيناً وقضيب قص بـ55 سكيناً تنثر القش ناعماً وبالتساوي خلف الحصادة.", "سكيناً في الفرّامة"]),
+  ],
+  pivot: [
+    intro("CP600", "62 m", "longest span", "أطول امتداد"),
+    c("point", "360°", ["The pivot point", "Water comes up through the riser and turns into the span at a stainless steel swivel elbow. The collector ring on top carries power across, so the cable never twists.", "of rotation around one point"], ["نقطة المحور", "ترتفع المياه عبر الأنبوب الصاعد وتدخل الامتداد من كوع دوّار مقاوم للصدأ. وتنقل الحلقة المجمّعة في الأعلى الكهرباء دون أن يلتف الكابل.", "دوران حول نقطة واحدة"]),
+    c("panel", "iControl", ["One panel runs it all", "Start, stop, reverse and speed, behind a stainless steel door. Add iControlRemote to follow the pivot from your phone.", "ISO 9001 control panel"], ["لوحة واحدة تدير كل شيء", "تشغيل وإيقاف وعكس وسرعة، خلف باب من الفولاذ المقاوم للصدأ. أضف iControlRemote لمتابعة المحور من هاتفك.", "لوحة تحكم بمعيار ISO 9001"]),
+    c("water", "1.48 m", ["Even, gentle water", "Drops bring each sprinkler down close to the crop. Pressure regulators hold the flow steady from the centre to the last tower.", "between outlets"], ["ري متساوٍ ولطيف", "تقرّب الخراطيم المتدلية كل رشاش من المحصول، وتحافظ منظمات الضغط على ثبات التدفق من المركز حتى آخر برج.", "بين المخارج"]),
+    c("drive", "95%", ["Every tower drives itself", "A central gearmotor turns both wheels through shafts and worm gearboxes, with the torque to keep walking on soft ground.", "motor efficiency"], ["كل برج يقود نفسه", "محرك تروس مركزي يدير العجلتين عبر أعمدة وعلب تروس دودية، بعزم يكفي لمواصلة السير على الأرض الرخوة.", "كفاءة المحرك"]),
   ],
 };
 
@@ -968,6 +984,167 @@ function dominatorRig(): Rig {
   };
 }
 
+/* ───────────── WESTERN CP600: one 38.38 m span, modelled in Blender (scripts/pivot) ───────────── */
+
+/** water leaving every sprinkler: short streaks plus a soft mist, all of it computed on the GPU */
+function sprinklerWater(nozzles: [number, number, number][], each: number) {
+  const uniforms = { t: { value: 0 }, amt: { value: 0 } };
+  // where a drop is `life` (0..1) after leaving the plate; streams turn slowly, broken up by a little scatter
+  const flight = `attribute vec4 seed; uniform float t; uniform float amt; varying float vA;
+    vec3 flight(float life){
+      float a = (floor(seed.x * 18.) + (seed.w - .5) * .7) / 18. * 6.2832 + t * .5;
+      float s = life * .72, v = 2.2 + 3.4 * sqrt(seed.y);
+      vec3 p = position + vec3(cos(a) * v * s, (.75 - seed.w * .6) * s - 4.9 * s * s, sin(a) * v * s);
+      p.y = max(p.y, .02);
+      return p;
+    }`;
+  const geo = (n: number, verts: number) => {
+    const pos = new Float32Array(n * verts * 3);
+    const seed = new Float32Array(n * verts * 4);
+    const tail = new Float32Array(n * verts);
+    for (let i = 0; i < n; i++) {
+      const s = [Math.random(), Math.random(), Math.random(), Math.random()];
+      for (let k = 0; k < verts; k++) {
+        pos.set(nozzles[i % nozzles.length], (i * verts + k) * 3);
+        seed.set(s, (i * verts + k) * 4);
+        tail[i * verts + k] = k;
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("seed", new THREE.BufferAttribute(seed, 4));
+    g.setAttribute("tail", new THREE.BufferAttribute(tail, 1));
+    return g;
+  };
+  const streaks = new THREE.LineSegments(
+    geo(nozzles.length * each, 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms,
+      vertexShader: `${flight} attribute float tail;
+        void main(){
+          float life = fract(t * 1.05 + seed.z);
+          vA = (1. - smoothstep(.75, 1., life)) * (1. - tail) * step(seed.w, amt + .05);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(flight(max(0., life - tail * .075)), 1.);
+        }`,
+      fragmentShader: `varying float vA; uniform float amt; void main(){ gl_FragColor = vec4(.86, .94, 1., vA * .42 * amt); }`,
+    }),
+  );
+  const mist = new THREE.Points(
+    geo(nozzles.length * 50, 1),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms,
+      vertexShader: `${flight}
+        void main(){
+          float life = fract(t * .4 + seed.z);
+          vec4 mv = modelViewMatrix * vec4(flight(life), 1.);
+          vA = smoothstep(0., .25, life) * (1. - smoothstep(.6, 1., life));
+          gl_PointSize = clamp(projectionMatrix[1][1] * (110. + 150. * life) / -mv.z, 2., 170.);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `varying float vA; uniform float amt;
+        void main(){ float d = length(gl_PointCoord - .5) * 2.; float k = 1. - smoothstep(0., 1., d); gl_FragColor = vec4(.84, .92, .95, k * k * vA * .085 * amt); }`,
+    }),
+  );
+  const group = new THREE.Group();
+  streaks.frustumCulled = mist.frustumCulled = false;
+  group.add(mist, streaks);
+  group.visible = false;
+  return { group, u: uniforms };
+}
+
+function pivotRig(): Rig {
+  const root = new THREE.Group();
+  // the moving parts get their containers now, so the explorer can drive them before the file arrives
+  const swivel = new THREE.Group();
+  const panel = new THREE.Group();
+  const motor = new THREE.Group();
+  root.add(swivel, panel, motor);
+  let door: THREE.Object3D | undefined;
+  const wheels: THREE.Object3D[] = [];
+  const shafts = { turn: 0 };
+  let gone = false;
+  let tint: THREE.MeshStandardMaterial | undefined;
+
+  new GLTFLoader().load("/models/cp600.glb", ({ scene }) => {
+    const drop = (o: THREE.Object3D) =>
+      o.traverse((x) => {
+        const mesh = x as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        (mesh.material as THREE.Material).dispose();
+      });
+    if (gone) return drop(scene);
+    const part = (n: string) => scene.getObjectByName(n)!;
+    scene.traverse((x) => {
+      const mesh = x as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = mesh.receiveShadow = true;
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      mat.envMapIntensity = 0.85;
+      if (mat.name === "CP_concrete") mat.color.setScalar(0.42); // weathered, so the zinc stays the brightest thing
+      for (const tex of [mat.map, mat.roughnessMap]) if (tex) tex.anisotropy = 8;
+      if (mat.name === "CP_lens") tint = mat;
+    });
+    door = part("Door");
+    wheels.push(part("WheelNear"), part("WheelFar"));
+    swivel.add(part("Swivel"));
+    panel.add(part("Panel"));
+    motor.add(part("GearMotor"));
+    root.add(scene);
+  });
+
+  const nozzles = Array.from({ length: 15 }, (_, i): [number, number, number] => [2.1 + i * 2.96, 1.5, 0.25]);
+  const water = sprinklerWater(nozzles, 900);
+  root.add(water.group);
+
+  return {
+    root,
+    offset: v3(-20, 0, 0),
+    scale: 0.24,
+    spin: 0.14,
+    ao: 0.07,
+    contact: [47, 3.4],
+    poses: [
+      { pos: v3(8.7, 1.95, 4.7), tgt: v3(10.5, 1.5, 0) },
+      { pos: v3(-3.35, 1.05, 2.98), tgt: v3(-20.1, 1.67, 0) },
+      { pos: v3(-4.35, 0.62, 1.62), tgt: v3(-20.0, 1.15, 0.9) },
+      { pos: v3(4.6, 0.62, 2.9), tgt: v3(4.5, 1.7, 0) },
+      { pos: v3(6.0, 0.62, 1.25), tgt: v3(18.75, 0.75, 0.1) },
+    ],
+    narrow: [
+      { pos: v3(10.5, 2.1, 3.2), tgt: v3(10.8, -0.9, 0) },
+      { pos: v3(-3.2, 0.87, 2.98), tgt: v3(-19.6, 0.9, 0) },
+      { pos: v3(-4.45, 0.6, 1.8), tgt: v3(-20.6, 0.8, 0.9) },
+      { pos: v3(4.6, 0.62, 2.9), tgt: v3(4.5, 1.2, 0) },
+      { pos: v3(6.75, 0.75, 1.85), tgt: v3(18.9, 0.9, 0.2) },
+    ],
+    anchors: [v3(20, 4.7, 0), v3(0.15, 5.5, 0.1), v3(0.2, 2.1, 1.85), v3(28.74, 1.75, 0.25), v3(39.75, 1.5, 0)],
+    parts: [
+      { o: swivel, off: v3(0, 0.75, 0), ch: 1 },
+      { o: panel, off: v3(0, 0.05, 0.35), ch: 2 },
+      { o: motor, off: v3(1.05, 0.35, 0), ch: 4 },
+    ],
+    update({ time, dt, f, e, outs, o }) {
+      if (door) door.rotation.y = -1.9 * outs[2];
+      shafts.turn += dt * (0.12 + e[4] * 0.9);
+      for (const w of wheels) w.rotation.x = shafts.turn;
+      if (tint) tint.emissiveIntensity = 0.6 + 0.6 * Math.max(0, Math.sin(time * 4));
+      // it irrigates in the overview, the water chapter and the closing view; dry while you look at the hardware
+      const amt = Math.max(e[3], 0.75 * Math.max(0, 1 - f * 2.2), 0.75 * o);
+      water.u.t.value = time;
+      water.u.amt.value = amt;
+      water.group.visible = amt > 0.01;
+    },
+    dispose() {
+      gone = true;
+    },
+  };
+}
+
 export const BUILD: Record<RigKind, () => Rig> = {
   axion: () => tractorRig(false),
   arion: () => tractorRig(true),
@@ -976,4 +1153,5 @@ export const BUILD: Record<RigKind, () => Rig> = {
   quadrant: quadrantRig,
   markant: markantRig,
   dominator: dominatorRig,
+  pivot: pivotRig,
 };

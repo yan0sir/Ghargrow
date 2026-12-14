@@ -70,6 +70,13 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
     const gtao = new GTAOPass(scene, camera, 1, 1);
     gtao.blendIntensity = 1;
     gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 16 });
+    // three draws a background texture as a plane in the scene; keep it out of the occlusion pass or it shows up black
+    const ao = gtao.render.bind(gtao);
+    gtao.render = (...a: Parameters<typeof ao>) => {
+      scene.background = null;
+      ao(...a);
+      scene.background = bgTex;
+    };
     composer.addPass(gtao);
     composer.addPass(new OutputPass());
     // studio reflections: a soft room environment lights and reflects off the paint and metal
@@ -105,6 +112,11 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
     }
 
     const rig = BUILD[kind]();
+    if (rig.ao) {
+      // bars a few pixels wide: short reach and a lighter touch, or the shading turns to grain along their edges
+      gtao.updateGtaoMaterial({ radius: rig.ao });
+      gtao.blendIntensity = 0.55;
+    }
     const turntable = new THREE.Group();
     turntable.scale.setScalar(rig.scale);
     scene.add(turntable);
@@ -229,8 +241,10 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
     turntable.add(rig.root);
     turntable.add(contact);
     const parts = rig.parts.map((pt) => ({ ...pt, base: pt.o.position.clone(), ph: Math.random() * 6 }));
-    const POSES = rig.poses;
+    let POSES = rig.poses;
+    const rtl = getComputedStyle(section).direction === "rtl"; // the closing copy sits on the other side
     const anchors = rig.anchors;
+    const spin = rig.spin ?? 1;
 
     const size = () => {
       const w = el.clientWidth,
@@ -240,6 +254,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
       composer.setSize(w, h);
       camera.aspect = w / h;
       camera.fov = w / h < 0.9 ? 46 : 34;
+      POSES = (w / h < 0.9 && rig.narrow) || rig.poses;
       camera.updateProjectionMatrix();
     };
     size();
@@ -325,7 +340,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
       // closing view: slide the picture so the machine sits on the right, beside the closing copy
       const w = el.clientWidth,
         h = el.clientHeight;
-      const s = w >= 768 ? Math.round(-0.2 * o * w) : 0;
+      const s = w >= 768 ? Math.round((rtl ? 0.2 : -0.2) * o * w) : 0;
       if (s !== side) {
         side = s;
         if (s) camera.setViewOffset(w, h, s, 0, w, h);
@@ -339,7 +354,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
 
       // turntable: slow spin on the overview, square-on otherwise; drag adds to it
       const spinOn = 1 - clamp(f * 2);
-      turntable.rotation.y = (still ? -0.35 : Math.sin(time * 0.25) * 0.5 * spinOn) * (1 - o) + (0.15 + Math.sin(time * 0.2) * 0.12) * o + dragX;
+      turntable.rotation.y = (still ? -0.35 * spin : Math.sin(time * 0.25) * 0.5 * spinOn * spin) * (1 - o) + (0.15 + Math.sin(time * 0.2) * 0.12) * o * spin + dragX;
 
       // per-chapter effects, each fading in around its chapter
       const near = (n: number) => clamp(1 - Math.abs(f - n) * 1.6);
@@ -351,7 +366,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
         pt.o.position.copy(pt.base).addScaledVector(pt.off, E);
         pt.o.position.y += Math.sin(time * 1.1 + pt.ph) * 0.045 * E;
       });
-      rig.update({ time, dt, f, e, outs });
+      rig.update({ time, dt, f, e, outs, o });
 
       // pins: only the active chapter's label shows
       anchors.forEach((a, n) => {
@@ -380,6 +395,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
 
     return () => {
       cancelAnimationFrame(raf);
+      rig.dispose?.();
       ro.disconnect();
       io.disconnect();
       el.removeEventListener("pointermove", onMove);
@@ -420,17 +436,20 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
           >
             {/* dot on the anchor, a leader line from its rim, and the label at the end of the line */}
             <span className="absolute -top-2 -left-2 block size-4 rounded-full border-2 border-[#c6f35c] bg-[#c6f35c]/30" />
-            <svg width="1" height="1" className="absolute top-0 left-0 overflow-visible group-data-[flip]:-scale-x-100" aria-hidden>
+            <svg width="1" height="1" className="absolute top-0 left-0 overflow-visible group-data-[flip]:-scale-x-100 max-md:hidden" aria-hidden>
               <path d="M5.7 -5.7 L46 -46 H64" fill="none" stroke="#c6f35c" strokeWidth="1.25" />
             </svg>
-            <span className="absolute top-[-46px] left-16 -translate-y-1/2 rounded-none border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur group-data-[flip]:right-16 group-data-[flip]:left-auto">
+            <span className="absolute top-[-46px] left-16 -translate-y-1/2 rounded-none border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur group-data-[flip]:right-16 group-data-[flip]:left-auto max-md:hidden">
               {ch.title[lang]}
             </span>
           </div>
         ))}
 
+        {/* the pivot stands on a pale concrete pad: shade the corner the copy sits in */}
+        {kind === "pivot" && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141a0d]/85 to-transparent" aria-hidden />}
+
         {/* chapter copy + big figure */}
-        <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pt-28 pb-10 md:pb-14">
+        <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pt-28 pb-10 md:pb-24">
           <div className="flex items-start justify-between gap-6">
             <span />
             <ol className="flex gap-1.5" aria-hidden>
@@ -446,7 +465,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
               <p className="mt-4 max-w-[440px] text-[16px] leading-[1.55] text-sand-50/85">{c.body[lang]}</p>
             </div>
             <div className="md:col-span-4 md:col-start-9 md:text-end">
-              <p className="text-[clamp(64px,8vw,132px)] leading-[0.85] font-medium tracking-[-0.05em] text-[#c6f35c]">{c.stat}</p>
+              <p className="text-[clamp(64px,8vw,132px)] leading-[0.85] font-medium tracking-[-0.05em] text-[#c6f35c]"><bdi dir="ltr">{c.stat}</bdi></p>
               <p className="mt-2 text-[15px] text-sand-50/85">{c.statLabel[lang]}</p>
             </div>
           </div>
@@ -461,7 +480,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
               {CH.slice(1).map((ch) => (
                 <li key={ch.key} className="flex items-baseline justify-between gap-6 border-t border-sand-50/20 py-3.5">
                   <span className="text-[16px] text-sand-50/85">{ch.title[lang]}</span>
-                  <span className="text-[20px] font-medium tracking-[-0.02em] text-[#c6f35c]">{ch.stat}</span>
+                  <span className="text-[20px] font-medium tracking-[-0.02em] text-[#c6f35c]"><bdi dir="ltr">{ch.stat}</bdi></span>
                 </li>
               ))}
             </ul>

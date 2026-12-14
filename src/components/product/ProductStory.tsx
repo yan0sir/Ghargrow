@@ -32,6 +32,12 @@ const ICONS = [
   <svg key="b" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M7 12h10" /></svg>,
   <svg key="l" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 5 10h4v5h6v-5h4l-7-7zM5 18h14v3H5z" /></svg>,
 ];
+/* the same three for irrigation: span, outlets, worldwide */
+const WATER_ICONS = [
+  <svg key="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6v12M21 6v12M3 12h18M7 8.5 3.5 12 7 15.5M17 8.5l3.5 3.5-3.5 3.5" /></svg>,
+  <svg key="d" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c4 5 6.5 8.2 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.3 2.5-6.5 6.5-11.5z" /></svg>,
+  <svg key="w" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18" /></svg>,
+];
 const val = (v: string | L, lang: Locale) => (typeof v === "string" ? v : v[lang]);
 
 export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale; d: Dict; related: Product[] }) {
@@ -42,10 +48,10 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
     diffSub: p.story?.diffSub[lang] ?? (ar ? "جرار CLAAS بقوة حصانية عالية وكابينة معلّقة بالكامل، بأرقام CLAAS الرسمية." : "A high-horsepower CLAAS tractor with a fully suspended cab. Official CLAAS figures."),
     howTitle: ar ? "كيف يعمل" : "How it works",
     howSub: ar ? "أربعة أنظمة تعمل معاً، من المحرك إلى الكابينة." : "Four systems working together, from the engine to the cab.",
-    builtTitle: ar ? "مصمم لكل أعمال الموسم." : "Built for the whole season.",
+    builtTitle: p.story?.builtTitle?.[lang] ?? (ar ? "مصمم لكل أعمال الموسم." : "Built for the whole season."),
     builtSub: p.story?.builtSub[lang] ?? (ar ? "من الحراثة والبذر إلى الكبس والنقل، يغطي جرار واحد كل مراحل الموسم. قوة المحرك الإضافية تظهر حين تشتد الحاجة إليها، والهيدروليك يشغّل أثقل المعدات، والكابينة المعلّقة تبقي السائق مرتاحاً في الأيام الطويلة." : "From tillage and drilling to baling and transport, one tractor covers every stage of the season. Extra engine power comes in when the work gets heavy, the hydraulics run the hungriest implements, and the suspended cab keeps the driver fresh through long days."),
     specTitle: ar ? "المواصفات." : "The numbers.",
-    closeTitle: ar ? "الموسم لا ينتظر." : "The season doesn't wait.",
+    closeTitle: p.story?.closeTitle?.[lang] ?? (ar ? "الموسم لا ينتظر." : "The season doesn't wait."),
     closeSub: p.story?.closeSub[lang] ?? (ar ? "تحدث مع فريقنا عن AXION المناسب لمزرعتك، وعن التسليم والتدريب والصيانة." : "Talk to our team about the right AXION for your farm, with delivery, training and service included."),
     faq: ar ? "أسئلة شائعة" : "Questions",
   };
@@ -85,12 +91,12 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
             {/* illustration: top lines up with the title, left edge with the third figure column */}
             <Image src={p.lineart ?? "/images/axion-lineart.webp"} alt={`${p.name} line drawing`} width={1200} height={820} className="h-auto max-h-[440px] w-full self-start object-contain mix-blend-multiply md:-mt-4" />
           </div>
-          <dl className="mt-10 grid gap-12 md:-mt-6 md:grid-cols-3 md:gap-10">
+          <dl className={`mt-10 grid gap-12 md:grid-cols-3 md:gap-10 ${p.category === "irrigation" ? "md:mt-14" : "md:-mt-6"}`}>
             {stats.slice(0, 3).map((s, i) => (
               <div key={s.value} className="max-w-[340px]">
-                <span aria-hidden className="block size-7" style={{ color: OLIVE }}>{ICONS[i % ICONS.length]}</span>
+                <span aria-hidden className="block size-7" style={{ color: OLIVE }}>{(p.category === "irrigation" ? WATER_ICONS : ICONS)[i % 3]}</span>
                 <dt className="mt-6 text-[clamp(26px,2.3vw,34px)] leading-[1.12] font-medium tracking-[-0.02em]" style={{ color: OLIVE }}>
-                  {s.value} {s.label[lang]}
+                  <bdi dir="ltr">{s.value}</bdi> {s.label[lang]}
                 </dt>
                 {s.note && <dd className="mt-4 text-[16px] leading-[1.55]" style={{ color: OLIVE }}>{s.note[lang]}</dd>}
               </div>
@@ -119,7 +125,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       )}
 
       {/* 3. Scroll-driven 3D explorer of the machine (its own model, see rigs.ts) */}
-      {rig && <MachineExplorer lang={lang} kind={rig} name={`CLAAS ${p.name}`} />}
+      {rig && <MachineExplorer lang={lang} kind={rig} name={p.brand === "claas" ? `CLAAS ${p.name}` : p.name} />}
 
       {/* 4. Features: pinned; scrolling slides the heading and the photo cards to the left */}
       <FeatureRail

@@ -6,7 +6,7 @@ import type { L } from "@/lib/i18n";
  *
  * Specs marked as coming from CLAAS were taken from the CLAAS 2024 product portfolio and
  * DOMINATOR 260 flyer in the Ghargrow media library. Values are "approximate" per CLAAS's own
- * disclaimer. Western / Arcusin products have no spec sheet in the library yet, so they show
+ * disclaimer. The Western Center Pivot follows Western's own leaflet; other Western / Arcusin products have no spec sheet in the library yet, so they show
  * features only. TODO(client): confirm local specification of each machine sold in Libya.
  */
 
@@ -168,7 +168,7 @@ export type Product = {
   /** line drawing shown beside the "difference" title */
   lineart?: string;
   /** per-machine story copy; the AXION wording is the fallback */
-  story?: { tagline: L; diffSub: L; heading: { en: string[]; ar: string[] }; builtSub: L; closeSub: L; noun: L };
+  story?: { tagline: L; diffSub: L; heading: { en: string[]; ar: string[] }; builtTitle?: L; builtSub: L; closeTitle?: L; closeSub: L; noun: L };
 };
 
 const claas = (path: string) => `https://www.claas.com/caas/v1/media/${path}`;
@@ -844,21 +844,78 @@ export const products: Product[] = [
     name: "Western Center Pivot",
     type: { en: "Centre pivot", ar: "ري محوري مركزي" },
     summary: {
-      en: "A self-propelled irrigation system that waters a full circle with even, efficient application — the green circles you see from the air.",
-      ar: "نظام ري ذاتي الحركة يروي دائرة كاملة بتوزيع متساوٍ وكفاءة عالية — الدوائر الخضراء التي تراها من الجو.",
+      en: "The Western CP600. A self-propelled pivot that waters a full circle evenly and at low pressure, with spans up to 62 m and an iControl panel you can run from your phone.",
+      ar: "نظام Western CP600. ري محوري ذاتي الحركة يروي دائرة كاملة بالتساوي وبضغط منخفض، بامتدادات حتى 62 م ولوحة iControl يمكنك تشغيلها من هاتفك.",
     },
     image: m("img/pivot-sunrise.webp"),
     card: m("img/og-p-pivot-center.webp"),
     gallery: [m("img/pivot-sunrise.webp"), m("img/pivot-spray.webp"), m("img/pivot-wheel.webp"), m("img/pivot-circles.webp")],
     video: m("video/pivot-sunset.mp4"),
     flagship: true,
-    keySpec: { en: "Full-circle irrigation", ar: "ري دائري كامل" },
+    keySpec: { en: "Spans up to 62 m · iControl", ar: "امتدادات حتى 62 م · iControl" },
+    lineart: "/images/pivot-lineart.webp",
+    story: {
+      tagline: { en: "Rain, on your schedule.", ar: "مطر في الموعد الذي تختاره." },
+      diffSub: { en: "Built by Western to ISO 9001, then designed, installed and serviced by Ghargrow. Official Western figures.", ar: "من تصنيع Western وفق معيار ISO 9001، ومن تصميم وتركيب وصيانة غرغار، بأرقام Western الرسمية." },
+      heading: { en: ["One pivot,", "six reasons", "the circle", "stays green"], ar: ["محور واحد،", "ستة أسباب", "تُبقي الدائرة", "خضراء"] },
+      builtTitle: { en: "Built for every crop in the circle.", ar: "مصمم لكل محصول داخل الدائرة." },
+      builtSub: { en: "From sowing to the last cut, the same machine feeds cereals, forage and row crops. The sprinkler package is matched to your soil and crop, the speed sets how much water goes down, and the spans clear tall crops with room to spare.", ar: "من البذر حتى آخر حشّة، تروي الآلة نفسها الحبوب والأعلاف والمحاصيل الصفّية. تُختار حزمة الرشاشات حسب تربتك ومحصولك، وتحدد السرعة كمية المياه، وترتفع الامتدادات فوق المحاصيل العالية بمسافة مريحة." },
+      closeTitle: { en: "Put a green circle on your land.", ar: "ارسم دائرة خضراء على أرضك." },
+      closeSub: { en: "Tell us your field size and water source. We design the pivot around them, then deliver, install and service it.", ar: "أخبرنا بمساحة حقلك ومصدر المياه، ونصمم المحور بما يناسبهما، ثم نورّده ونركّبه ونتولى صيانته." },
+      noun: { en: "centre pivot.", ar: "محور واحد." },
+    },
+    stats: [
+      { value: "62 m", label: { en: "longest span", ar: "أطول امتداد" }, note: { en: "Five span lengths from 38.38 m, so towers land where your field needs them.", ar: "خمسة أطوال تبدأ من 38.38 م، لتقف الأبراج حيث يحتاجها حقلك." } },
+      { value: "1.48 m", label: { en: "between water outlets", ar: "بين مخارج المياه" }, note: { en: "Close, regular spacing for an even depth of water along the whole pivot.", ar: "مسافات قريبة ومنتظمة لعمق ري متساوٍ على طول المحور." } },
+      { value: "25,000+", label: { en: "Western systems sold", ar: "نظام Western مُباع" }, note: { en: "At work in more than 80 countries.", ar: "تعمل في أكثر من 80 دولة." } },
+    ],
+    statement: {
+      en: "A machine that walks the field by itself, day and night, and leaves the same depth of water behind it at every step.",
+      ar: "آلة تسير في الحقل وحدها ليلاً ونهاراً، وتترك خلفها عمق المياه نفسه في كل خطوة.",
+    },
+    statementBody: [
+      { en: "Water rises through the pivot point, runs along galvanised spans and drops through regulated sprinklers just above the crop. Each tower has its own motor, and ball-and-socket joints let the spans flex over uneven ground.", ar: "ترتفع المياه عبر نقطة المحور، وتجري في امتدادات مجلفنة، ثم تنزل من رشاشات بضغط منظّم فوق المحصول مباشرة. لكل برج محركه الخاص، وتسمح الوصلات الكروية للامتدادات بالانثناء فوق الأرض غير المستوية." },
+      { en: "We supply the irrigation chart for your field with the machine, so you know which speed puts down which depth.", ar: "نزوّدك مع الآلة بجدول الري الخاص بحقلك، لتعرف أي سرعة تعطي أي عمق من المياه." },
+    ],
+    features: [
+      { key: "sprinklers", title: { en: "Even water at low pressure", ar: "ري متساوٍ بضغط منخفض" }, body: { en: "Sprinklers work at low pressure along the entire pivot, which cuts pumping costs. Pressure regulators keep the flow constant.", ar: "تعمل الرشاشات بضغط منخفض على طول المحور، ما يخفض تكلفة الضخ. وتحافظ منظمات الضغط على ثبات التدفق." }, image: m("img/pivot-nozzles.webp") },
+      { key: "panel", title: { en: "A panel anyone can read", ar: "لوحة سهلة للجميع" }, body: { en: "The iControl panel sits in a stainless steel enclosure and keeps starting, stopping and speed simple.", ar: "لوحة iControl داخل صندوق من الفولاذ المقاوم للصدأ، تجعل التشغيل والإيقاف وضبط السرعة أمراً بسيطاً." }, image: m("img/icontrol-field.webp") },
+      { key: "remote", title: { en: "Run it from your phone", ar: "شغّله من هاتفك" }, body: { en: "iControlRemote shows pressure, speed, angle and running hours over GSM. Check the pivot without driving out to it.", ar: "يعرض iControlRemote الضغط والسرعة والزاوية وساعات التشغيل عبر شبكة GSM، لتتابع المحور دون الذهاب إليه." }, image: m("img/icontrol-sunset.webp") },
+      { key: "drive", title: { en: "A drive train made for soft ground", ar: "نظام حركة للأرض الرخوة" }, body: { en: "Motor, gearbox, coupler, shaft and wheels are matched to deliver the torque your soil and tyres demand.", ar: "المحرك وعلبة التروس والوصلة والعمود والعجلات متوافقة لتقديم العزم الذي تتطلبه تربتك وإطاراتك." }, image: m("img/pivot-wheel.webp") },
+      { key: "pipe", title: { en: "Galvanised to last", ar: "جلفنة تدوم" }, body: { en: "Hot-galvanised pipe is guaranteed by Western for 15,000 irrigation hours without corrosion problems. Lined Permapipe is an option for harsh water.", ar: "تضمن Western الأنابيب المجلفنة بالغمس الساخن لمدة 15,000 ساعة ري دون مشاكل تآكل. وتتوفر أنابيب Permapipe المبطنة للمياه القاسية." }, image: m("img/pivot-spray.webp") },
+      { key: "tower", title: { en: "Put up by our own team", ar: "من تركيب فريقنا" }, body: { en: "Reinforced legs with four cross-ties and a diagonal brace carry each tower. Ghargrow technicians assemble, align and maintain it.", ar: "أرجل مقواة بأربع عوارض ودعامة قطرية تحمل كل برج. ويتولى فنيو غرغار التجميع والمحاذاة والصيانة." }, image: m("gallery/10.webp") },
+    ],
+    storyPhotos: {
+      hero: m("img/pivot-sunrise.webp"),
+      wide: m("img/pivot-spray-2.webp"),
+      specs: m("img/pivot-pink.webp"),
+      statement: m("img/pivot-circles.webp"),
+    },
+    apps: [
+      { title: { en: "Wheat & barley", ar: "القمح والشعير" }, stat: "wheat", body: { en: "Light, frequent passes from sowing to grain fill.", ar: "مرات ري خفيفة ومتكررة من البذر حتى امتلاء الحبة." }, image: m("gallery/02.webp") },
+      { title: { en: "Alfalfa", ar: "البرسيم" }, stat: "alfalfa", body: { en: "Water again soon after every cut, for the next one.", ar: "ري سريع بعد كل حشّة استعداداً للحشّة التالية." }, image: m("img/baler-pivot-3.webp") },
+      { title: { en: "Maize", ar: "الذرة" }, stat: "maize", body: { en: "High spans that clear a tall, thirsty crop.", ar: "امتدادات مرتفعة فوق محصول طويل كثير الاحتياج للمياه." }, image: m("gallery/07.webp") },
+      { title: { en: "Row crops", ar: "المحاصيل الصفّية" }, stat: "rows", body: { en: "Gentle drops close to the leaf, with less lost to wind.", ar: "قطرات لطيفة قريبة من الأوراق، بفاقد أقل في الهواء." }, image: m("gallery/03.webp") },
+    ],
     specs: [
-      { label: { en: "Coverage", ar: "التغطية" }, value: { en: "Full or part circle", ar: "دائرة كاملة أو جزئية" } },
-      { label: { en: "Control", ar: "التحكم" }, value: "iControl / iControl Remote" },
-      { label: { en: "Structure", ar: "الهيكل" }, value: { en: "Galvanised steel spans and towers", ar: "أبراج وامتدادات من الفولاذ المجلفن" } },
-      { label: { en: "Options", ar: "الخيارات" }, value: { en: "End gun, sprinkler packages, pressure regulators", ar: "مدفع طرفي، حزم رشاشات، منظمات ضغط" } },
-      { label: { en: "Service", ar: "الخدمة" }, value: { en: "Design, installation and maintenance by Ghargrow", ar: "التصميم والتركيب والصيانة من غرغار" } },
+      { label: { en: "Model", ar: "الطراز" }, value: "Western CP600" },
+      { label: { en: "Span lengths", ar: "أطوال الامتدادات" }, value: "38.38 / 44.22 / 50.17 / 56.11 / 62.05 m" },
+      { label: { en: "Pipe diameter", ar: "قطر الأنبوب" }, value: "127 / 168.3 / 219.1 mm" },
+      { label: { en: "Overhang", ar: "الذراع الطرفي" }, value: { en: "1.8 to 25.6 m", ar: "من 1.8 إلى 25.6 م" } },
+      { label: { en: "Outlet spacing", ar: "المسافة بين المخارج" }, value: "1.48 m" },
+      { label: { en: "Standard profile", ar: "الارتفاع القياسي" }, value: { en: "2.9 m (low and high available)", ar: "2.9 م (يتوفر منخفض ومرتفع)" } },
+      { label: { en: "Motor efficiency", ar: "كفاءة المحرك" }, value: "95%" },
+      { label: { en: "Structure", ar: "الهيكل" }, value: { en: "Hot-galvanised steel, stainless swivel elbow", ar: "فولاذ مجلفن بالغمس الساخن، كوع دوّار مقاوم للصدأ" } },
+      { label: { en: "Span joints", ar: "وصلات الامتدادات" }, value: { en: "Ball and socket", ar: "كروية" } },
+      { label: { en: "Control", ar: "التحكم" }, value: "iControl / iControlRemote" },
+      { label: { en: "Options", ar: "الخيارات" }, value: { en: "End gun, booster pump, towable, Permapipe, fertigation", ar: "مدفع طرفي، مضخة تقوية، قابل للقطر، Permapipe، تسميد بالري" } },
+    ],
+    specsSource: { en: "Source: Western Center Pivot leaflet (CPV-ENG-18). Local specification may vary.", ar: "المصدر: نشرة Western Center Pivot (CPV-ENG-18). قد تختلف المواصفات المحلية." },
+    faq: [
+      { q: { en: "How big a field can one pivot cover?", ar: "ما المساحة التي يغطيها محور واحد؟" }, a: { en: "It depends on how many spans we join and how much water you have. For fields up to about 30 hectares, Western also makes a lighter Small Field pivot. Send us your field size and we'll work out the layout.", ar: "يعتمد ذلك على عدد الامتدادات وكمية المياه المتاحة. وللحقول حتى نحو 30 هكتاراً، تنتج Western أيضاً محوراً أخف للحقول الصغيرة. أرسل لنا مساحة حقلك ونصمم التوزيع المناسب." } },
+      { q: { en: "Does it need a full circle?", ar: "هل يحتاج إلى دائرة كاملة؟" }, a: { en: "No. The panel can run it forwards and in reverse, so it can also water part of a circle beside a road or building.", ar: "لا. يمكن للوحة تشغيله للأمام والخلف، فيروي أيضاً جزءاً من الدائرة بجوار طريق أو مبنى." } },
+      { q: { en: "Will it work with salty or hard water?", ar: "هل يعمل مع المياه المالحة أو العسرة؟" }, a: { en: "Standard spans are hot-galvanised. For corrosive water, choose Permapipe: galvanised pipe with a polyethylene lining that keeps the water off the steel. A water test tells us which you need.", ar: "الامتدادات القياسية مجلفنة بالغمس الساخن. وللمياه المسببة للتآكل اختر Permapipe، وهي أنابيب مجلفنة ببطانة من البولي إيثيلين تعزل المياه عن الفولاذ. ويحدد تحليل المياه ما تحتاجه." } },
+      { q: { en: "Who installs and services it?", ar: "من يتولى التركيب والصيانة؟" }, a: { en: "Ghargrow does, from design to handover, with training for your operators and spare parts from our branches in Benghazi, Sabha and Jalu.", ar: "غرغار، من التصميم حتى التسليم، مع تدريب المشغلين وقطع الغيار من فروعنا في بنغازي وسبها وجالو." } },
     ],
     highlights: [
       {

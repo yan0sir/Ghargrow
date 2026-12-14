@@ -1,5 +1,5 @@
 /** which 3D explorer rig each product page uses (kept apart from rigs.ts so server code doesn't pull in three.js) */
-export type RigKind = "axion" | "arion" | "disco" | "liner" | "quadrant" | "markant" | "dominator";
+export type RigKind = "axion" | "arion" | "disco" | "liner" | "quadrant" | "markant" | "dominator" | "pivot";
 
 export const RIG_BY_SLUG: Record<string, RigKind> = {
   "claas-axion-820": "axion",
@@ -9,4 +9,5 @@ export const RIG_BY_SLUG: Record<string, RigKind> = {
   "claas-quadrant-5200-evo": "quadrant",
   "claas-markant-650": "markant",
   "claas-dominator-260": "dominator",
+  "western-center-pivot": "pivot",
 };
