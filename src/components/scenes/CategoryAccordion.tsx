@@ -14,71 +14,88 @@ const LEAD: Record<string, string> = {
   "bale-handling": "arcusin-autostack-xp",
   "seeds-fertilizers": "alfalfa-seeds",
 };
-const AUTO = 7000;
+const STEP = 0.8; // scroll per category, in screen heights
 
 /**
  * Product categories as an accordion (after the "core categories" block on registix.com): the category names
  * on one side, the open one shows its description; beside it a square stage where that category's machine turns
- * on its turntable. A new category slides up from below while the old one leaves upwards. It moves on by itself
- * every few seconds while on screen, until someone picks a category or uses the arrows.
+ * on its turntable. The section is one screen tall and pinned: scrolling moves to the next category, which slides
+ * up from below while the old one leaves upwards. Picking a category scrolls to its place.
  */
 export function CategoryAccordion() {
-  const { lang, d } = useSite();
+  const { lang, d, lenis } = useSite();
   const root = useRef<HTMLElement>(null);
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
   const [on, setOn] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
-  const [auto, setAuto] = useState(true);
   const [seen, setSeen] = useState(false);
   const n = categories.length;
+  const onRef = useRef(0);
 
-  const go = (i: number, user = false) => {
-    const k = (i + n) % n;
-    if (user) setAuto(false);
-    if (k === on) return;
-    setPrev(on);
-    setOn(k);
-  };
-
+  // the scroll position picks the category
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
-    io.observe(root.current!);
-    return () => io.disconnect();
-  }, []);
+    const el = root.current!;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      setSeen(r.top < innerHeight && r.bottom > 0);
+      const k = Math.max(0, Math.min(n - 1, Math.floor(-r.top / (innerHeight * STEP) + 0.5)));
+      if (k !== onRef.current) {
+        setPrev(onRef.current);
+        onRef.current = k;
+        setOn(k);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [n]);
+
+  const go = (i: number) => {
+    const top = root.current!.getBoundingClientRect().top + scrollY + i * innerHeight * STEP;
+    const l = lenis.current;
+    if (l) l.scrollTo(top, { duration: 1.1, force: true });
+    else window.scrollTo({ top, behavior: "smooth" });
+  };
 
   useEffect(() => {
     vids.current.forEach((v, i) => {
       if (!v) return;
-      if (seen && (i === on || i === prev)) v.play().catch(() => {});
+      if (seen && i === on) v.play().catch(() => {});
       else v.pause();
     });
-    if (!seen || !auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => go(on + 1), AUTO);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [on, prev, seen, auto]);
+  }, [on, seen]);
 
   const slot = (i: number) =>
     i === on ? "translate-y-0 z-10" : i === prev ? "-translate-y-[120%] z-0" : "translate-y-[120%] z-0 transition-none!";
 
   return (
-    <section ref={root} className="bg-sand-50">
-      <div className="wrap section-y">
-        <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-0">
+    <section ref={root} className="relative bg-sand-50" style={{ height: `calc(100svh + ${(n - 1) * STEP * 100}svh)` }}>
+      <div className="wrap sticky top-0 flex h-svh flex-col pt-[88px] pb-5 md:pb-[4svh]">
+        <div className="grid min-h-0 flex-1 content-start gap-5 md:grid-cols-[1fr_1.4fr] md:content-stretch md:gap-0">
           {/* the categories */}
-          <div className="order-2 flex flex-col justify-center md:order-none md:pe-[clamp(24px,4vw,64px)]">
-            <h2 className="h2 mb-10 hidden md:block">{d.products.title}</h2>
+          <div className="order-2 flex min-h-0 flex-col justify-center md:order-none md:pe-[clamp(24px,4vw,64px)]">
+            <h2 className="h2 mb-8 hidden md:block">{d.products.title}</h2>
             <nav aria-label={d.products.title} className="flex flex-col">
               {categories.map((c, i) => {
                 const open = i === on;
                 return (
-                  <div key={c.slug} className="border-b border-ink-900/10 py-4 first:pt-0">
+                  <div key={c.slug} className="border-b border-ink-900/10 py-2.5 first:pt-0 md:py-4">
                     <button
                       type="button"
                       id={`cat-tab-${i}`}
                       aria-expanded={open}
                       aria-controls={`cat-panel-${i}`}
-                      onClick={() => go(i, true)}
+                      onClick={() => go(i)}
                       className={`h3 w-full cursor-pointer text-start transition-opacity duration-300 ${open ? "text-ink-900 opacity-100" : "text-ink-900 opacity-25 hover:opacity-60"}`}
                     >
                       {c.title[lang]}
@@ -90,11 +107,11 @@ export function CategoryAccordion() {
                       className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.625,.05,0,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                     >
                       <div className="overflow-hidden">
-                        <p className="max-w-md pt-3 text-[15px] leading-relaxed text-ink-700">{c.intro[lang]}</p>
+                        <p className="max-w-md pt-2 text-[14px] leading-relaxed text-ink-700 md:pt-3 md:text-[15px]">{c.intro[lang]}</p>
                         <Link
                           href={href(`/products/${c.slug}`, lang)}
                           tabIndex={open ? 0 : -1}
-                          className="group mt-5 inline-flex h-11 items-center gap-3 border border-ink-900/80 px-5 text-[14px] font-medium text-ink-900 transition-colors hover:bg-ink-900 hover:text-white"
+                          className="group mt-3 inline-flex h-10 md:mt-5 md:h-11 items-center gap-3 border border-ink-900/80 px-5 text-[14px] font-medium text-ink-900 transition-colors hover:bg-ink-900 hover:text-white"
                         >
                           {d.cta.explore}
                           <IconArrow className="size-4 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
@@ -108,9 +125,9 @@ export function CategoryAccordion() {
           </div>
 
           {/* the stage */}
-          <div className="relative order-1 md:order-none">
-            <h2 className="h2 mb-6 md:hidden">{d.products.title}</h2>
-            <div className="relative aspect-square w-full border border-ink-900/15 bg-white">
+          <div className="relative order-1 flex min-h-0 flex-col md:order-none md:items-end md:justify-center">
+            <h2 className="h2 mb-4 md:hidden">{d.products.title}</h2>
+            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-white md:mx-0 md:w-[min(100%,calc(100svh-88px-4svh-24px))]">
               <div className="absolute inset-0 overflow-hidden">
                 {categories.map((c, i) => {
                   const slug = LEAD[c.slug];
@@ -127,7 +144,7 @@ export function CategoryAccordion() {
                         playsInline
                         preload={i === 0 ? "auto" : "metadata"}
                         aria-label={c.title[lang]}
-                        className="absolute inset-x-0 top-0 h-[80%] w-full object-contain"
+                        className="absolute inset-[14%] size-[72%] object-contain"
                       />
                     </div>
                   );
@@ -138,7 +155,7 @@ export function CategoryAccordion() {
                 <span key={p} aria-hidden className={`absolute z-20 size-3 bg-green-700 ${p}`} />
               ))}
               {/* what's in it */}
-              <ul key={on} className="absolute start-5 bottom-5 z-20 flex max-w-[calc(100%-140px)] animate-[fade_.45s_ease] flex-wrap gap-x-4 gap-y-1 font-mono text-[12px] text-ink-700 md:start-8 md:bottom-8 md:max-w-[calc(100%-180px)] md:text-[13px]">
+              <ul key={on} className="absolute inset-x-4 bottom-3 z-20 flex animate-[fade_.45s_ease] flex-wrap justify-center gap-x-4 gap-y-0.5 font-mono text-[11px] text-ink-700 md:inset-x-8 md:bottom-6 md:text-[13px]">
                 {products
                   .filter((p) => p.category === categories[on].slug)
                   .map((p) => (
@@ -149,20 +166,6 @@ export function CategoryAccordion() {
                     </li>
                   ))}
               </ul>
-              {/* arrows */}
-              <div className="absolute end-5 bottom-5 z-20 flex md:end-8 md:bottom-8">
-                {[-1, 1].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-label={s < 0 ? "Previous" : "Next"}
-                    onClick={() => go(on + s, true)}
-                    className="-ms-px grid size-11 cursor-pointer place-items-center border border-ink-900/20 text-ink-900 transition-colors hover:z-10 hover:border-ink-900 md:size-12"
-                  >
-                    <IconArrow className={`size-4 ${s < 0 ? "rotate-180" : ""} rtl:-scale-x-100`} />
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>

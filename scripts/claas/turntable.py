@@ -67,6 +67,36 @@ cam.location = t + V((0, -math.cos(e), math.sin(e))) * d
 cam.rotation_euler = (t - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam.data.clip_end = d * 4
 
+# auto-framing (TT_AUTO, default on): every angle of the turn must fit, centred in the frame
+if globals().get("TT_AUTO", True):
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    sc.render.resolution_x = sc.render.resolution_y = 100
+    pts = []
+    for o in new:
+        if o.type == "MESH" and not o.hide_render:
+            pts += [o.matrix_world @ V(c) for c in o.bound_box]
+    rel = [p - V((ctr.x, ctr.y, 0)) for p in pts]
+    turn = []
+    for k in range(36):
+        a = 2 * math.pi * k / 36
+        ca, sa = math.cos(a), math.sin(a)
+        turn += [V((ctr.x + q.x * ca - q.y * sa, ctr.y + q.x * sa + q.y * ca, q.z)) for q in rel]
+    fill = globals().get("TT_FILL", 0.86)
+    for _ in range(6):
+        bpy.context.view_layer.update()
+        pr = [w2c(sc, cam, p) for p in turn]
+        x0, x1 = min(p.x for p in pr), max(p.x for p in pr)
+        y0, y1 = min(p.y for p in pr), max(p.y for p in pr)
+        ext = max(x1 - x0, y1 - y0)
+        q = cam.matrix_world.to_quaternion()
+        right, upv = q @ V((1, 0, 0)), q @ V((0, 1, 0))
+        span = 2 * d * math.tan(fov / 2)
+        t = t + right * ((x0 + x1) / 2 - 0.5) * span + upv * ((y0 + y1) / 2 - 0.5) * span
+        d *= ext / fill
+        cam.location = t + V((0, -math.cos(e), math.sin(e))) * d
+        cam.rotation_euler = (t - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.clip_end = d * 4
+
 # ground that is white where lit, grey in shadow
 bpy.ops.mesh.primitive_plane_add(size=rad * 40, location=(ctr.x, ctr.y, lo.z))
 g = bpy.context.active_object
