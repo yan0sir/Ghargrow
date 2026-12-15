@@ -44,6 +44,12 @@ const COPY = {
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+type Box = { x: number; y: number; w: number; h: number };
+const lerpBox = (a: Box, b: Box, t: number): Box => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
+/** camera that sees the pivot (arm at rest along +x) the way the last gallery photo does; fitted to the photo's
+ *  pivot point, last tower and overhang end, so the 3D view lines up with it when it fades in over the photo */
+const PHOTO_CAM = { azi: 0.89, el: 0.77, dist: 31.1, x: 26.8, z: -1.47, fov: 55.5 };
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export function FarmStory() {
@@ -69,7 +75,13 @@ export function FarmStory() {
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    el.appendChild(renderer.domElement);
+    renderer.autoClear = false;
+    // the canvas covers the whole stage; the model is drawn only inside a window (the holder square, or the photo
+    // frame while the gallery hands over) and the camera's view offset puts it where that window is
+    const stageEl = rootEl.querySelector("[data-stage]") as HTMLElement;
+    const canvas = renderer.domElement;
+    canvas.className = "pointer-events-none absolute inset-0 size-full";
+    stageEl.prepend(canvas);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 1, 1000);
@@ -135,30 +147,29 @@ export function FarmStory() {
     let sp = progress;
     const prev = rootEl.previousElementSibling as HTMLElement | null;
     const joined = !lite && !!prev?.matches("[data-pg]:not([data-still])") && window.matchMedia("(min-width: 768px)").matches;
-    const REVEAL = joined ? 0.18 : 0;
+    const REVEAL = joined ? 0.24 : 0; // the view flies from the photo frame down into the stage
     const EXIT = 0.2; // last stretch: one final pivot sweep erases the field behind the arm, then the stage turns sand
-    const stageEl = rootEl.querySelector("[data-stage]") as HTMLElement;
     const content = Array.from(stageEl.querySelectorAll<HTMLElement>("h2"));
-    let exitX = 0;
+    let exitX = 0,
+      fly = joined ? 0 : 1;
+    const photo = joined ? prev!.querySelector<HTMLElement>("[data-pg-track] li:last-child") : null;
+    const title = stageEl.querySelector("h2") as HTMLElement;
     if (joined) {
       rootEl.style.marginTop = "-100svh";
       rootEl.style.background = "linear-gradient(transparent 100svh, #f1f5f8 100svh)";
-      stageEl.style.clipPath = "inset(50% 0 50% 0)";
+      stageEl.style.backgroundColor = "transparent";
+      prev!.dataset.handoff = "";
     }
     const st = lite
       ? null
       : ScrollTrigger.create({
           trigger: rootEl,
           start: "top top",
-          end: joined ? "+=420%" : "+=370%",
+          end: joined ? "+=460%" : "+=370%",
           pin: stageEl,
           scrub: true,
           onUpdate: (s) => {
-            if (joined) {
-              const k = clamp(s.progress / REVEAL);
-              const c = 50 * (1 - k) ** 3;
-              stageEl.style.clipPath = k >= 1 ? "" : `inset(${c}% 0 ${c}% 0)`;
-            }
+            if (joined) fly = clamp(s.progress / REVEAL);
             progress = clamp((s.progress - REVEAL) / (1 - REVEAL - EXIT));
             const x = clamp((s.progress - (1 - EXIT)) / EXIT);
             exitX = x;
@@ -166,22 +177,28 @@ export function FarmStory() {
             const tint = ease(clamp((x - 0.75) / 0.25));
             const from = [0xf1, 0xf5, 0xf8],
               to = [0xf1, 0xee, 0xe9];
-            stageEl.style.backgroundColor = `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * tint)).join(",")})`;
+            stageEl.style.backgroundColor = fly < 1 ? "transparent" : `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * tint)).join(",")})`;
             content.forEach((c) => (c.style.opacity = x > 0 ? String(1 - clamp((x - 0.55) / 0.4)) : ""));
           },
         });
 
+    // the holder square, in stage coordinates
+    let W = 1,
+      H = 1,
+      hb: Box = { x: 0, y: 0, w: 1, h: 1 };
     const resize = () => {
-      const w = el.clientWidth,
-        h = el.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      W = stageEl.clientWidth;
+      H = stageEl.clientHeight;
+      if (!W || !H) return;
+      renderer.setSize(W, H, false);
+      const a = el.getBoundingClientRect(),
+        b = stageEl.getBoundingClientRect();
+      hb = { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(el);
+    ro.observe(stageEl);
 
     const texts = Array.from(rootEl.querySelectorAll<HTMLElement>("[data-step]"));
     const mtx = new THREE.Matrix4();
@@ -196,6 +213,41 @@ export function FarmStory() {
       sp += (progress - sp) * (1 - Math.pow(0.86, (dt * 1000) / 16.7));
       if (Math.abs(progress - sp) < 0.0002) sp = progress;
       const p = sp;
+
+      /* hand-over from the gallery: before the pin the canvas is held to the screen and fades in over the photo
+         frame (same viewpoint); once pinned it flies from the frame down into the holder while the camera pulls back */
+      let view = hb,
+        win = hb,
+        fade = 1,
+        fl = 1;
+      if (joined && photo) {
+        const top = rootEl.getBoundingClientRect().top;
+        const pre = top > 0.5;
+        fl = pre ? 0 : fly;
+        // (the pin puts a transform on the stage, so position: fixed would not work: shift it up to the screen top)
+        canvas.style.transform = pre ? `translate3d(0, ${-top}px, 0)` : "";
+        stageEl.style.overflow = pre ? "visible" : "";
+        fade = pre ? ease(clamp(parseFloat(prev!.style.getPropertyValue("--pg-close") || "0") / 0.7)) : 1;
+        if (fl < 1) {
+          // the frame where it stood when the pin began (the gallery scrolls away under the pinned stage)
+          const r = photo.getBoundingClientRect();
+          const dy = pre || !st ? 0 : Math.max(0, window.scrollY - st.start);
+          const frame = { x: r.left, y: r.top + dy, w: r.width, h: r.height };
+          // the photo fills its frame (object-cover): the camera frames the photo's full extent
+          const img = photo.querySelector("img");
+          const A = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 1238 / 800;
+          const cw = frame.w / frame.h > A ? frame.w : frame.h * A,
+            ch = cw / A;
+          const cover = { x: frame.x + (frame.w - cw) / 2, y: frame.y + (frame.h - ch) / 2, w: cw, h: ch };
+          const e = ease(fl);
+          view = lerpBox(cover, hb, e);
+          win = lerpBox(frame, hb, e);
+        }
+        canvas.style.opacity = fade < 1 ? String(fade) : "";
+        if (exitX === 0) title.style.opacity = fl < 1 ? String(clamp((fl - 0.5) / 0.5)) : "";
+      }
+      // the field starts green like the photo and dries to sand as the view lands
+      const lush0 = joined ? 1 - ease(clamp((fl - 0.15) / 0.75)) : 0;
       const water = clamp(p / STAGES[0][1]);
       const grow = clamp((p - STAGES[1][0]) / (STAGES[1][1] - STAGES[1][0]));
       const gold = clamp((p - STAGES[2][0]) / (STAGES[2][1] - STAGES[2][0]));
@@ -216,15 +268,16 @@ export function FarmStory() {
       pv.arm.rotation.y = -theta;
       pv.wheels.forEach((w) => (w.rotation.x = (theta * 38.4) / 0.6));
       const spray = pv.spray.material as THREE.ShaderMaterial;
-      const sprayOn = clamp(water * 8) * (1 - clamp((p - STAGES[3][0]) * 30));
+      const sprayOn = Math.max(lush0, clamp(water * 8) * (1 - clamp((p - STAGES[3][0]) * 30)));
       spray.uniforms.uTime.value = time;
       spray.uniforms.uOn.value = sprayOn;
       spray.uniforms.uPx.value = renderer.getPixelRatio() * (el.clientHeight / 900);
       pv.mist.opacity = sprayOn * 0.09;
       pv.mist.visible = sprayOn > 0.01;
 
-      fieldMat.uniforms.uSweep.value = p < STAGES[1][0] ? ease(water) * Math.PI * 2 : 7;
-      fieldMat.uniforms.uGreen.value = clamp(grow / 0.6);
+      fieldMat.uniforms.uSweep.value = lush0 > 0 ? 7 : p < STAGES[1][0] ? ease(water) * Math.PI * 2 : 7;
+      fieldMat.uniforms.uAlpha.value = lush0 > 0 ? lush0 : 1;
+      fieldMat.uniforms.uGreen.value = Math.max(lush0, clamp(grow / 0.6));
       fieldMat.uniforms.uGold.value = gold;
       fieldMat.uniforms.uCut.value = cut;
       wheat.visible = p >= STAGES[1][0];
@@ -234,7 +287,7 @@ export function FarmStory() {
       wheatMat.uniforms.uTime.value = time;
       // brighter green while it grows, fading to gold as it ripens
       const lush = grow * (1 - gold) * 0.75;
-      fieldMat.uniforms.uLush.value = lush;
+      fieldMat.uniforms.uLush.value = Math.max(lush, lush0 * 0.6);
       wheatMat.uniforms.uLush.value = lush;
 
       /* combine + cart: drive in, then spiral to the centre, dropping bales */
@@ -264,24 +317,36 @@ export function FarmStory() {
       });
       bales.instanceMatrix.needsUpdate = true;
 
-      /* camera: a slow orbit high over the circle */
-      const azi = 0.9 + p * 0.8;
-      const dist = mobile ? 200 : 175;
-      camera.position.set(Math.cos(azi) * Math.cos(0.72) * dist, Math.sin(0.72) * dist, Math.sin(azi) * Math.cos(0.72) * dist);
-      camera.lookAt(0, 0, 0);
+      /* camera: a slow orbit high over the circle (pulled in to the photo's viewpoint during the hand-over) */
+      const e = ease(fl);
+      const azi = lerp(PHOTO_CAM.azi, 0.9 + p * 0.8, e),
+        elv = lerp(PHOTO_CAM.el, 0.72, e);
+      const dist = Math.exp(lerp(Math.log(PHOTO_CAM.dist), Math.log(mobile ? 200 : 175), e));
+      const cx = lerp(PHOTO_CAM.x, 0, e),
+        cz = lerp(PHOTO_CAM.z, 0, e);
+      camera.position.set(cx + Math.cos(azi) * Math.cos(elv) * dist, Math.sin(elv) * dist, cz + Math.sin(azi) * Math.cos(elv) * dist);
+      camera.lookAt(cx, 0, cz);
+      camera.fov = lerp(PHOTO_CAM.fov, 30, e);
+      camera.aspect = view.w / view.h;
+      camera.setViewOffset(view.w, view.h, -view.x, -view.y, W, H);
       wheatMat.uniforms.uSun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
 
       /* the stage's text shows only while that stage plays */
       texts.forEach((tx, i) => {
         const [a, b] = STAGES[i];
         const on = clamp((p - a + 0.02) / 0.04) * (i === 3 ? 1 : 1 - clamp((p - b + 0.02) / 0.04));
-        tx.style.opacity = String(on * (1 - exitX));
+        tx.style.opacity = String(on * (1 - exitX) * (fl < 1 ? 0 : 1));
         tx.style.transform = `translate3d(0, ${(1 - on) * 24}px, 0)`;
         tx.style.visibility = on > 0.01 ? "visible" : "hidden";
       });
 
-      if (gone) renderer.clear();
-      else renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+      renderer.clear();
+      if (!gone && fade > 0) {
+        renderer.setScissorTest(true);
+        renderer.setScissor(win.x, H - win.y - win.h, win.w, win.h);
+        renderer.render(scene, camera);
+      }
       raf = requestAnimationFrame(tick);
     };
     tick();
@@ -291,7 +356,8 @@ export function FarmStory() {
       for (const m of [pv, comb, cart]) m.dispose();
       ro.disconnect();
       st?.kill();
-      rootEl.style.marginTop = rootEl.style.background = stageEl.style.clipPath = stageEl.style.backgroundColor = "";
+      rootEl.style.marginTop = rootEl.style.background = stageEl.style.backgroundColor = stageEl.style.overflow = title.style.opacity = "";
+      if (prev) delete prev.dataset.handoff;
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();
@@ -325,7 +391,7 @@ export function FarmStory() {
     <section ref={root} className="relative bg-[#f1f5f8]">
       <div data-stage className="relative h-svh overflow-hidden bg-[#f1f5f8]">
         <h2 className="h2 absolute inset-x-0 top-[12svh] px-[var(--gutter)] text-center md:top-[10svh]">{t.title}</h2>
-        <div ref={holder} className="absolute top-1/2 left-1/2 aspect-square w-[min(92vw,62svh)] -translate-x-1/2 -translate-y-[58%] md:w-[min(48vw,82svh)] md:-translate-y-[45%] [&>canvas]:size-full" />
+        <div ref={holder} className="absolute top-1/2 left-1/2 aspect-square w-[min(92vw,62svh)] -translate-x-1/2 -translate-y-[58%] md:w-[min(48vw,82svh)] md:-translate-y-[45%]" />
         {step(0, "start-[var(--gutter)] bottom-[8svh] md:top-[32svh] md:bottom-auto")}
         {step(1, "start-[var(--gutter)] bottom-[8svh] md:top-[58svh] md:bottom-auto")}
         {step(2, "start-[var(--gutter)] bottom-[8svh] md:start-auto md:end-[var(--gutter)] md:top-[32svh] md:bottom-auto")}

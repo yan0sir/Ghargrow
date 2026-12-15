@@ -12,8 +12,8 @@ import { ScrollTrigger } from "@/lib/gsap";
  *   1. the copy slides off to the start side and the photos follow it across
  *   2. once the last photo reaches the start edge it grows into a large frame, the first heading fades
  *      away and a second heading appears beside the frame, level with it
- *   3. the frame then closes to a line (its height shrinks to 0 about the middle); the 3D journey that
- *      follows (FarmStory) overlaps this last screen and opens from that same line
+ *   3. the 3D journey that follows (FarmStory) overlaps this last screen: its pivot fades in over the photo
+ *      from the same viewpoint (an illustrated twin of the photo), then the view shrinks down into the 3D stage
  * On phones (and with reduced motion / lite mode) the photos are a normal swipeable row and the second
  * heading follows them.
  *
@@ -32,7 +32,7 @@ const GALLERY: { src: string | null; alt?: string; h: number; ratio: number }[] 
   { src: null, alt: "Western pivot over a green maize field", h: 24, ratio: 1.45 },
   { src: null, alt: "Sulphur Bentonite 90 fertilizer bag on soil", h: 24, ratio: 1.45 },
   { src: null, alt: "Camels on a farm", h: 24, ratio: 1.45 },
-  { src: null, alt: "Engineer assembling a pivot tower", h: 24, ratio: 1.45 },
+  { src: null, alt: "Western centre pivot watering a green alfalfa field from above", h: 24, ratio: 1.45 },
 ];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -94,7 +94,8 @@ export function ProvenGallery({
       text.style.opacity = "";
       h1.style.opacity = h1.style.transform = "";
       h2.style.opacity = h2.style.transform = "";
-      last.style.width = last.style.height = last.style.transform = "";
+      last.style.width = last.style.height = last.style.transform = last.style.visibility = "";
+      section.style.removeProperty("--pg-close");
       others.forEach((li) => (li.style.opacity = li.style.width = li.style.height = ""));
     };
 
@@ -169,8 +170,13 @@ export function ProvenGallery({
       text.style.opacity = String(Math.max(0, 1 - Math.max(0, shift - text.offsetWidth * 0.35) / (text.offsetWidth * 0.9)));
       // phase 2: the last photo grows, heading one gives way to heading two
       const q = ease(clamp((y - slide) / (grow * 0.75)));
-      // phase 3: the frame closes to a line about its middle
-      const r = ease(clamp((y - slide - grow) / shrink));
+      // phase 3: when the 3D journey below takes over (data-handoff, set by FarmStory) the frame holds still while
+      // the 3D view fades in over it and then flies down into place; otherwise the frame closes to a line
+      const rr = clamp((y - slide - grow) / shrink);
+      const handoff = "handoff" in section.dataset;
+      section.style.setProperty("--pg-close", rr.toFixed(4));
+      last.style.visibility = handoff && rr >= 1 ? "hidden" : "";
+      const r = handoff ? 0 : ease(rr);
       const H = r > 0 ? box.h1 * (1 - r) : lerp(box.h0, box.h1, q);
       if (y > slide) {
         last.style.width = `${lerp(box.w0, box.w1, q)}px`;
@@ -181,7 +187,7 @@ export function ProvenGallery({
       h1.style.opacity = String(1 - clamp(q * 2.2));
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;
       const t2 = clamp((q - 0.45) / 0.55);
-      h2.style.opacity = String(t2 * (1 - clamp(r * 2.5)));
+      h2.style.opacity = String(t2 * (1 - clamp(ease(rr) * 2.5)));
       h2.style.transform = `translate3d(${(rtl ? -1 : 1) * 40 * (1 - t2)}px, -50%, 0)`;
     };
 

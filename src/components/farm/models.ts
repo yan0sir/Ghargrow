@@ -778,6 +778,7 @@ export function fieldMaterial(R: number) {
       ...THREE.UniformsLib.fog,
       uSweep: { value: 0 },
       uGreen: { value: 0 },
+      uAlpha: { value: 1 },
       uGold: { value: 0 },
       uCut: { value: 0 },
       uR: { value: R },
@@ -798,7 +799,7 @@ export function fieldMaterial(R: number) {
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uSweep, uGreen, uGold, uCut, uR, uN, uDay, uLush;
+      uniform float uSweep, uGreen, uGold, uCut, uR, uN, uDay, uLush, uAlpha;
       varying vec2 vP;
       #include <common>
       #include <fog_pars_fragment>
@@ -809,7 +810,7 @@ export function fieldMaterial(R: number) {
         float a = atan(-vP.y, vP.x); if (a < 0.0) a += 6.2831853;
         float wet = uSweep >= 6.2831 ? 1.0 : smoothstep(0.0, 0.06, uSweep - a);
         float edge = 1.0 - smoothstep(uR + 0.5, uR + 3.0, d);
-        float alpha = wet * edge;
+        float alpha = wet * edge * uAlpha;
         if (alpha < 0.01) discard;
         vec3 soil = vec3(0.45, 0.32, 0.2);
         vec3 c = mix(soil, vec3(0.27, 0.36, 0.14), uGreen);
