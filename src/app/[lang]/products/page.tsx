@@ -26,7 +26,7 @@ export default async function ProductsPage({ params }: PageProps<"/[lang]/produc
     <>
       <ProductsBrowser
         title={d.products.title}
-        explore={d.cta.explore}
+        explore={lang === "ar" ? "استكشف" : "Explore"}
         view={d.cta.viewProduct}
         prev={d.cta.back}
         next={d.cta.next}

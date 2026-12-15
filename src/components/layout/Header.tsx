@@ -18,7 +18,9 @@ import { IconArrow, IconClose } from "@/components/ui/Icons";
 export function Header() {
   const { d, lang, openContact } = useSite();
   const pathname = usePathname();
-  const [hiddenBar, setHiddenBar] = useState(false);
+  // the menu bar folds down to its menu button and quote button while scrolling down (never disappears);
+  // the button, or getting back near the top, opens it again
+  const [folded, setFolded] = useState(false);
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState(false);
   const overlay = useRef<HTMLDivElement>(null);
@@ -45,7 +47,8 @@ export function Header() {
     const onScroll = () => {
       const y = window.scrollY;
       if (Math.abs(y - last) < 4) return void (raf ||= requestAnimationFrame(probe)); // ignore jitter
-      setHiddenBar(y > 400 && y > last);
+      if (y < 120) setFolded(false);
+      else if (y > last) setFolded(true);
       last = y;
       if (!raf) raf = requestAnimationFrame(probe);
     };
@@ -101,7 +104,7 @@ export function Header() {
       </a>
       <header
         ref={bar}
-        className={`fixed inset-x-0 top-0 z-60 transition-[transform,background-color,color] duration-500 ${hiddenBar && !mega ? "-translate-y-full" : ""} ${
+        className={`fixed inset-x-0 top-0 z-60 transition-[transform,background-color,color] duration-500 ${
           mega ? "bg-sand-50/95 backdrop-blur-md" : ""
         }`}
         onMouseLeave={() => setMega(false)}
@@ -112,42 +115,6 @@ export function Header() {
             <Image src="/media/logo/lockup.png" alt="Ghargrow Agro-Industries" width={900} height={224} priority className="logo-on-light h-9 w-auto md:h-11" />
             <Image src="/media/logo/lockup-light.png" alt="" width={900} height={224} priority className="logo-on-dark h-9 w-auto md:h-11" />
           </Link>
-
-          {/* one black bar: small white links and the quote button at its end (reads the same on any background) */}
-          <nav className="hidden items-center bg-ink-900 p-1 text-[14px] font-medium text-white lg:flex">
-            {/* hover opens the menu of categories; a click goes to the all-products page */}
-            <Link
-              href={href("/products", lang)}
-              onMouseEnter={() => setMega(true)}
-              onFocus={() => setMega(true)}
-              onClick={() => setMega(false)}
-              aria-current={isActive("/products") ? "page" : undefined}
-              className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive("/products") || mega ? "bg-white/15" : ""}`}
-              aria-expanded={mega}
-            >
-              <Roll>{d.nav.products}</Roll>
-            </Link>
-            {nav.map((n) => (
-              <Link
-                key={n.path}
-                href={href(n.path, lang)}
-                aria-current={isActive(n.path) ? "page" : undefined}
-                className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive(n.path) ? "bg-white/15" : ""}`}
-                onMouseEnter={() => setMega(false)}
-              >
-                <Roll>{n.label}</Roll>
-              </Link>
-            ))}
-            <button
-              type="button"
-              onClick={() => openContact()}
-              onMouseEnter={() => setMega(false)}
-              className="group ms-1 flex h-9 cursor-pointer items-center gap-2 bg-[#d7ecb4] px-4 text-ink-900 transition-colors hover:bg-white"
-            >
-              <Roll>{d.nav.quote}</Roll>
-              <IconArrow className="size-3.5 rtl:rotate-180" />
-            </button>
-          </nav>
 
           <div className="flex items-center gap-2 md:gap-4">
             <Link
@@ -162,19 +129,66 @@ export function Header() {
             <span data-tone-item className="flex">
               <CartButton />
             </span>
-            <button
-              onClick={() => setMenu(true)}
-              data-tone-item
-              className="flex h-11 items-center gap-2 px-2 text-sm lg:hidden"
-              aria-label={d.nav.menu}
-              aria-expanded={menu}
-              aria-controls="mobile-menu"
-            >
-              <span className="flex flex-col gap-[5px]">
-                <span className="block h-px w-6 bg-current" />
-                <span className="block h-px w-6 bg-current" />
-              </span>
-            </button>
+
+            {/* the menu, at the end of the bar: one black block of small white links ending in the quote button.
+                Folded, only the menu button and the quote button show. */}
+            <nav aria-label={d.nav.menu} className="flex items-center bg-ink-900 p-1 text-[14px] font-medium text-white">
+              {/* menu button: on phones it opens the full-screen menu, on desktop it unfolds the links */}
+              <button
+                type="button"
+                onClick={() => (window.matchMedia("(min-width: 1024px)").matches ? setFolded(false) : setMenu(true))}
+                aria-label={d.nav.menu}
+                aria-expanded={menu}
+                aria-controls="mobile-menu"
+                className={`grid h-9 cursor-pointer place-items-center overflow-hidden transition-[width,opacity] duration-500 ease-[var(--ease-out)] hover:bg-white/10 ${folded ? "w-11 opacity-100" : "w-11 opacity-100 lg:w-0 lg:opacity-0"}`}
+                tabIndex={folded ? 0 : undefined}
+              >
+                <span className="flex flex-col gap-[5px]">
+                  <span className="block h-px w-5 bg-current" />
+                  <span className="block h-px w-5 bg-current" />
+                  <span className="block h-px w-5 bg-current" />
+                </span>
+              </button>
+              <div
+                className={`hidden overflow-hidden transition-[max-width,opacity] duration-500 ease-[var(--ease-out)] lg:block ${folded ? "max-w-0 opacity-0" : "max-w-[720px] opacity-100"}`}
+                inert={folded || undefined}
+              >
+                <div className="flex items-center whitespace-nowrap">
+                  {/* hover opens the menu of categories; a click goes to the all-products page */}
+                  <Link
+                    href={href("/products", lang)}
+                    onMouseEnter={() => setMega(true)}
+                    onFocus={() => setMega(true)}
+                    onClick={() => setMega(false)}
+                    aria-current={isActive("/products") ? "page" : undefined}
+                    className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive("/products") || mega ? "bg-white/15" : ""}`}
+                    aria-expanded={mega}
+                  >
+                    <Roll>{d.nav.products}</Roll>
+                  </Link>
+                  {nav.map((n) => (
+                    <Link
+                      key={n.path}
+                      href={href(n.path, lang)}
+                      aria-current={isActive(n.path) ? "page" : undefined}
+                      className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive(n.path) ? "bg-white/15" : ""}`}
+                      onMouseEnter={() => setMega(false)}
+                    >
+                      <Roll>{n.label}</Roll>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openContact()}
+                onMouseEnter={() => setMega(false)}
+                className="group ms-1 hidden h-9 cursor-pointer items-center gap-2 bg-green-700 px-3 whitespace-nowrap text-white transition-colors hover:bg-green-500 sm:flex md:px-4"
+              >
+                <Roll>{d.nav.quote}</Roll>
+                <IconArrow className="size-3.5 rtl:rotate-180" />
+              </button>
+            </nav>
           </div>
         </div>
 

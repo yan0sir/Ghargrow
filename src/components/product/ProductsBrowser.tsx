@@ -56,13 +56,13 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
         <div className="mt-8 grid gap-10 md:mt-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-0">
           {/* the category and its products */}
           <div className="md:pe-[clamp(32px,4vw,64px)]">
-            <h1 className="h2">{title}</h1>
-            <div key={c.slug} className="mt-8 animate-[fade_.45s_ease] border-b border-ink-900/10 pb-6">
+            <h1 className="sr-only">{title}</h1>
+            <div key={c.slug} className="animate-[fade_.45s_ease] border-b border-ink-900/10 pb-6">
               <p className="h3 text-ink-900">{c.title}</p>
-              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-700">{c.intro}</p>
+              <p className="lead mt-3 max-w-md text-ink-700">{c.intro}</p>
               <Link
                 href={c.href}
-                className="group mt-5 inline-flex h-11 items-center gap-3 border border-ink-900/80 px-5 text-[14px] font-medium text-ink-900 transition-colors hover:bg-ink-900 hover:text-white"
+                className="group eyebrow mt-5 inline-flex h-11 items-center gap-3 border border-ink-900/80 px-5 text-ink-900 transition-colors hover:bg-ink-900 hover:text-white"
               >
                 {explore}
                 <IconArrow className="size-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
@@ -70,16 +70,15 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
             </div>
             <ul key={`l-${c.slug}`} className="animate-[fade_.45s_ease]">
               {items.map((p, i) => {
-                const on = i === at || i === at + 1;
                 return (
                   <li key={p.href} className="border-b border-ink-900/10">
                     <button
                       type="button"
                       onClick={() => show(i === items.length - 1 ? i - 1 : i)}
-                      className={`flex w-full cursor-pointer items-baseline justify-between gap-4 py-3 text-start transition-opacity duration-300 md:py-3.5 ${on ? "opacity-100" : "opacity-30 hover:opacity-70"}`}
+                      className="group flex w-full cursor-pointer items-baseline justify-between gap-4 py-3 text-start md:py-3.5"
                     >
-                      <span className="text-[20px] leading-tight tracking-[-0.01em] text-ink-900 md:text-[24px]">{p.name}</span>
-                      <span className="font-mono text-[12px] text-ink-700">{p.type}</span>
+                      <span className="h3 transition-colors group-hover:text-green-700">{p.name}</span>
+                      <span className="text-[14px] text-ink-700">{p.type}</span>
                     </button>
                   </li>
                 );
@@ -113,7 +112,7 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
                           <img src={p.poster} alt="" loading="lazy" className="absolute left-1/2 top-[8%] aspect-square w-[52%] -translate-x-1/2 object-cover" />
                         )}
                         <div className="absolute inset-x-5 bottom-5 md:inset-x-7 md:bottom-7">
-                          <p className="text-[18px] leading-tight text-ink-900 group-hover:text-green-700 md:text-[22px]">{p.name}</p>
+                          <p className="h3 group-hover:text-green-700">{p.name}</p>
                           <ul className="mt-3 flex flex-wrap gap-2">
                             {p.chips.slice(0, 3).map((t) => (
                               <li key={t} dir="auto" className="border border-ink-900/60 px-2 py-0.5 font-mono text-[11px] text-ink-900 md:text-[12px]">
@@ -121,7 +120,7 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
                               </li>
                             ))}
                           </ul>
-                          <span className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-green-700 md:text-[14px]">
+                          <span className="eyebrow mt-4 inline-flex items-center gap-2 text-green-700">
                             {view}
                             <IconArrow className="size-3.5 rtl:rotate-180" />
                           </span>
@@ -141,7 +140,7 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
 
             {/* arrows to step through the products */}
             <div className="mt-5 flex items-center justify-between">
-              <p className="font-mono text-[13px] text-ink-700">
+              <p className="text-[14px] text-ink-700 tabular-nums">
                 {String(Math.min(at + 1, items.length)).padStart(2, "0")}–{String(Math.min(at + 2, items.length)).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
               </p>
               <div className="flex gap-2">
