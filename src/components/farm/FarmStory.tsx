@@ -46,9 +46,9 @@ const COPY = {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 type Box = { x: number; y: number; w: number; h: number };
-const lerpBox = (a: Box, b: Box, t: number): Box => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
 /** camera that sees the pivot (arm at rest along +x) the way the last gallery photo does; fitted to the photo's
- *  pivot point, last tower and overhang end, so the 3D view lines up with it when it fades in over the photo */
+ *  pivot point, last tower and overhang end. The 2D illustration (public/media/illus, rendered in Blender from
+ *  this same camera) lines up with the photo, and this camera tells where its pivot is to land on the 3D one */
 const PHOTO_CAM = { azi: 0.89, el: 0.77, dist: 31.1, x: 26.8, z: -1.47, fov: 55.5 };
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -76,8 +76,8 @@ export function FarmStory() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.autoClear = false;
-    // the canvas covers the whole stage; the model is drawn only inside a window (the holder square, or the photo
-    // frame while the gallery hands over) and the camera's view offset puts it where that window is
+    // the canvas covers the whole stage; the model is drawn only inside the holder square (the camera's view offset
+    // puts it there)
     const stageEl = rootEl.querySelector("[data-stage]") as HTMLElement;
     const canvas = renderer.domElement;
     canvas.className = "pointer-events-none absolute inset-0 size-full";
@@ -147,13 +147,31 @@ export function FarmStory() {
     let sp = progress;
     const prev = rootEl.previousElementSibling as HTMLElement | null;
     const joined = !lite && !!prev?.matches("[data-pg]:not([data-still])") && window.matchMedia("(min-width: 768px)").matches;
-    const REVEAL = joined ? 0.24 : 0; // the view flies from the photo frame down into the stage
+    const REVEAL = joined ? 0.24 : 0; // the illustration shrinks from the photo frame onto the 3D pivot
     const EXIT = 0.2; // last stretch: one final pivot sweep erases the field behind the arm, then the stage turns sand
     const content = Array.from(stageEl.querySelectorAll<HTMLElement>("h2"));
     let exitX = 0,
       fly = joined ? 0 : 1;
     const photo = joined ? prev!.querySelector<HTMLElement>("[data-pg-track] li:last-child") : null;
     const title = stageEl.querySelector("h2") as HTMLElement;
+    const ill = stageEl.querySelector<HTMLElement>("[data-ill]")!;
+    const card = ill.firstElementChild as HTMLElement;
+    const illField = card.querySelector<HTMLElement>("[data-field]")!;
+    const illPivot = card.querySelector<HTMLElement>("[data-piv]")!;
+    const photoCam = new THREE.PerspectiveCamera(PHOTO_CAM.fov, 2476 / 1600, 1, 1000);
+    photoCam.position.set(
+      PHOTO_CAM.x + Math.cos(PHOTO_CAM.azi) * Math.cos(PHOTO_CAM.el) * PHOTO_CAM.dist,
+      Math.sin(PHOTO_CAM.el) * PHOTO_CAM.dist,
+      PHOTO_CAM.z + Math.sin(PHOTO_CAM.azi) * Math.cos(PHOTO_CAM.el) * PHOTO_CAM.dist,
+    );
+    photoCam.lookAt(PHOTO_CAM.x, 0, PHOTO_CAM.z);
+    photoCam.updateMatrixWorld();
+    // two points of the pivot (centre top, overhang end) where the illustration's pivot meets the 3D one
+    const PA = v3(0, 2.5, 0),
+      PB = v3(44.5, 5.2, 0);
+    const imgA = PA.clone().project(photoCam),
+      imgB = PB.clone().project(photoCam);
+    if (joined) ill.style.display = "block";
     if (joined) {
       rootEl.style.marginTop = "-100svh";
       rootEl.style.background = "linear-gradient(transparent 100svh, #f1f5f8 100svh)";
@@ -214,40 +232,39 @@ export function FarmStory() {
       if (Math.abs(progress - sp) < 0.0002) sp = progress;
       const p = sp;
 
-      /* hand-over from the gallery: before the pin the canvas is held to the screen and fades in over the photo
-         frame (same viewpoint); once pinned it flies from the frame down into the holder while the camera pulls back */
-      let view = hb,
-        win = hb,
-        fade = 1,
-        fl = 1;
+      /* hand-over from the gallery: before the pin a 2D illustration of the photo (same viewpoint) fades in over it;
+         once pinned the illustration shrinks and turns until its pivot sits on the 3D pivot, then the 3D takes over */
+      const view = hb,
+        win = hb;
+      let fade = 1,
+        fl = 1,
+        frame: Box | null = null,
+        cover: Box | null = null;
       if (joined && photo) {
         const top = rootEl.getBoundingClientRect().top;
         const pre = top > 0.5;
         fl = pre ? 0 : fly;
         // (the pin puts a transform on the stage, so position: fixed would not work: shift it up to the screen top)
-        canvas.style.transform = pre ? `translate3d(0, ${-top}px, 0)` : "";
+        ill.style.transform = pre ? `translate3d(0, ${-top}px, 0)` : "";
         stageEl.style.overflow = pre ? "visible" : "";
         fade = pre ? ease(clamp(parseFloat(prev!.style.getPropertyValue("--pg-close") || "0") / 0.7)) : 1;
         if (fl < 1) {
           // the frame where it stood when the pin began (the gallery scrolls away under the pinned stage)
           const r = photo.getBoundingClientRect();
           const dy = pre || !st ? 0 : Math.max(0, window.scrollY - st.start);
-          const frame = { x: r.left, y: r.top + dy, w: r.width, h: r.height };
-          // the photo fills its frame (object-cover): the camera frames the photo's full extent
+          frame = { x: r.left, y: r.top + dy, w: r.width, h: r.height };
+          // the photo fills its frame (object-cover); the illustration covers the same box
           const img = photo.querySelector("img");
-          const A = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 1238 / 800;
+          const A = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 2476 / 1600;
           const cw = frame.w / frame.h > A ? frame.w : frame.h * A,
             ch = cw / A;
-          const cover = { x: frame.x + (frame.w - cw) / 2, y: frame.y + (frame.h - ch) / 2, w: cw, h: ch };
-          const e = ease(fl);
-          view = lerpBox(cover, hb, e);
-          win = lerpBox(frame, hb, e);
+          cover = { x: frame.x + (frame.w - cw) / 2, y: frame.y + (frame.h - ch) / 2, w: cw, h: ch };
         }
+        // the 3D comes in only once the illustration has landed on it
+        fade = clamp((fl - 0.82) / 0.14);
         canvas.style.opacity = fade < 1 ? String(fade) : "";
         if (exitX === 0) title.style.opacity = fl < 1 ? String(clamp((fl - 0.5) / 0.5)) : "";
       }
-      // the field starts green like the photo and dries to sand as the view lands
-      const lush0 = joined ? 1 - ease(clamp((fl - 0.15) / 0.75)) : 0;
       const water = clamp(p / STAGES[0][1]);
       const grow = clamp((p - STAGES[1][0]) / (STAGES[1][1] - STAGES[1][0]));
       const gold = clamp((p - STAGES[2][0]) / (STAGES[2][1] - STAGES[2][0]));
@@ -268,16 +285,15 @@ export function FarmStory() {
       pv.arm.rotation.y = -theta;
       pv.wheels.forEach((w) => (w.rotation.x = (theta * 38.4) / 0.6));
       const spray = pv.spray.material as THREE.ShaderMaterial;
-      const sprayOn = Math.max(lush0, clamp(water * 8) * (1 - clamp((p - STAGES[3][0]) * 30)));
+      const sprayOn = clamp(water * 8) * (1 - clamp((p - STAGES[3][0]) * 30));
       spray.uniforms.uTime.value = time;
       spray.uniforms.uOn.value = sprayOn;
       spray.uniforms.uPx.value = renderer.getPixelRatio() * (el.clientHeight / 900);
       pv.mist.opacity = sprayOn * 0.09;
       pv.mist.visible = sprayOn > 0.01;
 
-      fieldMat.uniforms.uSweep.value = lush0 > 0 ? 7 : p < STAGES[1][0] ? ease(water) * Math.PI * 2 : 7;
-      fieldMat.uniforms.uAlpha.value = lush0 > 0 ? lush0 : 1;
-      fieldMat.uniforms.uGreen.value = Math.max(lush0, clamp(grow / 0.6));
+      fieldMat.uniforms.uSweep.value = p < STAGES[1][0] ? ease(water) * Math.PI * 2 : 7;
+      fieldMat.uniforms.uGreen.value = clamp(grow / 0.6);
       fieldMat.uniforms.uGold.value = gold;
       fieldMat.uniforms.uCut.value = cut;
       wheat.visible = p >= STAGES[1][0];
@@ -287,7 +303,7 @@ export function FarmStory() {
       wheatMat.uniforms.uTime.value = time;
       // brighter green while it grows, fading to gold as it ripens
       const lush = grow * (1 - gold) * 0.75;
-      fieldMat.uniforms.uLush.value = Math.max(lush, lush0 * 0.6);
+      fieldMat.uniforms.uLush.value = lush;
       wheatMat.uniforms.uLush.value = lush;
 
       /* combine + cart: drive in, then spiral to the centre, dropping bales */
@@ -317,18 +333,51 @@ export function FarmStory() {
       });
       bales.instanceMatrix.needsUpdate = true;
 
-      /* camera: a slow orbit high over the circle (pulled in to the photo's viewpoint during the hand-over) */
-      const e = ease(fl);
-      const azi = lerp(PHOTO_CAM.azi, 0.9 + p * 0.8, e),
-        elv = lerp(PHOTO_CAM.el, 0.72, e);
-      const dist = Math.exp(lerp(Math.log(PHOTO_CAM.dist), Math.log(mobile ? 200 : 175), e));
-      const cx = lerp(PHOTO_CAM.x, 0, e),
-        cz = lerp(PHOTO_CAM.z, 0, e);
-      camera.position.set(cx + Math.cos(azi) * Math.cos(elv) * dist, Math.sin(elv) * dist, cz + Math.sin(azi) * Math.cos(elv) * dist);
-      camera.lookAt(cx, 0, cz);
-      camera.fov = lerp(PHOTO_CAM.fov, 30, e);
+      /* camera: a slow orbit high over the circle */
+      const azi = 0.9 + p * 0.8;
+      const dist = mobile ? 200 : 175;
+      camera.position.set(Math.cos(azi) * Math.cos(0.72) * dist, Math.sin(0.72) * dist, Math.sin(azi) * Math.cos(0.72) * dist);
+      camera.lookAt(0, 0, 0);
       camera.aspect = view.w / view.h;
       camera.setViewOffset(view.w, view.h, -view.x, -view.y, W, H);
+      camera.updateMatrixWorld();
+
+      /* the illustration: over the photo, then shrinking (and turning) until its pivot sits on the 3D pivot */
+      if (joined && cover && frame) {
+        const vis = clamp(parseFloat(prev!.style.getPropertyValue("--pg-close") || "0") / 0.7);
+        const e = ease(fl);
+        // the two pivot points in the illustration (card px) and on the stage (3D)
+        const ax = ((imgA.x + 1) / 2) * cover.w,
+          ay = ((1 - imgA.y) / 2) * cover.h,
+          bx = ((imgB.x + 1) / 2) * cover.w,
+          by = ((1 - imgB.y) / 2) * cover.h;
+        const sa = PA.clone().project(camera),
+          sb = PB.clone().project(camera);
+        const tax = ((sa.x + 1) / 2) * W,
+          tay = ((1 - sa.y) / 2) * H,
+          tbx = ((sb.x + 1) / 2) * W,
+          tby = ((1 - sb.y) / 2) * H;
+        const s1 = Math.hypot(tbx - tax, tby - tay) / Math.hypot(bx - ax, by - ay);
+        let rot = Math.atan2(tby - tay, tbx - tax) - Math.atan2(by - ay, bx - ax);
+        rot = Math.atan2(Math.sin(rot), Math.cos(rot));
+        const sc = Math.exp(lerp(0, Math.log(s1), e)),
+          rt = rot * e;
+        // the pivot centre travels in a straight line from where it is in the photo to the 3D one
+        const px = lerp(cover.x + ax, tax, e),
+          py = lerp(cover.y + ay, tay, e);
+        const c = Math.cos(rt) * sc,
+          sn = Math.sin(rt) * sc;
+        const ox = px - (c * ax - sn * ay),
+          oy = py - (sn * ax + c * ay);
+        card.style.width = `${cover.w}px`;
+        card.style.height = `${cover.h}px`;
+        card.style.transform = `matrix(${c}, ${sn}, ${-sn}, ${c}, ${ox}, ${oy})`;
+        // the field is cropped to the photo frame and fades as it shrinks; only the machine lands
+        illField.style.clipPath = `inset(${frame.y - cover.y}px ${cover.x + cover.w - frame.x - frame.w}px ${cover.y + cover.h - frame.y - frame.h}px ${frame.x - cover.x}px)`;
+        illField.style.opacity = String(vis * (1 - ease(clamp(fl / 0.6))));
+        illPivot.style.opacity = String(vis * (1 - clamp((fl - 0.86) / 0.12)));
+        ill.style.visibility = fl >= 1 ? "hidden" : "";
+      } else if (joined) ill.style.visibility = "hidden";
       wheatMat.uniforms.uSun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
 
       /* the stage's text shows only while that stage plays */
@@ -342,7 +391,7 @@ export function FarmStory() {
 
       renderer.setScissorTest(false);
       renderer.clear();
-      if (!gone && fade > 0) {
+      if (!gone && fade > 0.001) {
         renderer.setScissorTest(true);
         renderer.setScissor(win.x, H - win.y - win.h, win.w, win.h);
         renderer.render(scene, camera);
@@ -391,6 +440,13 @@ export function FarmStory() {
     <section ref={root} className="relative bg-[#f1f5f8]">
       <div data-stage className="relative h-svh overflow-hidden bg-[#f1f5f8]">
         <h2 className="h2 absolute inset-x-0 top-[12svh] px-[var(--gutter)] text-center md:top-[10svh]">{t.title}</h2>
+        {/* 2D illustration the last gallery photo turns into before the 3D takes over (desktop, shown by the script) */}
+        <div data-ill aria-hidden className="pointer-events-none absolute inset-0 hidden">
+          <div className="absolute top-0 left-0 origin-top-left">
+            <div data-field className="absolute inset-0 bg-[url(/media/illus/pivot-field.webp)] bg-cover" />
+            <div data-piv className="absolute inset-0 bg-[url(/media/illus/pivot.webp)] bg-cover" />
+          </div>
+        </div>
         <div ref={holder} className="absolute top-1/2 left-1/2 aspect-square w-[min(92vw,62svh)] -translate-x-1/2 -translate-y-[58%] md:w-[min(48vw,82svh)] md:-translate-y-[45%]" />
         {step(0, "start-[var(--gutter)] bottom-[8svh] md:top-[32svh] md:bottom-auto")}
         {step(1, "start-[var(--gutter)] bottom-[8svh] md:top-[58svh] md:bottom-auto")}

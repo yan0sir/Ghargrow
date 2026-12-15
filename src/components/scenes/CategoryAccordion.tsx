@@ -20,7 +20,7 @@ const STEP = 0.8; // scroll per category, in screen heights
  * Product categories as an accordion (after the "core categories" block on registix.com): the category names
  * on one side, the open one shows its description; beside it a square stage where that category's machine turns
  * on its turntable. The section is one screen tall and pinned: scrolling moves to the next category, which slides
- * up from below while the old one leaves upwards. Picking a category scrolls to its place.
+ * in from below (or from above when scrolling back) while the old one leaves the other way. Picking a category scrolls to its place.
  */
 export function CategoryAccordion() {
   const { lang, d, lenis } = useSite();
@@ -75,15 +75,17 @@ export function CategoryAccordion() {
     });
   }, [on, seen]);
 
+  // categories before the open one wait above the stage and later ones below, so scrolling down brings the next one
+  // up from below and scrolling back up brings it down from above (only the one leaving and the one arriving move)
   const slot = (i: number) =>
-    i === on ? "translate-y-0 z-10" : i === prev ? "-translate-y-[120%] z-0" : "translate-y-[120%] z-0 transition-none!";
+    `${i === on ? "translate-y-0 z-10" : i < on ? "-translate-y-[120%] z-0" : "translate-y-[120%] z-0"} ${i === on || i === prev ? "" : "transition-none!"}`;
 
   return (
     <section ref={root} className="relative bg-sand-50" style={{ height: `calc(100svh + ${(n - 1) * STEP * 100}svh)` }}>
       <div className="wrap sticky top-0 flex h-svh flex-col pt-[88px] pb-5 md:pb-[4svh]">
-        <div className="grid min-h-0 flex-1 content-start gap-5 md:grid-cols-[1fr_1.4fr] md:content-stretch md:gap-0">
+        <div className="grid min-h-0 flex-1 content-start gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:content-stretch md:gap-0">
           {/* the categories */}
-          <div className="order-2 flex min-h-0 flex-col justify-center md:order-none md:pe-[clamp(24px,4vw,64px)]">
+          <div className="order-2 flex min-h-0 flex-col justify-center md:order-none md:pe-[clamp(32px,4vw,64px)]">
             <h2 className="h2 mb-8 hidden md:block">{d.products.title}</h2>
             <nav aria-label={d.products.title} className="flex flex-col">
               {categories.map((c, i) => {
@@ -127,7 +129,7 @@ export function CategoryAccordion() {
           {/* the stage */}
           <div className="relative order-1 flex min-h-0 flex-col md:order-none md:items-end md:justify-center">
             <h2 className="h2 mb-4 md:hidden">{d.products.title}</h2>
-            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-white md:mx-0 md:w-[min(100%,calc(100svh-88px-4svh-24px))]">
+            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-white md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
               <div className="absolute inset-0 overflow-hidden">
                 {categories.map((c, i) => {
                   const slug = LEAD[c.slug];

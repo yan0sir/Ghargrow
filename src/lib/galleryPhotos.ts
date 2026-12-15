@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -17,6 +17,10 @@ export function galleryPhotos(slots = 10): (string | null)[] {
   return Array.from({ length: slots }, (_, i) => {
     const n = String(i + 1).padStart(2, "0");
     const f = files.find((x) => new RegExp(`^${n}\\.(jpe?g|png|webp|avif|mp4|webm)$`, "i").test(x));
-    return f ? `/media/gallery/${f}` : null;
+    if (!f) return null;
+    // stills get a version tag from their size, so a replaced photo with the same name isn't served from cache
+    if (/\.(mp4|webm)$/i.test(f)) return `/media/gallery/${f}`;
+    const v = statSync(path.join(process.cwd(), "public", "media", "gallery", f)).size.toString(36);
+    return `/media/gallery/${f}?v=${v}`;
   });
 }
