@@ -8,6 +8,7 @@ import { waLink } from "@/lib/whatsapp";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { IconArrow } from "@/components/ui/Icons";
+import { HeroIntro } from "@/components/ui/HeroIntro";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -83,13 +84,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               </div>
             ))}
           </div>
-          <div className="mt-12 md:ms-[41.66%] md:mt-16 md:max-w-[560px]">
-            <p className="lead text-sand-50/85">{t.heroP}</p>
-            <a href="#form" className="group mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-green-300 hover:text-sand-50">
-              {t.toForm}
-              <IconArrow className="size-4 rotate-90" />
-            </a>
-          </div>
+          <HeroIntro label={d.nav.contact} text={t.heroP} link={{ href: "#form", label: t.toForm }} />
         </div>
       </section>
 

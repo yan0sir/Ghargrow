@@ -7,6 +7,7 @@ import { jobs } from "@/content/more";
 import { site } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
 import { IconArrow, IconMail, IconWhatsApp } from "@/components/ui/Icons";
+import { HeroIntro } from "@/components/ui/HeroIntro";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -31,8 +32,6 @@ const C = {
       { t: "Trained by world brands", d: "Learn CLAAS, Western and Arcusin machines from their own specialists.", img: "/media/img/expo-team.webp" },
     ],
     apply: "Apply",
-    quote: "Every machine we deliver is only as good as the people who set it up and keep it running. That's why we invest in our team first.",
-    quoteBy: "Ghargrow management",
   },
   ar: {
     hero: "ابنِ مستقبل الزراعة في ليبيا",
@@ -46,8 +45,6 @@ const C = {
       { t: "تدريب من علامات عالمية", d: "تعلّم معدات CLAAS وWestern وArcusin من متخصصيها.", img: "/media/img/expo-team.webp" },
     ],
     apply: "قدّم",
-    quote: "قيمة كل آلة نسلّمها بقدر الأشخاص الذين يركّبونها ويحافظون على عملها. لذلك نستثمر في فريقنا أولاً.",
-    quoteBy: "إدارة غرغار",
   },
 };
 
@@ -71,13 +68,7 @@ export default async function CareersPage({ params }: PageProps<"/[lang]/careers
               </div>
             ))}
           </div>
-          <div className="mt-12 md:ms-[41.66%] md:mt-16 md:max-w-[560px]">
-            <p className="lead text-sand-50/85">{t.heroP}</p>
-            <a href="#roles" className="mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-green-300 hover:text-sand-50">
-              {t.see}
-              <IconArrow className="size-4 rotate-90" />
-            </a>
-          </div>
+          <HeroIntro label={d.nav.careers} text={t.heroP} link={{ href: "#roles", label: t.see }} />
         </div>
       </section>
 
@@ -165,18 +156,6 @@ export default async function CareersPage({ params }: PageProps<"/[lang]/careers
         </div>
       </section>
 
-      {/* A closing quote beside a photo */}
-      <section className="bg-green-100">
-        <div className="wrap section-y grid gap-12 md:grid-cols-12 md:items-center">
-          <figure className="md:col-span-6">
-            <blockquote className="h2 text-balance">“{t.quote}”</blockquote>
-            <figcaption className="mt-8 text-[15px] text-ink-700">{t.quoteBy}</figcaption>
-          </figure>
-          <div className="relative aspect-[4/5] overflow-hidden md:col-span-5 md:col-start-8">
-            <Image src="/media/img/expo-team-2.webp" alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
-          </div>
-        </div>
-      </section>
     </>
   );
 }

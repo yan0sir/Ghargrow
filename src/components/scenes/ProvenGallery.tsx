@@ -212,7 +212,7 @@ export function ProvenGallery({
   }, []);
 
   return (
-    <section ref={root} data-pg className="relative bg-[#f1f5f8]">
+    <section ref={root} data-pg className="relative bg-[#f6fff8]">
       <div
         ref={stage}
         className="relative py-16 md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-between md:overflow-hidden md:py-0 md:pt-[15svh] md:pb-[11svh]"

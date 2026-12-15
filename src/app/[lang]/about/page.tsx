@@ -8,6 +8,7 @@ import { brands } from "@/content/catalog";
 import { branches, site } from "@/content/site";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { IconArrow } from "@/components/ui/Icons";
+import { HeroIntro } from "@/components/ui/HeroIntro";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -78,7 +79,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section data-tone="dark" className="bg-green-900 text-sand-50">
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl text-sand-50!">{t.hero}</h1>
-          <p className="lead mt-10 max-w-[560px] text-sand-50/85 md:ms-[41.66%] md:mt-16">{d.about.story}</p>
+          <HeroIntro label={d.nav.about} text={d.about.story} />
         </div>
         <div className="mt-16 md:ms-[calc(var(--gutter)+16.66%)] md:mt-24">
           <div className="relative aspect-[16/9] overflow-hidden">
