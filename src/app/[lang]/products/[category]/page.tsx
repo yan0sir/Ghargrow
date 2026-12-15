@@ -5,8 +5,10 @@ import { hasLocale, locales } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
 import { categories, findCategory, productsIn } from "@/content/catalog";
 import { services } from "@/content/more";
-import { ProductCard } from "@/components/ui/ProductCard";
-import { Reveal, SplitHeading } from "@/components/motion/Reveal";
+import { SplitHeading } from "@/components/motion/Reveal";
+import { CategoryCarousel } from "@/components/product/CategoryCarousel";
+import { productHref } from "@/content/catalog";
+import { TURNTABLES } from "@/content/turntables";
 import { AttachmentSwap } from "@/components/scenes/AttachmentSwap";
 import { PivotSimulator } from "@/components/interactive/PivotSimulator";
 import { BaleFlow } from "@/components/interactive/BaleFlow";
@@ -58,21 +60,27 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
         </div>
       </section>
 
-      <section className="section-y">
-        <div className="wrap">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SplitHeading className="h1">{d.products.title}</SplitHeading>
-            <p className="font-mono text-sm text-ink-400">
-              {list.length} {d.products.count}
-            </p>
-          </div>
-          <Reveal stagger={0.08} className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((p) => (
-              <ProductCard key={p.slug} p={p} lang={lang} />
-            ))}
-          </Reveal>
+      <section className="wrap pt-24 pb-10 md:pt-32">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SplitHeading className="h1">{d.products.title}</SplitHeading>
+          <p className="font-mono text-sm text-ink-400">
+            {list.length} {d.products.count}
+          </p>
         </div>
       </section>
+      <CategoryCarousel
+        rtl={lang === "ar"}
+        view={d.cta.viewProduct}
+        items={list.map((p) => ({
+          href: href(productHref(p), lang),
+          name: p.name,
+          type: p.type[lang],
+          summary: p.summary[lang],
+          chips: (p.stats?.length ? p.stats.map((s) => s.value) : p.specs.map((s) => (typeof s.value === "string" ? s.value : s.value[lang]))).slice(0, 5),
+          video: TURNTABLES.has(p.slug) ? `/tt/${p.slug}.mp4` : undefined,
+          poster: TURNTABLES.has(p.slug) ? `/tt/${p.slug}.webp` : (p.card ?? p.image),
+        }))}
+      />
 
       {SCENES && c.feature === "attachment-swap" && <AttachmentSwap />}
       {SCENES && c.feature === "pivot-simulator" && (

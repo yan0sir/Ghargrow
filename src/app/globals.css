@@ -340,3 +340,10 @@ html:not(.lite) .lite-only {
 [data-on] .msx-zoom {
   transform: scale(1);
 }
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
