@@ -7,8 +7,11 @@ export function PageHero({
   lead,
   cutout,
   image,
+  compact = false,
   children,
 }: {
+  /** a short block on a solid colour, straight under the header (no full-screen height, no sky gradient) */
+  compact?: boolean;
   /** @deprecated section labels removed from the design */
   eyebrow?: string;
   title: string;
@@ -17,6 +20,18 @@ export function PageHero({
   image?: string;
   children?: React.ReactNode;
 }) {
+  if (compact)
+    return (
+      <section className="bg-sand-100">
+        <div className="wrap pt-28 pb-12 md:pt-32 md:pb-16">
+          <SplitHeading as="h1" immediate className="display-xl max-w-[14ch]">
+            {title}
+          </SplitHeading>
+          {lead && <p className="lead mt-6 max-w-xl text-ink-700">{lead}</p>}
+          {children}
+        </div>
+      </section>
+    );
   return (
     // always one screen tall: the title block, then (if given) the photo fills the rest of the screen
     <section className="sky-gradient relative flex h-svh min-h-[600px] flex-col overflow-hidden">

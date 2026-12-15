@@ -75,7 +75,7 @@ export function PartsCatalog() {
                   {d.parts.fits}: {p.fits}
                 </p>
               )}
-              <AddToCart slug={partKey(p.id)} className="mt-auto pt-4" />
+              <AddToCart simple slug={partKey(p.id)} className="mt-auto pt-4" />
             </li>
           ))}
         </ul>

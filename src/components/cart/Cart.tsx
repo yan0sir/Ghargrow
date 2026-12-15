@@ -60,6 +60,7 @@ const T = {
     hello: "Hello Ghargrow, I would like a quote for:",
     added: "Added to enquiry",
     add: "Add to enquiry",
+    addShort: "Add",
     qty: "Quantity",
   },
   ar: {
@@ -74,6 +75,7 @@ const T = {
     hello: "مرحباً غرغار، أرغب في عرض سعر لـ:",
     added: "أضيف إلى الطلب",
     add: "أضف إلى الطلب",
+    addShort: "أضف",
     qty: "الكمية",
   },
 };
@@ -161,15 +163,15 @@ export function QuoteButton({ slug, label, className = "" }: { slug: string; lab
   );
 }
 
-/** Quantity stepper + "Add to enquiry" for product pages. */
-export function AddToCart({ slug, className = "" }: { slug: string; className?: string }) {
+/** Quantity stepper + "Add to enquiry" for product pages; `simple` is a single "Add" button (one at a time). */
+export function AddToCart({ slug, className = "", simple = false }: { slug: string; className?: string; simple?: boolean }) {
   const { add, setOpen } = useCart();
   const { lang } = useSite();
   const [qty, setQ] = useState(1);
   const [done, setDone] = useState(false);
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-      <Stepper value={qty} onChange={setQ} label={T[lang].qty} />
+      {!simple && <Stepper value={qty} onChange={setQ} label={T[lang].qty} />}
       <button
         type="button"
         onClick={() => {
@@ -178,10 +180,10 @@ export function AddToCart({ slug, className = "" }: { slug: string; className?: 
           setOpen(true);
           setTimeout(() => setDone(false), 1800);
         }}
-        className="inline-flex h-12 items-center gap-2 bg-ink-900 px-6 text-[15px] text-white transition hover:bg-green-700"
+        className={`inline-flex items-center gap-2 bg-ink-900 text-white transition hover:bg-green-700 ${simple ? "h-11 px-5 text-[14px]" : "h-12 px-6 text-[15px]"}`}
       >
         <CartIcon className="size-4" />
-        {done ? T[lang].added : T[lang].add}
+        {done ? T[lang].added : simple ? T[lang].addShort : T[lang].add}
       </button>
     </div>
   );

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/providers/SiteProvider";
 import { categories, productsIn } from "@/content/catalog";
 import { href, otherLocale } from "@/lib/i18n";
+import { site } from "@/content/site";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { toneAt } from "@/lib/backdropTone";
 import { gsap } from "@/lib/gsap";
@@ -79,10 +80,11 @@ export function Header() {
   useFocusTrap(menu, overlay, () => setMenu(false));
 
   const switchHref = pathname.replace(/^\/(en|ar)/, `/${otherLocale(lang)}`);
+  // Products (with its hover menu) comes first, then these
   const nav = [
     { label: d.nav.services, path: "/services" },
+    { label: d.nav.careers, path: "/careers" },
     { label: d.nav.about, path: "/about" },
-    { label: d.nav.news, path: "/news" },
     { label: d.nav.contact, path: "/contact" },
   ];
   const isActive = (p: string) => pathname.startsWith(href(p, lang));
@@ -226,7 +228,7 @@ export function Header() {
           </div>
           <nav className="wrap mt-8 flex-1">
             <ul className="space-y-1">
-              {[{ label: d.nav.products, path: "/products" }, ...nav, { label: d.nav.careers, path: "/careers" }].map(
+              {[{ label: d.nav.home, path: "/" }, { label: d.nav.products, path: "/products" }, ...nav].map(
                 (n) => (
                   <li key={n.path} className="overflow-hidden">
                     <Link data-item href={href(n.path, lang)} className="flex items-center justify-between py-2 font-display text-[44px] leading-tight font-light">
@@ -237,13 +239,24 @@ export function Header() {
                 ),
               )}
             </ul>
-            <Link data-item href={href("/find-your-machine", lang)} className="mt-8 inline-block border border-white/40 px-5 py-3 text-sm">
-              {d.nav.quiz}
-            </Link>
+            {/* smaller links under the main ones */}
+            <ul className="mt-14 space-y-1 font-mono text-[13px] tracking-[0.08em] text-white/70 uppercase">
+              <li data-item>
+                <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-white">
+                  LinkedIn
+                </a>
+              </li>
+              <li data-item>
+                <Link href={href("/find-your-machine", lang)} className="inline-block py-1.5 hover:text-white">
+                  {d.nav.quiz}
+                </Link>
+              </li>
+            </ul>
           </nav>
-          <div className="wrap py-8">
-            <button onClick={() => openContact()} className="h-12 w-full bg-white text-ink-900">
-              {d.nav.talk}
+          <div className="wrap pt-12 pb-8">
+            <button onClick={() => openContact()} className="flex h-12 w-full items-center justify-between bg-white px-5 text-[15px] font-medium text-ink-900">
+              {d.nav.quote}
+              <IconArrow className="size-4 rtl:rotate-180" />
             </button>
           </div>
         </div>

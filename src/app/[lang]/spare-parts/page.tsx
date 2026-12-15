@@ -20,8 +20,8 @@ export default async function PartsPage({ params }: PageProps<"/[lang]/spare-par
   const d = getDict(lang);
   return (
     <>
-      <PageHero eyebrow={lang === "ar" ? "قطع أصلية" : "Genuine parts"} title={d.parts.title} lead={d.parts.lead} />
-      <section className="wrap pb-28">
+      <PageHero compact title={d.parts.title} lead={d.parts.lead} />
+      <section className="wrap pt-12 pb-28 md:pt-16">
         <PartsCatalog />
       </section>
     </>
