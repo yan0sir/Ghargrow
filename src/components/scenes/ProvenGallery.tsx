@@ -12,8 +12,8 @@ import { ScrollTrigger } from "@/lib/gsap";
  *   1. the copy slides off to the start side and the photos follow it across
  *   2. once the last photo reaches the start edge it grows into a large frame, the first heading fades
  *      away and a second heading appears beside the frame, level with it
- *   3. the 3D journey that follows (FarmStory) overlaps this last screen: its pivot fades in over the photo
- *      from the same viewpoint (an illustrated twin of the photo), then the view shrinks down into the 3D stage
+ *   3. the 3D journey that follows (FarmStory) overlaps this last screen: the photo fades into a line drawing of
+ *      its pivot, which then shrinks and turns until it sits on the 3D pivot, and the 3D takes over
  * On phones (and with reduced motion / lite mode) the photos are a normal swipeable row and the second
  * heading follows them.
  *
@@ -94,7 +94,7 @@ export function ProvenGallery({
       text.style.opacity = "";
       h1.style.opacity = h1.style.transform = "";
       h2.style.opacity = h2.style.transform = "";
-      last.style.width = last.style.height = last.style.transform = last.style.visibility = "";
+      last.style.width = last.style.height = last.style.transform = last.style.opacity = "";
       section.style.removeProperty("--pg-close");
       others.forEach((li) => (li.style.opacity = li.style.width = li.style.height = ""));
     };
@@ -171,11 +171,12 @@ export function ProvenGallery({
       // phase 2: the last photo grows, heading one gives way to heading two
       const q = ease(clamp((y - slide) / (grow * 0.75)));
       // phase 3: when the 3D journey below takes over (data-handoff, set by FarmStory) the frame holds still while
-      // the 3D view fades in over it and then flies down into place; otherwise the frame closes to a line
+      // the photo fades into a line drawing of its machine, which then shrinks onto the 3D pivot; otherwise the frame
+      // closes to a line
       const rr = clamp((y - slide - grow) / shrink);
       const handoff = "handoff" in section.dataset;
       section.style.setProperty("--pg-close", rr.toFixed(4));
-      last.style.visibility = handoff && rr >= 1 ? "hidden" : "";
+      last.style.opacity = handoff && rr > 0 ? String(1 - ease(clamp(rr / 0.7))) : "";
       const r = handoff ? 0 : ease(rr);
       const H = r > 0 ? box.h1 * (1 - r) : lerp(box.h0, box.h1, q);
       if (y > slide) {

@@ -47,8 +47,8 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 type Box = { x: number; y: number; w: number; h: number };
 /** camera that sees the pivot (arm at rest along +x) the way the last gallery photo does; fitted to the photo's
- *  pivot point, last tower and overhang end. The 2D illustration (public/media/illus, rendered in Blender from
- *  this same camera) lines up with the photo, and this camera tells where its pivot is to land on the 3D one */
+ *  pivot point, last tower and overhang end. The 2D line drawing of the machine (public/media/illus/pivot.webp, traced
+ *  over the photo by scripts/claas/draw_pivot_illustration.py) lines up with the photo, and this camera tells where its pivot is to land on the 3D one */
 const PHOTO_CAM = { azi: 0.89, el: 0.77, dist: 31.1, x: 26.8, z: -1.47, fov: 55.5 };
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -156,7 +156,6 @@ export function FarmStory() {
     const title = stageEl.querySelector("h2") as HTMLElement;
     const ill = stageEl.querySelector<HTMLElement>("[data-ill]")!;
     const card = ill.firstElementChild as HTMLElement;
-    const illField = card.querySelector<HTMLElement>("[data-field]")!;
     const illPivot = card.querySelector<HTMLElement>("[data-piv]")!;
     const photoCam = new THREE.PerspectiveCamera(PHOTO_CAM.fov, 2476 / 1600, 1, 1000);
     photoCam.position.set(
@@ -372,9 +371,6 @@ export function FarmStory() {
         card.style.width = `${cover.w}px`;
         card.style.height = `${cover.h}px`;
         card.style.transform = `matrix(${c}, ${sn}, ${-sn}, ${c}, ${ox}, ${oy})`;
-        // the field is cropped to the photo frame and fades as it shrinks; only the machine lands
-        illField.style.clipPath = `inset(${frame.y - cover.y}px ${cover.x + cover.w - frame.x - frame.w}px ${cover.y + cover.h - frame.y - frame.h}px ${frame.x - cover.x}px)`;
-        illField.style.opacity = String(vis * (1 - ease(clamp(fl / 0.6))));
         illPivot.style.opacity = String(vis * (1 - clamp((fl - 0.86) / 0.12)));
         ill.style.visibility = fl >= 1 ? "hidden" : "";
       } else if (joined) ill.style.visibility = "hidden";
@@ -443,7 +439,6 @@ export function FarmStory() {
         {/* 2D illustration the last gallery photo turns into before the 3D takes over (desktop, shown by the script) */}
         <div data-ill aria-hidden className="pointer-events-none absolute inset-0 hidden">
           <div className="absolute top-0 left-0 origin-top-left">
-            <div data-field className="absolute inset-0 bg-[url(/media/illus/pivot-field.webp)] bg-cover" />
             <div data-piv className="absolute inset-0 bg-[url(/media/illus/pivot.webp)] bg-cover" />
           </div>
         </div>
