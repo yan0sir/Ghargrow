@@ -4,10 +4,9 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, href, locales } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
-import { categories, productsIn } from "@/content/catalog";
-import { PageHero } from "@/components/ui/PageHero";
-import { ProductCard } from "@/components/ui/ProductCard";
-import { Reveal, SplitHeading } from "@/components/motion/Reveal";
+import { categories, productHref, productsIn } from "@/content/catalog";
+import { TURNTABLES } from "@/content/turntables";
+import { ProductsBrowser } from "@/components/product/ProductsBrowser";
 import { IconArrow } from "@/components/ui/Icons";
 
 export function generateStaticParams() {
@@ -25,42 +24,29 @@ export default async function ProductsPage({ params }: PageProps<"/[lang]/produc
   const d = getDict(lang);
   return (
     <>
-      <PageHero eyebrow="CLAAS · Western · Arcusin" title={d.products.title} lead={d.products.lead} cutout="/media/cutout/axion.webp">
-        <nav className="relative z-10 mt-10 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <a key={c.slug} href={`#${c.slug}`} className="border border-ink-900/20 bg-sand-50/60 px-4 py-2 text-sm text-ink-900 backdrop-blur hover:bg-ink-900 hover:text-white">
-              {c.num} {c.title[lang]}
-            </a>
-          ))}
-        </nav>
-      </PageHero>
-
-      {categories.map((c) => {
-        const list = productsIn(c.slug);
-        return (
-          <section key={c.slug} id={c.slug} className="section-y scroll-mt-20 border-t border-ink-900/10">
-            <div className="wrap">
-              <div className="grid gap-8 md:grid-cols-12">
-                <div className="md:col-span-4">
-                  <SplitHeading className="h1 mt-3">{c.title[lang]}</SplitHeading>
-                  <p className="mt-5 max-w-sm">{c.intro[lang]}</p>
-                  <Link href={href(`/products/${c.slug}`, lang)} className="group mt-8 inline-flex items-center gap-3 text-ink-900 underline decoration-ink-900/40 underline-offset-[6px] hover:text-green-700 hover:decoration-green-700">
-                    {d.cta.viewCategory} <IconArrow />
-                  </Link>
-                  <p className="mt-2 font-mono text-xs text-ink-400">
-                    {list.length} {d.products.count}
-                  </p>
-                </div>
-                <Reveal stagger={0.08} className="grid gap-x-6 gap-y-12 sm:grid-cols-2 md:col-span-8">
-                  {list.map((p) => (
-                    <ProductCard key={p.slug} p={p} lang={lang} />
-                  ))}
-                </Reveal>
-              </div>
-            </div>
-          </section>
-        );
-      })}
+      <ProductsBrowser
+        title={d.products.title}
+        explore={d.cta.explore}
+        view={d.cta.viewProduct}
+        prev={d.cta.back}
+        next={d.cta.next}
+        cats={categories.map((c) => ({
+          slug: c.slug,
+          num: c.num,
+          title: c.title[lang],
+          intro: c.intro[lang],
+          href: href(`/products/${c.slug}`, lang),
+          items: productsIn(c.slug).map((p) => ({
+            href: href(productHref(p), lang),
+            name: p.name,
+            type: p.type[lang],
+            summary: p.summary[lang],
+            chips: (p.stats?.length ? p.stats.map((s) => s.value) : p.specs.map((s) => (typeof s.value === "string" ? s.value : s.value[lang]))).slice(0, 5),
+            video: TURNTABLES.has(p.slug) ? `/tt/${p.slug}.mp4` : undefined,
+            poster: TURNTABLES.has(p.slug) ? `/tt/${p.slug}.webp` : (p.card ?? p.image),
+          })),
+        }))}
+      />
 
       <section data-tone="dark" className="bg-green-900 text-white">
         <Link href={href("/find-your-machine", lang)} className="wrap group grid items-center gap-8 py-20 md:grid-cols-2">

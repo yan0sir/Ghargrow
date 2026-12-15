@@ -46,10 +46,6 @@ const COPY = {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 type Box = { x: number; y: number; w: number; h: number };
-/** camera that sees the pivot (arm at rest along +x) the way the last gallery photo does; fitted to the photo's
- *  pivot point, last tower and overhang end. The 2D line drawing of the machine (public/media/illus/pivot.webp, traced
- *  over the photo by scripts/claas/draw_pivot_illustration.py) lines up with the photo, and this camera tells where its pivot is to land on the 3D one */
-const PHOTO_CAM = { azi: 0.89, el: 0.77, dist: 31.1, x: 26.8, z: -1.47, fov: 55.5 };
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export function FarmStory() {
@@ -157,19 +153,12 @@ export function FarmStory() {
     const ill = stageEl.querySelector<HTMLElement>("[data-ill]")!;
     const card = ill.firstElementChild as HTMLElement;
     const illPivot = card.querySelector<HTMLElement>("[data-piv]")!;
-    const photoCam = new THREE.PerspectiveCamera(PHOTO_CAM.fov, 2476 / 1600, 1, 1000);
-    photoCam.position.set(
-      PHOTO_CAM.x + Math.cos(PHOTO_CAM.azi) * Math.cos(PHOTO_CAM.el) * PHOTO_CAM.dist,
-      Math.sin(PHOTO_CAM.el) * PHOTO_CAM.dist,
-      PHOTO_CAM.z + Math.sin(PHOTO_CAM.azi) * Math.cos(PHOTO_CAM.el) * PHOTO_CAM.dist,
-    );
-    photoCam.lookAt(PHOTO_CAM.x, 0, PHOTO_CAM.z);
-    photoCam.updateMatrixWorld();
-    // two points of the pivot (centre top, overhang end) where the illustration's pivot meets the 3D one
-    const PA = v3(0, 2.5, 0),
-      PB = v3(44.5, 5.2, 0);
-    const imgA = PA.clone().project(photoCam),
-      imgB = PB.clone().project(photoCam);
+    // the drawing lands where its pivot point and its last tower (where the pipe meets the tower top) sit on the
+    // same two points of the 3D pivot; positions in the drawing as fractions of its width and height
+    const PA = v3(0, 3.9, 0),
+      PB = v3(38.4, 4.2, 0);
+    const imgA = { u: 227 / 1238, v: 160 / 800 },
+      imgB = { u: 890 / 1238, v: 497 / 800 };
     if (joined) ill.style.display = "block";
     if (joined) {
       rootEl.style.marginTop = "-100svh";
@@ -346,10 +335,10 @@ export function FarmStory() {
         const vis = clamp(parseFloat(prev!.style.getPropertyValue("--pg-close") || "0") / 0.7);
         const e = ease(fl);
         // the two pivot points in the illustration (card px) and on the stage (3D)
-        const ax = ((imgA.x + 1) / 2) * cover.w,
-          ay = ((1 - imgA.y) / 2) * cover.h,
-          bx = ((imgB.x + 1) / 2) * cover.w,
-          by = ((1 - imgB.y) / 2) * cover.h;
+        const ax = imgA.u * cover.w,
+          ay = imgA.v * cover.h,
+          bx = imgB.u * cover.w,
+          by = imgB.v * cover.h;
         const sa = PA.clone().project(camera),
           sb = PB.clone().project(camera);
         const tax = ((sa.x + 1) / 2) * W,
