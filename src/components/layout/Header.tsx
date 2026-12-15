@@ -85,6 +85,7 @@ export function Header() {
     { label: d.nav.services, path: "/services" },
     { label: d.nav.careers, path: "/careers" },
     { label: d.nav.about, path: "/about" },
+    { label: d.nav.news, path: "/news" },
     { label: d.nav.contact, path: "/contact" },
   ];
   const isActive = (p: string) => pathname.startsWith(href(p, lang));
@@ -112,17 +113,16 @@ export function Header() {
             <Image src="/media/logo/lockup-light.png" alt="" width={900} height={224} priority className="logo-on-dark h-9 w-auto md:h-11" />
           </Link>
 
-          <nav className="hidden items-center gap-8 text-[15px] lg:flex">
+          {/* one black bar: small white links and the quote button at its end (reads the same on any background) */}
+          <nav className="hidden items-center bg-ink-900 p-1 text-[14px] font-medium text-white lg:flex">
             {/* hover opens the menu of categories; a click goes to the all-products page */}
             <Link
               href={href("/products", lang)}
               onMouseEnter={() => setMega(true)}
               onFocus={() => setMega(true)}
               onClick={() => setMega(false)}
-              data-tone-item
-              data-active={isActive("/products") || undefined}
               aria-current={isActive("/products") ? "page" : undefined}
-              className="group flex h-11 items-center"
+              className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive("/products") || mega ? "bg-white/15" : ""}`}
               aria-expanded={mega}
             >
               <Roll>{d.nav.products}</Roll>
@@ -131,15 +131,22 @@ export function Header() {
               <Link
                 key={n.path}
                 href={href(n.path, lang)}
-                data-tone-item
-                data-active={isActive(n.path) || undefined}
                 aria-current={isActive(n.path) ? "page" : undefined}
-                className="group flex h-11 items-center"
+                className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive(n.path) ? "bg-white/15" : ""}`}
                 onMouseEnter={() => setMega(false)}
               >
                 <Roll>{n.label}</Roll>
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={() => openContact()}
+              onMouseEnter={() => setMega(false)}
+              className="group ms-1 flex h-9 cursor-pointer items-center gap-2 bg-[#d7ecb4] px-4 text-ink-900 transition-colors hover:bg-white"
+            >
+              <Roll>{d.nav.quote}</Roll>
+              <IconArrow className="size-3.5 rtl:rotate-180" />
+            </button>
           </nav>
 
           <div className="flex items-center gap-2 md:gap-4">
