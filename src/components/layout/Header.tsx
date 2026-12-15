@@ -87,9 +87,9 @@ export function Header() {
   // Products (with its hover menu) comes first, then these
   const nav = [
     { label: d.nav.services, path: "/services" },
-    { label: d.nav.careers, path: "/careers" },
     { label: d.nav.about, path: "/about" },
     { label: d.nav.news, path: "/news" },
+    { label: d.nav.careers, path: "/careers" },
     { label: d.nav.contact, path: "/contact" },
   ];
   const isActive = (p: string) => pathname.startsWith(href(p, lang));
@@ -121,7 +121,7 @@ export function Header() {
 
             {/* the menu, at the end of the bar: one black block of small white links ending in the quote button.
                 Folded, only the menu button and the quote button show. */}
-            <nav aria-label={d.nav.menu} className="flex items-center bg-ink-900 p-1 text-[14px] font-medium text-white">
+            <nav aria-label={d.nav.menu} className="flex items-center border border-ink-900/10 bg-sand-50/90 p-1 text-[14px] font-medium text-ink-900 shadow-[0_8px_24px_-12px_rgba(20,20,15,0.25)] backdrop-blur-md">
               {/* menu button: on phones it opens the full-screen menu, on desktop it unfolds the links */}
               <button
                 type="button"
@@ -129,7 +129,7 @@ export function Header() {
                 aria-label={d.nav.menu}
                 aria-expanded={menu}
                 aria-controls="mobile-menu"
-                className={`grid h-9 cursor-pointer place-items-center overflow-hidden transition-[width,opacity] duration-500 ease-[var(--ease-out)] hover:bg-white/10 ${folded ? "w-11 opacity-100" : "w-11 opacity-100 lg:w-0 lg:opacity-0"}`}
+                className={`grid h-9 cursor-pointer place-items-center overflow-hidden transition-[width,opacity] duration-500 ease-[var(--ease-out)] hover:bg-ink-900/[0.06] ${folded ? "w-11 opacity-100" : "w-11 opacity-100 lg:w-0 lg:opacity-0"}`}
                 tabIndex={folded ? 0 : undefined}
               >
                 <span className="flex flex-col gap-[5px]">
@@ -150,7 +150,7 @@ export function Header() {
                     onFocus={() => setMega(true)}
                     onClick={() => setMega(false)}
                     aria-current={isActive("/products") ? "page" : undefined}
-                    className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive("/products") || mega ? "bg-white/15" : ""}`}
+                    className={`group flex h-9 items-center px-3 transition-colors hover:bg-ink-900/[0.06] ${isActive("/products") || mega ? "bg-green-100 text-green-800" : ""}`}
                     aria-expanded={mega}
                   >
                     <Roll>{d.nav.products}</Roll>
@@ -160,20 +160,20 @@ export function Header() {
                       key={n.path}
                       href={href(n.path, lang)}
                       aria-current={isActive(n.path) ? "page" : undefined}
-                      className={`group flex h-9 items-center px-3 transition-colors hover:bg-white/10 ${isActive(n.path) ? "bg-white/15" : ""}`}
+                      className={`group flex h-9 items-center px-3 transition-colors hover:bg-ink-900/[0.06] ${isActive(n.path) ? "bg-green-100 text-green-800" : ""}`}
                       onMouseEnter={() => setMega(false)}
                     >
                       <Roll>{n.label}</Roll>
                     </Link>
                   ))}
                   {/* the other language, after a thin divider */}
-                  <span aria-hidden className="mx-1 h-4 w-px bg-white/25" />
+                  <span aria-hidden className="mx-1 h-4 w-px bg-ink-900/15" />
                   <Link
                     href={switchHref}
                     hrefLang={otherLocale(lang)}
                     lang={otherLocale(lang)}
                     onMouseEnter={() => setMega(false)}
-                    className="flex h-9 items-center px-3 transition-colors hover:bg-white/10"
+                    className="flex h-9 items-center px-3 transition-colors hover:bg-ink-900/[0.06]"
                   >
                     {lang === "en" ? "العربية" : "English"}
                   </Link>
