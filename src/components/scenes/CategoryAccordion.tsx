@@ -75,6 +75,17 @@ export function CategoryAccordion() {
     });
   }, [on, seen]);
 
+  // to the page with every product
+  const allProducts = (
+    <Link
+      href={href("/products", lang)}
+      className="group inline-flex h-10 shrink-0 items-center gap-2 bg-green-700 px-4 text-[14px] font-medium text-white transition-colors hover:bg-green-800 md:h-11 md:px-5"
+    >
+      {d.cta.allProducts}
+      <IconArrow className="size-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+    </Link>
+  );
+
   // categories before the open one wait above the stage and later ones below, so scrolling down brings the next one
   // up from below and scrolling back up brings it down from above (only the one leaving and the one arriving move)
   const slot = (i: number) =>
@@ -86,7 +97,10 @@ export function CategoryAccordion() {
         <div className="grid min-h-0 flex-1 content-start gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:content-stretch md:gap-0">
           {/* the categories */}
           <div className="order-2 flex min-h-0 flex-col justify-center md:order-none md:pe-[clamp(32px,4vw,64px)]">
-            <h2 className="h2 mb-8 hidden md:block">{d.products.title}</h2>
+            <div className="mb-8 hidden items-end justify-between gap-6 md:flex">
+              <h2 className="h2">{d.products.title}</h2>
+              {allProducts}
+            </div>
             <nav aria-label={d.products.title} className="flex flex-col">
               {categories.map((c, i) => {
                 const open = i === on;
@@ -128,7 +142,10 @@ export function CategoryAccordion() {
 
           {/* the stage */}
           <div className="relative order-1 flex min-h-0 flex-col md:order-none md:items-end md:justify-center">
-            <h2 className="h2 mb-4 md:hidden">{d.products.title}</h2>
+            <div className="mb-4 flex items-end justify-between gap-4 md:hidden">
+              <h2 className="h2">{d.products.title}</h2>
+              {allProducts}
+            </div>
             <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-white md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
               <div className="absolute inset-0 overflow-hidden">
                 {categories.map((c, i) => {

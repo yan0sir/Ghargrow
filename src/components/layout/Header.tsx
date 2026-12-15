@@ -111,17 +111,20 @@ export function Header() {
           </Link>
 
           <nav className="hidden items-center gap-8 text-[15px] lg:flex">
-            <button
+            {/* hover opens the menu of categories; a click goes to the all-products page */}
+            <Link
+              href={href("/products", lang)}
               onMouseEnter={() => setMega(true)}
               onFocus={() => setMega(true)}
-              onClick={() => setMega((v) => !v)}
+              onClick={() => setMega(false)}
               data-tone-item
               data-active={isActive("/products") || undefined}
+              aria-current={isActive("/products") ? "page" : undefined}
               className="group flex h-11 items-center"
               aria-expanded={mega}
             >
               <Roll>{d.nav.products}</Roll>
-            </button>
+            </Link>
             {nav.map((n) => (
               <Link
                 key={n.path}

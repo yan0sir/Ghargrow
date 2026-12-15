@@ -6,6 +6,7 @@ import { getDict } from "@/content/dict";
 import { categories, findCategory, productsIn } from "@/content/catalog";
 import { services } from "@/content/more";
 import { SplitHeading } from "@/components/motion/Reveal";
+import { ShrinkHero } from "@/components/scenes/ShrinkHero";
 import { CategoryCarousel } from "@/components/product/CategoryCarousel";
 import { productHref } from "@/content/catalog";
 import { TURNTABLES } from "@/content/turntables";
@@ -39,24 +40,35 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
 
   return (
     <>
-      <section data-tone="dark" className="relative h-svh min-h-[560px] overflow-hidden bg-ink-900 text-white">
+      {/* the hero draws in from the sides as the page scrolls; the description follows below it */}
+      <ShrinkHero className="relative h-svh min-h-[560px] overflow-hidden bg-ink-900 text-white">
         {c.video ? (
           <video className="absolute inset-0 size-full object-cover" src={c.video} poster={c.image} autoPlay muted loop playsInline />
         ) : (
           <Image src={c.image} alt="" fill priority sizes="100vw" className="object-cover" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900/80 via-ink-900/10 to-ink-900/30" />
-        <div className="wrap absolute inset-x-0 bottom-0 pb-14">
+        <div data-hero-copy className="wrap absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-8 pb-14">
           <SplitHeading as="h1" immediate className="display-xl mt-4 max-w-5xl text-white!">
             {c.title[lang]}
           </SplitHeading>
-          <p className="lead mt-6 max-w-xl text-white/85">{c.intro[lang]}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3">
             <WhatsAppButton label={c.title[lang]} />
             <ContactButton variant="light" topic={{ label: c.title[lang], kind: "product" }}>
               {d.cta.inquire}
             </ContactButton>
           </div>
+        </div>
+      </ShrinkHero>
+
+      {/* the description, centred under the hero, then a rule with a small green square */}
+      <section className="pt-24 md:pt-32">
+        <div className="wrap text-center">
+          <h2 className="text-[clamp(24px,2.4vw,34px)] leading-tight tracking-[-0.02em] text-ink-900">{c.short[lang]}</h2>
+          <p className="mx-auto mt-5 max-w-[520px] text-[16px] leading-relaxed text-pretty text-ink-700 md:text-[17px]">{c.intro[lang]}</p>
+        </div>
+        <div aria-hidden className="relative mt-16 h-px bg-ink-900/15 md:mt-20">
+          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 bg-green-700" />
         </div>
       </section>
 
