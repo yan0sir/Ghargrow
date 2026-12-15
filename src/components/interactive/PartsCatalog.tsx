@@ -25,7 +25,7 @@ export function PartsCatalog() {
 
   return (
     <div>
-      <div className="sticky top-0 z-20 -mx-[var(--gutter)] flex flex-col gap-3 border-b border-ink-900/10 bg-sand-50/95 px-[var(--gutter)] py-4 backdrop-blur md:flex-row md:items-center">
+      <div className="sticky top-0 z-20 -mx-[var(--gutter)] -mt-10 md:-mt-12 flex flex-col gap-3 border-b border-ink-900/10 bg-sand-100 px-[var(--gutter)] pt-20 pb-4 md:flex-row md:items-center md:pt-24">
         <label className="relative flex-1">
           <IconSearch className="absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
           <input

@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useCart } from "@/components/cart/Cart";
+import { href } from "@/lib/i18n";
 import { useSite } from "@/components/providers/SiteProvider";
 import { branches, site } from "@/content/site";
 import { waLink } from "@/lib/whatsapp";
-import { IconClose, IconPhone, IconWhatsApp, IconArrow } from "@/components/ui/Icons";
+import { IconClose, IconWhatsApp, IconArrow } from "@/components/ui/Icons";
 import { gsap } from "@/lib/gsap";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 
 /** One shared sheet for every "Ask about this" action: WhatsApp, call a branch, or a short inquiry form. */
 export function ContactSheet() {
   const { contact, closeContact, d, lang } = useSite();
+  const { count } = useCart();
   const panel = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -105,6 +109,25 @@ export function ContactSheet() {
             <p className="mt-3 text-ink-700">{d.contact.subtitle}</p>
           </div>
 
+          {/* a general inquiry with nothing on the list: say both ways are open */}
+          {count === 0 && (contact.kind === "general" || !contact.kind) && (
+            <div className="border border-ink-900/15 bg-white p-5">
+              <p className="h3">{d.contact.emptyTitle}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-700">{d.contact.emptyNote}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {[
+                  [d.contact.browseProducts, "/products"],
+                  [d.contact.browseParts, "/spare-parts"],
+                ].map(([l, p]) => (
+                  <Link key={p} href={href(p, lang)} onClick={closeContact} className="eyebrow inline-flex h-10 items-center gap-2 border border-ink-900/80 px-4 text-ink-900 transition-colors hover:bg-ink-900 hover:text-white">
+                    {l}
+                    <IconArrow className="size-3.5 rtl:rotate-180" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           <a
             href={waLink(site.defaultWhatsapp, msg)}
             target="_blank"
@@ -120,26 +143,6 @@ export function ContactSheet() {
             </span>
             <IconArrow className="size-5 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </a>
-
-          <div>
-            <p className="eyebrow mb-3 text-ink-400">{d.contact.callIntro}</p>
-            <ul className="divide-y divide-ink-900/10 border-y border-ink-900/10">
-              {branches.map((b) => (
-                <li key={b.id}>
-                  <a href={`tel:${b.phone}`} className="group flex items-center justify-between py-4 hover:text-green-700">
-                    <span className="flex items-center gap-3 text-ink-900 group-hover:text-green-700">
-                      <IconPhone className="size-5" />
-                      <span className="text-lg">{b.city[lang]}</span>
-                      {b.hq && <span className="eyebrow hidden text-ink-400 sm:inline">{d.contact.hq}</span>}
-                    </span>
-                    <span dir="ltr" className="font-mono text-sm text-ink-700">
-                      {b.phoneDisplay}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
 
           <div>
             <p className="eyebrow mb-4 text-ink-400">{d.contact.formIntro}</p>
@@ -196,6 +199,15 @@ export function ContactSheet() {
                 </button>
               </form>
             )}
+          </div>
+
+          {/* other ways to reach us live on the contact page */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-900/10 pt-6">
+            <p className="text-[15px] text-ink-700">{d.contact.otherWays}</p>
+            <Link href={href("/contact", lang)} onClick={closeContact} className="group eyebrow inline-flex items-center gap-2 text-green-700 hover:text-green-800">
+              {d.contact.contactPage}
+              <IconArrow className="size-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+            </Link>
           </div>
         </div>
       </div>

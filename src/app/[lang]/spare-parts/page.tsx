@@ -21,7 +21,7 @@ export default async function PartsPage({ params }: PageProps<"/[lang]/spare-par
   return (
     <>
       <PageHero compact title={d.parts.title} lead={d.parts.lead} />
-      <section className="wrap pt-12 pb-28 md:pt-16">
+      <section className="wrap pb-28">
         <PartsCatalog />
       </section>
     </>

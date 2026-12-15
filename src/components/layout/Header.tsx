@@ -1,6 +1,6 @@
 "use client";
 
-import { CartButton } from "@/components/cart/Cart";
+import { CartIcon, useCart } from "@/components/cart/Cart";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -82,6 +82,7 @@ export function Header() {
   // the mobile menu: Escape closes it, Tab stays inside, focus goes back to the Menu button
   useFocusTrap(menu, overlay, () => setMenu(false));
 
+  const cart = useCart();
   const switchHref = pathname.replace(/^\/(en|ar)/, `/${otherLocale(lang)}`);
   // Products (with its hover menu) comes first, then these
   const nav = [
@@ -116,19 +117,7 @@ export function Header() {
             <Image src="/media/logo/lockup-light.png" alt="" width={900} height={224} priority className="logo-on-dark h-9 w-auto md:h-11" />
           </Link>
 
-          <div className="flex items-center gap-2 md:gap-4">
-            <Link
-              href={switchHref}
-              data-tone-item
-              className="flex h-10 items-center px-2 text-sm font-medium"
-              hrefLang={otherLocale(lang)}
-              lang={otherLocale(lang)}
-            >
-              {lang === "en" ? "العربية" : "English"}
-            </Link>
-            <span data-tone-item className="flex">
-              <CartButton />
-            </span>
+          <div className="flex items-center">
 
             {/* the menu, at the end of the bar: one black block of small white links ending in the quote button.
                 Folded, only the menu button and the quote button show. */}
@@ -177,16 +166,39 @@ export function Header() {
                       <Roll>{n.label}</Roll>
                     </Link>
                   ))}
+                  {/* the other language, after a thin divider */}
+                  <span aria-hidden className="mx-1 h-4 w-px bg-white/25" />
+                  <Link
+                    href={switchHref}
+                    hrefLang={otherLocale(lang)}
+                    lang={otherLocale(lang)}
+                    onMouseEnter={() => setMega(false)}
+                    className="flex h-9 items-center px-3 transition-colors hover:bg-white/10"
+                  >
+                    {lang === "en" ? "العربية" : "English"}
+                  </Link>
                 </div>
               </div>
+              {/* the quote button; once something is on the enquiry list it carries the cart and its count, and opens the list */}
               <button
                 type="button"
-                onClick={() => openContact()}
+                onClick={() => (cart.count > 0 ? cart.setOpen(true) : openContact())}
                 onMouseEnter={() => setMega(false)}
-                className="group ms-1 hidden h-9 cursor-pointer items-center gap-2 bg-green-700 px-3 whitespace-nowrap text-white transition-colors hover:bg-green-500 sm:flex md:px-4"
+                aria-label={cart.count > 0 ? `${d.nav.quote} (${cart.count})` : undefined}
+                className={`group ms-1 h-9 cursor-pointer items-center gap-2 bg-green-700 px-3 whitespace-nowrap text-white transition-colors hover:bg-green-500 sm:flex md:px-4 ${cart.count > 0 ? "flex" : "hidden"}`}
               >
-                <Roll>{d.nav.quote}</Roll>
-                <IconArrow className="size-3.5 rtl:rotate-180" />
+                {cart.count > 0 && (
+                  <span className="relative me-1.5 flex">
+                    <CartIcon className="size-[18px]" />
+                    <span className="absolute -end-2 -top-1.5 grid min-w-4 place-items-center rounded-full bg-white px-1 text-[10px] leading-4 font-medium text-green-700">
+                      {cart.count > 99 ? "99+" : cart.count}
+                    </span>
+                  </span>
+                )}
+                <span className="hidden sm:block">
+                  <Roll>{d.nav.quote}</Roll>
+                </span>
+                <IconArrow className="hidden size-3.5 sm:block rtl:rotate-180" />
               </button>
             </nav>
           </div>
@@ -268,6 +280,11 @@ export function Header() {
                 </a>
               </li>
               <li data-item>
+                <Link href={switchHref} hrefLang={otherLocale(lang)} lang={otherLocale(lang)} className="inline-block py-1.5 normal-case hover:text-white">
+                  {lang === "en" ? "العربية" : "English"}
+                </Link>
+              </li>
+              <li data-item>
                 <Link href={href("/find-your-machine", lang)} className="inline-block py-1.5 hover:text-white">
                   {d.nav.quiz}
                 </Link>
@@ -275,7 +292,7 @@ export function Header() {
             </ul>
           </nav>
           <div className="wrap pt-12 pb-8">
-            <button onClick={() => openContact()} className="flex h-12 w-full items-center justify-between bg-white px-5 text-[15px] font-medium text-ink-900">
+            <button onClick={() => (setMenu(false), cart.count > 0 ? cart.setOpen(true) : openContact())} className="flex h-12 w-full items-center justify-between bg-white px-5 text-[15px] font-medium text-ink-900">
               {d.nav.quote}
               <IconArrow className="size-4 rtl:rotate-180" />
             </button>

@@ -119,7 +119,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-function CartIcon({ className = "size-5" }: { className?: string }) {
+export function CartIcon({ className = "size-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className={className} aria-hidden>
       <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20.5 8H6.2" strokeLinecap="round" strokeLinejoin="round" />
