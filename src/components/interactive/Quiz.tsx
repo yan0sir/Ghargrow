@@ -102,7 +102,7 @@ export function planFarm(a: Answers): Line[] {
     else {
       const n = up(area / 50);
       push("western-center-pivot", n, `One pivot circle per ~50 ha for ${Math.round(area)} ha`, `دائرة محورية لكل ~50 هكتار لمساحة ${Math.round(area)} هكتار`);
-      if (n >= 3) push("western-icontrol-remote", n, "Remote control for each pivot, so you run them from your phone", "تحكم عن بُعد لكل محور من هاتفك");
+      if (n >= 3) push("western-icontrol-standard", n, "An iControl panel on each pivot, simple to run and easy to trust", "لوحة iControl على كل محور، سهلة التشغيل وموثوقة");
     }
   }
 

@@ -6,7 +6,7 @@ import { getDict } from "@/content/dict";
 import { brands } from "@/content/catalog";
 import { services, posts } from "@/content/more";
 import { HeroReveal } from "@/components/scenes/HeroReveal";
-import { MachineShowcase } from "@/components/scenes/MachineShowcase";
+import { CategoryAccordion } from "@/components/scenes/CategoryAccordion";
 import { FarmStory } from "@/components/farm/FarmStory";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { SplitHeading } from "@/components/motion/Reveal";
@@ -71,8 +71,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* The 3D journey: from sand to harvest */}
       <FarmStory />
 
-      {/* Machines — KERN-style pinned showcase: category photo left, product cards sliding in on the right */}
-      <MachineShowcase />
+      {/* Product categories: accordion beside a turntable stage */}
+      <CategoryAccordion />
 
       {/* Aftersales: label left, heading + lead offset, three tall photo cards split by thin rules */}
       <section className="bg-sand-50">

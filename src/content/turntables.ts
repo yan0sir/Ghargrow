@@ -11,4 +11,9 @@ export const TURNTABLES = new Set([
   "western-linear-pivot",
   "western-small-field-pivot",
   "western-icontrol-standard",
+  "arcusin-autostack-xp",
+  "arcusin-grabpack",
+  "arcusin-forstack",
+  "alfalfa-seeds",
+  "sulphur-bentonite-90",
 ]);

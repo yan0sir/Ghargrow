@@ -167,7 +167,7 @@ export const projects: Project[] = [
     ],
     cover: m("img/pivot-circles.webp"),
     gallery: [m("img/pivot-circles.webp"), m("img/pivot-spray.webp"), m("img/pivot-sunrise.webp"), m("img/icontrol-field.webp")],
-    products: ["western-center-pivot", "western-icontrol-remote", "alfalfa-seeds"],
+    products: ["western-center-pivot", "western-icontrol-standard", "alfalfa-seeds"],
     coords: { lon: 14.9, lat: 26.7 },
   },
   {
@@ -281,7 +281,7 @@ export const quiz: QuizQuestion[] = [
     id: "task",
     q: { en: "What do you need to do?", ar: "ما الذي تحتاج إلى إنجازه؟" },
     options: [
-      { id: "irrigate", label: { en: "Irrigate my land", ar: "ري أرضي" }, scores: { "western-center-pivot": 5, "western-linear-pivot": 3, "western-small-field-pivot": 3, "western-icontrol-remote": 2 } },
+      { id: "irrigate", label: { en: "Irrigate my land", ar: "ري أرضي" }, scores: { "western-center-pivot": 5, "western-linear-pivot": 3, "western-small-field-pivot": 3, "western-icontrol-standard": 2 } },
       { id: "till", label: { en: "Till, sow & haul", ar: "الحراثة والزراعة والنقل" }, scores: { "claas-axion-820": 5, "claas-arion-640c": 4 } },
       { id: "forage", label: { en: "Cut & bale forage", ar: "حشّ وكبس الأعلاف" }, scores: { "claas-markant-650": 4, "claas-quadrant-5200-evo": 3, "claas-disco-9300": 3, "claas-liner-2800": 3, "arcusin-autostack-xp": 2 } },
       { id: "grain", label: { en: "Harvest grain", ar: "حصاد الحبوب" }, scores: { "claas-dominator-260": 6 } },
@@ -303,7 +303,7 @@ export const quiz: QuizQuestion[] = [
     options: [
       { id: "s", label: { en: "Under 50 ha", ar: "أقل من 50 هكتار" }, scores: { "western-small-field-pivot": 3, "claas-arion-640c": 2, "claas-disco-9300": 2, "claas-markant-650": 1 } },
       { id: "m", label: { en: "50 – 300 ha", ar: "50 – 300 هكتار" }, scores: { "western-center-pivot": 2, "claas-axion-820": 2, "claas-markant-650": 2, "claas-liner-2800": 1 } },
-      { id: "l", label: { en: "Over 300 ha", ar: "أكثر من 300 هكتار" }, scores: { "western-center-pivot": 2, "western-linear-pivot": 2, "claas-quadrant-5200-evo": 3, "claas-disco-9300": 2, "arcusin-autostack-xp": 2, "western-icontrol-remote": 2 } },
+      { id: "l", label: { en: "Over 300 ha", ar: "أكثر من 300 هكتار" }, scores: { "western-center-pivot": 2, "western-linear-pivot": 2, "claas-quadrant-5200-evo": 3, "claas-disco-9300": 2, "arcusin-autostack-xp": 2, "western-icontrol-standard": 2 } },
     ],
   },
   {

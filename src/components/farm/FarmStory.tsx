@@ -101,12 +101,14 @@ export function FarmStory() {
     const bales = buildBales(BALES);
     bales.position.y = 0.23;
     scene.add(comb.group, cart.group, bales);
-    // final sweep eraser: a tall open cylinder over the whole circle that clears pixels to transparent inside the
-    // angle the arm has already swept, so the field, crop, machines and pivot vanish just behind the turning arm
+    // final sweep eraser: a disc on the ground, drawn last over everything (no depth test), that clears pixels to
+    // transparent inside the angle the arm has already swept. Everything is cleared along that one line, the field,
+    // crop, bales, machines and pivot alike, and once the turn is complete the whole scene goes at once
     const eraserMat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       blending: THREE.NoBlending,
-      transparent: true, // drawn in the transparent pass, after the field and crop (which are transparent too)
+      transparent: true,
+      depthTest: false,
       depthWrite: false,
       uniforms: { uStart: { value: 0 }, uSweep: { value: 0 } },
       vertexShader: "varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
@@ -114,11 +116,11 @@ export function FarmStory() {
         void main(){ float a = atan(vW.z, vW.x); float d = mod(a - uStart, 6.2831853); if (d > uSweep) discard; gl_FragColor = vec4(0.0); }`,
     });
     const eraser = new THREE.Group();
-    const ecyl = new THREE.Mesh(new THREE.CylinderGeometry(R + 5, R + 5, 16, 128, 1, false), eraserMat);
-    ecyl.position.y = 7.5;
+    const ecyl = new THREE.Mesh(new THREE.CircleGeometry(R + 12, 160), eraserMat);
+    ecyl.rotation.x = -Math.PI / 2;
+    ecyl.position.y = 0.6;
     eraser.add(ecyl);
-    eraser.renderOrder = 10;
-    ecyl.renderOrder = 10;
+    eraser.renderOrder = ecyl.renderOrder = 1e6;
     eraser.visible = false;
     scene.add(eraser);
     const balePose = Array.from({ length: BALES }, (_, k) => {
@@ -209,6 +211,8 @@ export function FarmStory() {
       eraser.visible = exitX > 0;
       eraserMat.uniforms.uStart.value = thetaEnd % (Math.PI * 2);
       eraserMat.uniforms.uSweep.value = sweep >= Math.PI * 2 - 0.001 ? 7 : sweep;
+      // when the turn is complete nothing is left: every object goes in the same frame
+      const gone = exitX > 0 && sweep >= Math.PI * 2 - 0.001;
       pv.arm.rotation.y = -theta;
       pv.wheels.forEach((w) => (w.rotation.x = (theta * 38.4) / 0.6));
       const spray = pv.spray.material as THREE.ShaderMaterial;
@@ -276,7 +280,8 @@ export function FarmStory() {
         tx.style.visibility = on > 0.01 ? "visible" : "hidden";
       });
 
-      renderer.render(scene, camera);
+      if (gone) renderer.clear();
+      else renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
     };
     tick();

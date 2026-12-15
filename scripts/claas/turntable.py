@@ -5,18 +5,26 @@ from mathutils import Vector as V
 sc = bpy.data.scenes.get("TT") or bpy.data.scenes.new("TT")
 bpy.context.window.scene = sc
 for o in list(sc.objects):
-    bpy.data.objects.remove(o, do_unlink=True)
+    if len(o.users_scene) > 1:
+        sc.collection.objects.unlink(o)
+    else:
+        bpy.data.objects.remove(o, do_unlink=True)
 for c in list(sc.collection.children):
     sc.collection.children.unlink(c)
 
-before = set(bpy.data.objects)
-for f in TT_FILES:
-    bpy.ops.import_scene.gltf(filepath=f)
-new = [o for o in bpy.data.objects if o not in before]
-for o in new:
-    for c in list(o.users_collection):
-        c.objects.unlink(o)
-    sc.collection.objects.link(o)
+if globals().get("TT_FROM"):  # use a freshly built scene as it is (its materials render exactly as built)
+    new = list(bpy.data.scenes[TT_FROM].collection.all_objects)
+    for o in new:
+        sc.collection.objects.link(o)
+else:
+    before = set(bpy.data.objects)
+    for f in TT_FILES:
+        bpy.ops.import_scene.gltf(filepath=f)
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        sc.collection.objects.link(o)
 for o in new:
     if o.name.split(".")[0] in globals().get("TT_HIDE", ()):
         for d in [o] + list(o.children_recursive):

@@ -6,7 +6,7 @@ import type { L } from "@/lib/i18n";
  *
  * Specs marked as coming from CLAAS were taken from the CLAAS 2024 product portfolio and
  * DOMINATOR 260 flyer in the Ghargrow media library. Values are "approximate" per CLAAS's own
- * disclaimer. The Western pivots, linear and iControl Standard follow Western's own leaflets; iControl Remote and
+ * disclaimer. The Western pivots, linear and iControl Standard follow Western's own leaflets; the
  * Arcusin products have no spec sheet in the library yet, so they show features only. TODO(client): confirm local specification of each machine sold in Libya.
  */
 
@@ -905,8 +905,8 @@ export const products: Product[] = [
         key: "control",
         title: { en: "iControl", ar: "iControl" },
         body: {
-          en: "Start, stop, reverse and set application depth from the panel — or from your phone with iControl Remote.",
-          ar: "شغّل وأوقف واعكس الاتجاه وحدد عمق الري من اللوحة — أو من هاتفك عبر iControl Remote.",
+          en: "Start, stop, reverse and set application depth from the panel.",
+          ar: "شغّل وأوقف واعكس الاتجاه وحدد عمق الري من اللوحة.",
         },
         image: m("img/icontrol-sunset.webp"),
       },
@@ -1123,25 +1123,6 @@ export const products: Product[] = [
       { q: { en: "How do I set the amount of water?", ar: "كيف أضبط كمية المياه؟" }, a: { en: "Turn the percentage timer. A lower setting moves the pivot more slowly and puts down more water. Your irrigation chart shows the depth for each setting.", ar: "أدر المؤقت النسبي. النسبة الأقل تُبطئ المحور وتزيد المياه. ويوضح جدول الري عمق المياه لكل نسبة." } },
       { q: { en: "What happens after a power cut?", ar: "ماذا يحدث بعد انقطاع الكهرباء؟" }, a: { en: "In automatic mode the pivot starts again when the voltage returns. In manual mode it waits for you.", ar: "في الوضع الآلي يعود المحور إلى العمل عند عودة الجهد. وفي الوضع اليدوي ينتظرك." } },
       { q: { en: "Who installs and services it?", ar: "من يتولى التركيب والصيانة؟" }, a: { en: "Ghargrow does, from design to handover, with training for your operators and spare parts from our branches in Benghazi, Sabha and Jalu.", ar: "غرغار، من التصميم حتى التسليم، مع تدريب المشغلين وقطع الغيار من فروعنا في بنغازي وسبها وجالو." } },
-    ],
-  },
-  {
-    slug: "western-icontrol-remote",
-    category: "irrigation",
-    brand: "western",
-    name: "iControl Remote",
-    type: { en: "Pivot control & monitoring", ar: "التحكم والمراقبة عن بُعد" },
-    summary: {
-      en: "Monitor and run your pivots from your phone — status, alarms and start/stop without driving to the field.",
-      ar: "راقب وشغّل أنظمة الري من هاتفك — الحالة والتنبيهات والتشغيل والإيقاف دون الذهاب إلى الحقل.",
-    },
-    image: m("img/icontrol-sunset.webp"),
-    card: m("img/og-p-icontrol.webp"),
-    gallery: [m("img/icontrol-sunset.webp"), m("img/icontrol-field.webp"), m("img/icontrol-open.webp")],
-    keySpec: { en: "Remote monitoring", ar: "مراقبة عن بُعد" },
-    specs: [
-      { label: { en: "Function", ar: "الوظيفة" }, value: { en: "Remote start/stop, status, alarms", ar: "تشغيل وإيقاف عن بُعد، الحالة، التنبيهات" } },
-      { label: { en: "Panels", ar: "اللوحات" }, value: "iControl Standard" },
     ],
   },
   /* ───────────── Arcusin ───────────── */
