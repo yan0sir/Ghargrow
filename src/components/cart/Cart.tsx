@@ -180,7 +180,7 @@ export function AddToCart({ slug, className = "", simple = false }: { slug: stri
           setOpen(true);
           setTimeout(() => setDone(false), 1800);
         }}
-        className={`inline-flex items-center gap-2 bg-ink-900 text-white transition hover:bg-green-700 ${simple ? "h-11 px-5 text-[14px]" : "h-12 px-6 text-[15px]"}`}
+        className={`inline-flex items-center gap-2 transition ${simple ? "h-9 border border-ink-900/80 bg-transparent px-3.5 text-[14px] text-ink-900 hover:bg-ink-900 hover:text-white" : "h-12 bg-ink-900 px-6 text-[15px] text-white hover:bg-green-700"}`}
       >
         <CartIcon className="size-4" />
         {done ? T[lang].added : simple ? T[lang].addShort : T[lang].add}

@@ -25,7 +25,7 @@ export function PartsCatalog() {
 
   return (
     <div>
-      <div className="sticky top-0 z-20 -mx-[var(--gutter)] -mt-10 md:-mt-12 flex flex-col gap-3 border-b border-ink-900/10 bg-sand-100 px-[var(--gutter)] pt-20 pb-4 md:flex-row md:items-center md:pt-24">
+      <div className="sticky top-0 z-20 -mx-[var(--gutter)] -mt-10 md:-mt-12 flex flex-col gap-3 border-b border-ink-900/10 bg-sand-50 px-[var(--gutter)] pt-20 pb-4 md:flex-row md:items-center md:pt-24">
         <label className="relative flex-1">
           <IconSearch className="absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
           <input
@@ -69,13 +69,18 @@ export function PartsCatalog() {
                   {partSystems.find((s) => s.id === p.system)!.label[lang]}
                 </span>
               </div>
-              <p className="h3 mt-4 text-xl!">{p.name[lang]}</p>
-              {p.fits && (
-                <p className="mt-1 font-mono text-xs text-ink-400">
-                  {d.parts.fits}: {p.fits}
-                </p>
-              )}
-              <AddToCart simple slug={partKey(p.id)} className="mt-auto pt-4" />
+              {/* name (and what it fits) on the start side, the Add button level with it on the end side */}
+              <div className="mt-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="h3 text-xl!">{p.name[lang]}</p>
+                  {p.fits && (
+                    <p className="mt-1 font-mono text-xs text-ink-400">
+                      {d.parts.fits}: {p.fits}
+                    </p>
+                  )}
+                </div>
+                <AddToCart simple slug={partKey(p.id)} className="shrink-0" />
+              </div>
             </li>
           ))}
         </ul>
@@ -83,7 +88,7 @@ export function PartsCatalog() {
 
       <div className="mt-24 grid items-center gap-6 bg-green-900 p-8 text-white md:grid-cols-2 md:p-14">
         <div>
-          <p className="h1 text-white!">{d.parts.photoTitle}</p>
+          <p className="h2 text-white!">{d.parts.photoTitle}</p>
           <p className="lead mt-4 text-white/75">{d.parts.photoLead}</p>
         </div>
         <div className="md:text-end">

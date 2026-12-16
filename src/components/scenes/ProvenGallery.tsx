@@ -212,12 +212,12 @@ export function ProvenGallery({
   }, []);
 
   return (
-    <section ref={root} data-pg className="relative bg-[#f6fff8]">
+    <section ref={root} data-pg className="relative bg-[#f1eee9]">
       <div
         ref={stage}
         className="relative py-16 md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-between md:overflow-hidden md:py-0 md:pt-[15svh] md:pb-[11svh]"
       >
-        <h2 ref={head1} className="wrap w-full text-[clamp(40px,5.6vw,80px)] leading-[0.98] font-medium tracking-[-0.035em] whitespace-pre-line text-black">
+        <h2 ref={head1} className="wrap w-full h2 whitespace-pre-line text-black!">
           {title}
         </h2>
 
@@ -275,7 +275,7 @@ export function ProvenGallery({
         <h2
           ref={head2}
           data-pg-h2
-          className="wrap mt-10 text-[clamp(34px,4.6vw,72px)] leading-[1] font-medium tracking-[-0.035em] text-black md:absolute md:top-1/2 md:start-[var(--x)] md:mt-0 md:w-[var(--w)] md:max-w-none md:px-0 md:opacity-0"
+          className="wrap mt-10 h2 text-black! md:absolute md:top-1/2 md:start-[var(--x)] md:mt-0 md:w-[var(--w)] md:max-w-none md:px-0 md:opacity-0"
         >
           {title2}
         </h2>

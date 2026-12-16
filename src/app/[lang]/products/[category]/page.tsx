@@ -74,7 +74,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
 
       <section className="wrap pt-24 pb-10 md:pt-32">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SplitHeading className="h1">{d.products.title}</SplitHeading>
+          <SplitHeading className="h2">{d.products.title}</SplitHeading>
           <p className="font-mono text-sm text-ink-400">
             {list.length} {d.products.count}
           </p>
@@ -98,14 +98,14 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
       {SCENES && c.feature === "pivot-simulator" && (
         <section data-tone="dark" className="section-y bg-green-900 text-white">
           <div className="wrap">
-            <SplitHeading className="h1 mt-3 mb-4 max-w-3xl text-white!">{d.home.irrigationTitle}</SplitHeading>
+            <SplitHeading className="h2 mt-3 mb-4 max-w-3xl text-white!">{d.home.irrigationTitle}</SplitHeading>
             <p className="lead mb-12 max-w-xl text-white/75">{d.home.irrigationLead}</p>
             <PivotSimulator dark />
           </div>
         </section>
       )}
       {SCENES && c.feature === "bale-flow" && (
-        <section className="section-y bg-sand-100">
+        <section className="section-y border-t border-ink-900/10 bg-sand-50">
           <div className="wrap">
             <BaleFlow />
           </div>
@@ -115,7 +115,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
       <section className="section-y border-t border-ink-900/10">
         <div className="wrap grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <h2 className="h1 mt-3">{d.home.servicesTitle}</h2>
+            <h2 className="h2 mt-3">{d.home.servicesTitle}</h2>
             <div className="mt-8">
               <Btn href={href("/services", lang)} variant="outline">
                 {d.nav.services}

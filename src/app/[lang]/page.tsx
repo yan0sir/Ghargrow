@@ -108,9 +108,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <PlannerSection lang={lang} />
 
       {/* Map */}
-      <section className="section-y border-t border-ink-900/10 bg-sand-100">
+      <section className="section-y border-t border-ink-900/10 bg-sand-50">
         <div className="wrap">
-          <SplitHeading className="h1 mb-12 max-w-3xl">{d.home.mapTitle}</SplitHeading>
+          <SplitHeading className="h2 mb-12 max-w-3xl">{d.home.mapTitle}</SplitHeading>
           <LibyaMap />
         </div>
       </section>
@@ -119,7 +119,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="section-y bg-sand-50">
         <div className="wrap">
           <div className="grid gap-8 md:grid-cols-12 md:items-end">
-            <SplitHeading className="h1 md:col-span-8">{d.home.newsTitle}</SplitHeading>
+            <SplitHeading className="h2 md:col-span-8">{d.home.newsTitle}</SplitHeading>
             <div className="md:col-span-4 md:text-end">
               <Pill href={href("/news", lang)}>{d.cta.viewAll}</Pill>
             </div>
@@ -159,7 +159,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-ink-900/45 via-ink-900/35 to-ink-900/70" />
         <div className="wrap section-y relative z-10 text-center">
-          <SplitHeading className="display-xl mx-auto max-w-6xl text-white!">{d.home.closingTitle}</SplitHeading>
+          <SplitHeading className="h2 mx-auto max-w-6xl text-white!">{d.home.closingTitle}</SplitHeading>
           <p className="lead mx-auto mt-8 max-w-xl text-white/85">{d.home.closingLead}</p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <WhatsAppButton />

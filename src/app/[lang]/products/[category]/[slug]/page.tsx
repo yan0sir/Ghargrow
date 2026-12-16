@@ -113,10 +113,10 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
 
       {/* Hotspots */}
       {p.hotspots && p.cutout && (
-        <section className="section-y bg-sand-100">
+        <section className="section-y border-t border-ink-900/10 bg-sand-50">
           <div className="wrap grid gap-10 md:grid-cols-12 md:items-center">
             <div className="md:col-span-4">
-              <SplitHeading className="h1">{d.products.explore}</SplitHeading>
+              <SplitHeading className="h2">{d.products.explore}</SplitHeading>
             </div>
             <div className="md:col-span-8">
               <Hotspots image={p.cutout} points={p.hotspots} />
@@ -129,7 +129,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       <section className="section-y">
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SplitHeading className="h1">{d.products.specs}</SplitHeading>
+            <SplitHeading className="h2">{d.products.specs}</SplitHeading>
           </div>
           <dl className="mt-10 grid border-t border-ink-900/15 md:grid-cols-2 md:gap-x-12">
             {p.specs.map((s, i) => (
@@ -167,7 +167,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       <section data-tone="dark" className="bg-green-900 text-white/80">
         <div className="wrap section-y grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <h2 className="h1 text-white!">{d.products.serviceTitle}</h2>
+            <h2 className="h2 text-white!">{d.products.serviceTitle}</h2>
             <p className="lead mt-5">{d.products.serviceLead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Btn href={href("/services", lang)} variant="light">
@@ -199,7 +199,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       {related.length > 0 && (
         <section className="section-y">
           <div className="wrap">
-            <SplitHeading className="h1">{d.products.related}</SplitHeading>
+            <SplitHeading className="h2">{d.products.related}</SplitHeading>
             <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r) => (
                 <ProductCard key={r.slug} p={r} lang={lang} />

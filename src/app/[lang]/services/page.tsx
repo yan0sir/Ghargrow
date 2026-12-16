@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import { hasLocale, href, locales } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
 import { services } from "@/content/more";
-import { ChapterHead } from "@/components/ui/ChapterHead";
-import { RevealPanels } from "@/components/ui/RevealPanels";
-import { LibyaMap } from "@/components/interactive/LibyaMap";
+import { branches } from "@/content/site";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
+import { HeroIntro } from "@/components/ui/HeroIntro";
+import { IconArrow } from "@/components/ui/Icons";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -20,26 +20,30 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
 }
 
 /*
- * Services in the same editorial layout as About: photo hero, then one numbered chapter per service
- * (green split, cream split flipped, blurred photo with a glass card), a round-photo chapter for the
- * branches, then the map and a closing call to action. Each service keeps its #id for deep links.
+ * Services in the About layout: dark-green hero with the intro block and a wide photo, a large statement,
+ * one block per service (text beside a photo, sides alternating, each keeps its #id for deep links),
+ * the numbered list of what every service covers on dark green, the branches as rows, and a closing block.
  */
 const C = {
   en: {
-    eyebrow: "Services",
+    statement: "A machine is only as good as the support behind it. Our work starts when the delivery truck leaves your farm.",
+    coversLead: "Whatever the machine, every service visit comes with the same promise.",
     branchesT: "A team near every farm",
-    branchesP: "Three branches, each with engineers, parts and a direct line.",
+    hq: "Headquarters",
+    branch: "Branch",
+    visit: "Find us",
     ctaT: "Need a hand in the field?",
     ctaP: "Call your nearest branch or message us on WhatsApp. Tell us the machine and the problem and we'll get someone out to you.",
-    planner: "Plan my farm",
   },
   ar: {
-    eyebrow: "الخدمات",
+    statement: "قيمة الآلة بقدر الدعم الذي خلفها. يبدأ عملنا حين تغادر شاحنة التسليم مزرعتك.",
+    coversLead: "مهما كانت الآلة، تأتي كل زيارة خدمة بالوعد نفسه.",
     branchesT: "فريق قريب من كل مزرعة",
-    branchesP: "ثلاثة فروع، لكلٍّ منها مهندسون وقطع غيار وخط مباشر.",
+    hq: "المقر الرئيسي",
+    branch: "فرع",
+    visit: "زرنا",
     ctaT: "تحتاج مساعدة في الحقل؟",
     ctaP: "اتصل بأقرب فرع أو راسلنا عبر واتساب. أخبرنا بالآلة والمشكلة وسنرسل من يساعدك.",
-    planner: "خطّط لمزرعتي",
   },
 };
 
@@ -48,106 +52,111 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   if (!hasLocale(lang)) notFound();
   const d = getDict(lang);
   const t = C[lang];
-  const [s1, s2, s3] = services;
-
-  const points = (s: (typeof services)[number], light?: boolean) => (
-    <ul className={`mt-8 divide-y border-y ${light ? "divide-sand-50/15 border-sand-50/15" : "divide-ink-900/10 border-ink-900/10"}`}>
-      {s.points.map((pt, k) => (
-        <li key={k} className="flex items-center gap-4 py-3.5 text-[16px]">
-          <span aria-hidden className={`size-2 shrink-0 ${light ? "bg-green-300" : "bg-green-700"}`} />
-          {pt[lang]}
-        </li>
-      ))}
-    </ul>
-  );
+  // the numbered cards: one per service, its first point as the line under the title
+  const covers = services.map((s) => ({ t: s.title[lang], d: s.points[0]?.[lang] ?? "" }));
 
   return (
     <>
-      {/* Hero */}
-      <section data-tone="dark" className="relative isolate min-h-svh overflow-hidden bg-ink-900 text-sand-50">
-        <Image src="/media/img/team-line.webp" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/15 to-black/65" />
-        <div className="wrap flex min-h-svh flex-col justify-between pt-32 pb-12 md:pt-40 md:pb-16">
-          <div>
-            <h1 className="max-w-[16ch] text-[clamp(40px,5.6vw,80px)] leading-[1.02] font-medium tracking-[-0.035em] text-balance">{d.services.title}</h1>
-          </div>
-          <p className="max-w-[460px] self-end text-[17px] leading-[1.5] text-pretty text-sand-50/90">{d.services.lead}</p>
-        </div>
-      </section>
-
-      {/* 01: photo left, green panel right */}
-      <section id={s1.id} data-tone="dark" className="grid scroll-mt-20 bg-green-900 text-sand-50 md:min-h-svh md:grid-cols-2">
-        <div className="relative aspect-[4/3] md:aspect-auto">
-          <Image src={s1.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-        </div>
-        <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead big title={s1.title[lang]} light />
-          <div className="max-w-[520px]">
-            <p className="text-[17px] leading-[1.55] text-sand-50/90">{s1.body[lang]}</p>
-            {points(s1, true)}
-            <div className="mt-8">
-              <ContactButton variant="light" topic={{ label: s1.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02: cream panel left, photo right */}
-      <section id={s2.id} className="grid scroll-mt-20 bg-sand-50 md:min-h-svh md:grid-cols-2">
-        <div className="relative aspect-[4/3] md:order-2 md:aspect-auto">
-          <Image src={s2.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-        </div>
-        <div className="flex flex-col justify-between gap-16 px-[var(--gutter)] py-14 md:px-14 md:py-20">
-          <ChapterHead big title={s2.title[lang]} />
-          <div className="max-w-[520px]">
-            <p className="text-[17px] leading-[1.55] text-ink-900/80">{s2.body[lang]}</p>
-            {points(s2)}
-            <div className="mt-8">
-              <ContactButton topic={{ label: s2.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 03: blurred photo, glass card, points */}
-      <section id={s3.id} data-tone="dark" className="relative isolate scroll-mt-20 overflow-hidden bg-green-900 text-sand-50">
-        <Image src={s3.image} alt="" fill sizes="100vw" className="-z-10 scale-110 object-cover blur-2xl" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-green-900/60" />
-        <div className="wrap flex flex-col pt-16 pb-[var(--gutter)] md:min-h-svh md:pt-24">
-          <ChapterHead big title={s3.title[lang]} light />
-          <div className="mt-14 grid gap-8 md:mt-20 md:grid-cols-12 md:items-end">
-            <p className="max-w-[620px] text-[clamp(20px,1.8vw,26px)] leading-[1.4] font-light text-pretty md:col-span-8">{s3.body[lang]}</p>
-            <div className="md:col-span-4 md:justify-self-end">
-              <ContactButton variant="light" topic={{ label: s3.title[lang], kind: "service" }}>{d.cta.inquire}</ContactButton>
-            </div>
-          </div>
-          <div className="mt-12 flex flex-1 flex-col">
-            <RevealPanels className="flex-1" tall numbered={false} light items={s3.points.map((pt, k) => ({ title: pt[lang], image: [s3.image, "/media/img/axion-cab.webp", "/media/img/combine-field.webp"][k % 3] }))} />
-          </div>
-        </div>
-      </section>
-
-      {/* Map */}
-      <section className="section-y border-t border-ink-900/10 bg-sand-100">
-        <div className="wrap">
-          <h2 className="h1 mb-14">{d.home.mapTitle}</h2>
-          <LibyaMap />
-        </div>
-      </section>
-
-      {/* Closing call to action */}
+      {/* Hero: title, intro block, then a wide photo running off the end edge */}
       <section data-tone="dark" className="bg-green-900 text-sand-50">
-        <div className="wrap section-y grid gap-10 md:grid-cols-12 md:items-end">
+        <div className="wrap pt-32 md:pt-40">
+          <h1 className="display-xl max-w-[16ch] text-balance text-sand-50!">{d.services.title}</h1>
+          <HeroIntro label={d.nav.services} text={d.services.lead} />
+        </div>
+        <div className="mt-16 md:ms-[calc(var(--gutter)+16.66%)] md:mt-24">
+          <div className="relative aspect-[16/9] overflow-hidden">
+            <Image src="/media/img/team-line.webp" alt="Ghargrow engineers in the field" fill priority sizes="(max-width:768px) 100vw, 85vw" className="object-cover" />
+          </div>
+        </div>
+      </section>
+
+      {/* Statement */}
+      <section className="border-t border-ink-900/10 bg-sand-50">
+        <div className="wrap section-y grid md:grid-cols-12">
+          <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
+        </div>
+      </section>
+
+      {/* One block per service, photo side alternating */}
+      {services.map((s, i) => (
+        <section key={s.id} id={s.id} className="scroll-mt-20 border-t border-ink-900/10 bg-sand-50">
+          <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
+            <div className={`md:col-span-6 ${i % 2 ? "md:order-2 md:col-start-7" : ""}`}>
+              <h2 className="h2">{s.title[lang]}</h2>
+              <p className="lead mt-6 max-w-[520px] text-ink-700">{s.body[lang]}</p>
+              <ul className="mt-8 max-w-[520px] divide-y divide-ink-900/10 border-y border-ink-900/10">
+                {s.points.map((pt, k) => (
+                  <li key={k} className="flex items-center gap-4 py-3.5 text-[16px]">
+                    <span aria-hidden className="size-2 shrink-0 bg-green-700" />
+                    {pt[lang]}
+                  </li>
+                ))}
+              </ul>
+              <ContactButton className="mt-8" topic={{ label: s.title[lang], kind: "service" }}>
+                {d.cta.inquire}
+              </ContactButton>
+            </div>
+            <div className={`relative aspect-[4/5] overflow-hidden md:col-span-5 ${i % 2 ? "md:order-1 md:col-start-1" : "md:col-start-8"}`}>
+              <Image src={s.image} alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* What every service covers: numbered cards on dark green */}
+      <section data-tone="dark" className="bg-green-900 text-sand-50">
+        <div className="wrap section-y">
+          <p className="h2 max-w-[24ch] text-balance text-sand-50!">{t.coversLead}</p>
+          <ol className="mt-16 grid gap-px bg-sand-50/15 md:mt-24 md:grid-cols-3">
+            {covers.map((v, i) => (
+              <li key={v.t} className="flex min-h-[280px] flex-col justify-between gap-10 bg-green-900 p-6 md:min-h-[340px] md:p-10">
+                <span className="font-display text-[clamp(40px,4vw,56px)] leading-none font-medium text-green-300">{i + 1}</span>
+                <div>
+                  <h3 className="h3 text-sand-50!">{v.t}</h3>
+                  <p className="mt-3 max-w-[40ch] text-[16px] leading-relaxed text-sand-50/75">{v.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Branches as rows beside a photo */}
+      <section className="bg-sand-50">
+        <div className="wrap section-y">
+          <h2 className="h2 md:ms-[25%]">{t.branchesT}</h2>
+          <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">
+            <div className="relative aspect-[3/4] overflow-hidden md:col-span-3">
+              <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
+            </div>
+            <ul className="divide-y divide-ink-900/15 self-start border-y border-ink-900/15 md:col-span-9">
+              {branches.map((b) => (
+                <li key={b.id}>
+                  <Link href={href("/contact", lang)} className="group grid grid-cols-[1fr_auto] items-center gap-4 py-5 md:grid-cols-3">
+                    <span className="h3">{b.city[lang]}</span>
+                    <span className="hidden text-ink-700 md:block">{b.hq ? t.hq : t.branch}</span>
+                    <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-ink-900 group-hover:text-green-700">
+                      {t.visit}
+                      <IconArrow className="size-3.5 rtl:rotate-180" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Closing */}
+      <section data-tone="dark" className="bg-green-900 text-sand-50">
+        <div className="wrap section-y grid gap-12 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
-            <h2 className="text-[clamp(36px,4.6vw,72px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">{t.ctaT}</h2>
-            <p className="mt-6 max-w-[520px] text-[17px] leading-[1.55] text-sand-50/85">{t.ctaP}</p>
+            <h2 className="h2 text-balance text-sand-50!">{t.ctaT}</h2>
+            <p className="lead mt-6 max-w-[520px] text-sand-50/85">{t.ctaP}</p>
           </div>
           <div className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
             <WhatsAppButton />
             <ContactButton variant="light">{d.cta.inquire}</ContactButton>
-            <Link href={href("/find-your-machine", lang)} className="inline-flex h-12 items-center border border-sand-50/40 px-6 text-sand-50 transition hover:bg-sand-50 hover:text-ink-900">
-              {t.planner} →
-            </Link>
           </div>
         </div>
       </section>

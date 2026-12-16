@@ -204,9 +204,9 @@ export function AttachmentSwap() {
 
   return (
     <section ref={root} className="relative" data-immersive>
-      <div data-stage className="relative flex h-svh flex-col overflow-hidden bg-sand-100">
+      <div data-stage className="relative flex h-svh flex-col overflow-hidden bg-sand-50">
         <div className="wrap pt-24 md:pt-28">
-          <h2 className="h1 mt-3">{d.home.swapTitle}</h2>
+          <h2 className="h2 mt-3">{d.home.swapTitle}</h2>
         </div>
 
         <div className="wrap grid flex-1 items-center gap-6 pb-10 md:grid-cols-12">

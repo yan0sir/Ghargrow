@@ -25,7 +25,7 @@ export default async function ProjectsPage({ params }: PageProps<"/[lang]/projec
       {/* title on the start side, lead and a link on the end side, then a row of three cards */}
       <section className="wrap flex min-h-svh flex-col pt-36 pb-16 md:pt-44">
         <div className="grid gap-8 md:grid-cols-12 md:items-start">
-          <h1 className="text-[clamp(44px,5.6vw,80px)] leading-[1.02] font-medium tracking-[-0.035em] md:col-span-7">{d.projects.title}</h1>
+          <h1 className="display-xl md:col-span-7">{d.projects.title}</h1>
           <div className="md:col-span-4 md:col-start-9">
             <p className="text-[clamp(18px,1.5vw,22px)] leading-[1.45] text-ink-900/70">{d.projects.lead}</p>
             <Link href={href("/news", lang)} className="group mt-8 inline-flex h-14 items-stretch">

@@ -89,14 +89,14 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Statement on light green */}
-      <section className="bg-green-300">
+      <section className="border-t border-ink-900/10 bg-sand-50">
         <div className="wrap section-y grid md:grid-cols-12">
           <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
         </div>
       </section>
 
       {/* How we work, with a photo, then the partner brands */}
-      <section className="bg-sand-100">
+      <section className="border-t border-ink-900/10 bg-sand-50">
         <div className="wrap section-y">
           <div className="grid items-center gap-12 md:grid-cols-12">
             <p className="h2 text-balance md:col-span-6">{t.how}</p>
@@ -175,7 +175,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Careers */}
-      <section className="bg-sand-100">
+      <section className="border-t border-ink-900/10 bg-sand-50">
         <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
           <div className="relative aspect-[4/5] overflow-hidden md:col-span-5">
             <Image src="/media/img/team-line.webp" alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />

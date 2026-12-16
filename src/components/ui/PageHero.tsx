@@ -22,7 +22,7 @@ export function PageHero({
 }) {
   if (compact)
     return (
-      <section className="bg-sand-100">
+      <section className="bg-sand-50">
         <div className="wrap pt-28 pb-12 md:pt-32 md:pb-16">
           <SplitHeading as="h1" immediate className="display-xl max-w-[14ch]">
             {title}

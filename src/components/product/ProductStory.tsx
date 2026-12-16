@@ -78,7 +78,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/45 to-transparent" />
         <div className="wrap flex h-full flex-col justify-end pt-32 pb-14 md:pb-20">
           <div className="max-w-[620px]">
-            <h1 className="border-b border-sand-50/35 pb-6 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{p.name}</h1>
+            <h1 className="display-xl border-b border-sand-50/35 pb-6 text-inherit!">{p.name}</h1>
             <p className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-[1.15] font-medium tracking-[-0.02em]">{p.story?.tagline[lang] ?? (ar ? "قوة كاملة في جرار واحد." : "Packed with power.")}</p>
             <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] text-sand-50/90">{p.summary[lang]}</p>
             <QuoteButton slug={p.slug} label={t.request} className="mt-8" />
@@ -87,7 +87,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
       </section>
 
       {/* 2. The difference: title + caps line, then three icon / figure / caps-note columns */}
-      <section className="bg-[#f6f3ef]">
+      <section className="bg-sand-50">
         <div className="wrap py-16 md:py-24">
           <div className="grid gap-10 md:grid-cols-2">
             <div>
@@ -113,7 +113,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
 
       {/* Statement split: photo left; big statement top, body copy bottom on the right */}
       {p.statement && p.storyPhotos && (
-        <section className="grid bg-[#f6f3ef] md:min-h-svh md:grid-cols-2">
+        <section className="grid bg-sand-50 md:min-h-svh md:grid-cols-2">
           <div className="relative aspect-[4/5] md:aspect-auto">
             <Image src={p.storyPhotos.statement} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
           </div>
@@ -177,7 +177,7 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
           <Image src={p.storyPhotos.wide} alt="" fill sizes="100vw" className="-z-10 object-cover" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
           <div className="wrap flex min-h-[80svh] flex-col justify-end py-16">
-            <h2 className="max-w-[14ch] text-[clamp(40px,5vw,80px)] leading-[0.98] font-medium tracking-[-0.035em]">{t.closeTitle}</h2>
+            <h2 className="h2 max-w-[14ch] text-inherit!">{t.closeTitle}</h2>
             <p className="mt-5 max-w-[460px] text-[17px] leading-[1.5] text-sand-50/90">{t.closeSub}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ContactButton variant="light" topic={{ label: p.name, kind: "quote" }}>{t.request}</ContactButton>

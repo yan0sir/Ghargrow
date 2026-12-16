@@ -7,7 +7,7 @@ export function ChapterHead({ n, title, light = false, as: Tag = "h2", big = fal
           {String(n).padStart(2, "0")}
         </span>
       )}
-      <Tag className={`${big ? "flex-1 text-[clamp(44px,5.4vw,80px)] leading-[0.98] font-semibold tracking-[-0.04em] text-pretty" : "max-w-[14ch] text-[clamp(28px,2.6vw,40px)] leading-[1.05] font-medium tracking-[-0.02em] text-balance"} ${light ? "text-sand-50" : "text-green-900"}`}>
+      <Tag className={`${big ? "h2 flex-1 text-pretty" : "max-w-[14ch] text-[clamp(28px,2.6vw,40px)] leading-[1.05] font-medium tracking-[-0.02em] text-balance"} ${light ? "text-sand-50!" : "text-green-900!"}`}>
         {title}
       </Tag>
     </div>

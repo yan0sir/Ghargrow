@@ -162,7 +162,7 @@ export function FarmStory() {
     if (joined) ill.style.display = "block";
     if (joined) {
       rootEl.style.marginTop = "-100svh";
-      rootEl.style.background = "linear-gradient(transparent 100svh, #f6fff8 100svh)";
+      rootEl.style.background = "linear-gradient(transparent 100svh, #f1eee9 100svh)";
       stageEl.style.backgroundColor = "transparent";
       prev!.dataset.handoff = "";
     }
@@ -422,8 +422,8 @@ export function FarmStory() {
   };
 
   return (
-    <section ref={root} className="relative bg-[#f6fff8]">
-      <div data-stage className="relative h-svh overflow-hidden bg-[#f6fff8]">
+    <section ref={root} className="relative bg-[#f1eee9]">
+      <div data-stage className="relative h-svh overflow-hidden bg-[#f1eee9]">
         <h2 className="h2 absolute inset-x-0 top-[12svh] px-[var(--gutter)] text-center md:top-[10svh]">{t.title}</h2>
         {/* 2D illustration the last gallery photo turns into before the 3D takes over (desktop, shown by the script) */}
         <div data-ill aria-hidden className="pointer-events-none absolute inset-0 hidden">

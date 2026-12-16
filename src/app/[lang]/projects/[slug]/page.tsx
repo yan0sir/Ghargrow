@@ -32,7 +32,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
         <Image src={p.cover} alt="" fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900/80 via-transparent to-ink-900/20" />
         <div className="wrap absolute inset-x-0 bottom-0 pb-14 text-white">
-          <SplitHeading as="h1" immediate className="display mt-4 max-w-5xl text-white!">
+          <SplitHeading as="h1" immediate className="display-xl mt-4 max-w-5xl text-white!">
             {p.title[lang]}
           </SplitHeading>
         </div>
@@ -56,9 +56,9 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
           ))}
         </Reveal>
       </section>
-      <section className="section-y border-t border-ink-900/10 bg-sand-100">
+      <section className="section-y border-t border-ink-900/10 bg-sand-50">
         <div className="wrap">
-          <h2 className="h1">{d.projects.productsUsed}</h2>
+          <h2 className="h2">{d.projects.productsUsed}</h2>
           <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {used.map((u) => (
               <ProductCard key={u!.slug} p={u!} lang={lang} />

@@ -56,11 +56,11 @@ export function SpecRecord({
 
   const pad = (x: number) => String(x).padStart(2, "0");
   return (
-    <section ref={wrap} className="bg-[#efece6]">
+    <section ref={wrap} className="bg-sand-50">
       <div className="wrap grid gap-12 py-20 md:grid-cols-2 md:gap-16 md:py-28">
         {/* left: sticky heading + scroll counter */}
         <div className="md:sticky md:top-32 md:self-start">
-          <h2 className="text-[clamp(44px,5vw,76px)] leading-[0.98] font-medium tracking-[-0.045em] text-ink-900">
+          <h2 className="h2">
             {heading.line1}
             <br />
             {heading.pre} <em className="not-italic" style={{ color: olive }}>{heading.em}</em>
