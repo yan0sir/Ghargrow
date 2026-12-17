@@ -506,7 +506,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   const anchors: FarmAnchor[] = [
     { id: "tractors", pos: new THREE.Vector3(-7.2, 3.6, 2.5), label: [0, 1.6] },
     { id: "irrigation", pos: new THREE.Vector3() },
-    { id: "bales", pos: new THREE.Vector3(6.2, 1.6, 3.5), label: [-3.2, 0.2] },
+    { id: "bales", pos: new THREE.Vector3(6.2, 1.6, 3.5), label: [3.4, 0.2] },
     { id: "seeds", pos: new THREE.Vector3(-1.6, 1.15, 9.5), label: [0, 1.6] },
     { id: "parts", pos: new THREE.Vector3(3.4, 1.2, 12.2), label: [0, 1.4] },
   ];
