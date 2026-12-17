@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { LEAF_D, MARK_D } from "./loaderShapes";
-
-if (typeof window !== "undefined") gsap.registerPlugin(MorphSVGPlugin);
+import { BODY_D, LEAF_BOX, LEAF_D } from "./loaderShapes";
 
 /** the mark's box (loaderShapes are traced at 600 x 554) */
 const BW = 600,
@@ -13,16 +10,22 @@ const BW = 600,
 /** a point inside the left G link: the exit zooms into it so the field fills the screen */
 const ZX = 120,
   ZY = 330;
+/** the leaf pair's centre in the mark, and how much bigger it starts (alone, centred) */
+const LX = (LEAF_BOX[0] + LEAF_BOX[2]) / 2,
+  LY = (LEAF_BOX[1] + LEAF_BOX[3]) / 2,
+  LK = (BH * 0.62) / (LEAF_BOX[3] - LEAF_BOX[1]);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * First-visit preloader (once per session, skippable by click): a window cut in the shape of the logo's leaf
- * looks onto the 3D farm field, then melts into the full mark while the page loads. When it is ready the mark
- * zooms open into the field and the overlay fades onto the live scene.
+ * looks onto the 3D farm field, large in the centre. It then settles into its place in the logo and the two G links
+ * push up beneath it. When the page is ready the mark zooms open into the field and the overlay fades onto the live scene.
  */
 export function Loader() {
   const [show, setShow] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const shape = useRef<SVGPathElement>(null);
+  const leafEl = useRef<SVGPathElement>(null);
+  const bodyEl = useRef<SVGPathElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const pct = useRef<HTMLSpanElement>(null);
   const done = useRef(false);
@@ -39,12 +42,14 @@ export function Loader() {
 
   useEffect(() => {
     if (!show) return;
-    const path = shape.current!;
+    const leaf = leafEl.current!,
+      body = bodyEl.current!;
     const el = root.current!;
     document.documentElement.style.overflow = "hidden";
 
     // the mask's place on screen: centred, about 44% of the short side
-    const frame = { s: 0, zoom: 1 };
+    // s: the window opens, leaf: 0 big in the centre -> 1 in its place, body: 0 tucked under the baseline -> 1 in place
+    const frame = { s: 0, zoom: 1, leaf: 0, body: 0 };
     const place = () => {
       const w = el.clientWidth,
         h = el.clientHeight;
@@ -53,7 +58,11 @@ export function Loader() {
       // the zoom pivots on (ZX, ZY) in the mark, which stays where it sits at zoom 1
       const px = w / 2 + (ZX - BW / 2) * base * frame.s,
         py = h / 2 + (ZY - BH / 2) * base * frame.s;
-      path.setAttribute("transform", `translate(${px - ZX * s} ${py - ZY * s}) scale(${s})`);
+      const g = `translate(${px - ZX * s} ${py - ZY * s}) scale(${s})`;
+      const k = lerp(LK, 1, frame.leaf);
+      leaf.setAttribute("transform", `${g} translate(${lerp(BW / 2, LX, frame.leaf)} ${lerp(BH / 2, LY, frame.leaf)}) scale(${k}) translate(${-LX} ${-LY})`);
+      // the links rise from the mark's baseline: they grow up from it while sliding the last bit into place
+      body.setAttribute("transform", `${g} translate(0 ${BH + (1 - frame.body) * 40}) scale(1 ${Math.max(0.0001, frame.body)}) translate(0 ${-BH})`);
     };
     window.addEventListener("resize", place);
 
@@ -66,11 +75,14 @@ export function Loader() {
     const crawl = gsap.to(prog, { v: 0.9, duration: 3, ease: "power2.out", onUpdate: draw });
     const loaded = new Promise<void>((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", () => r(), { once: true })));
 
+    place();
     const tl = gsap.timeline({ onUpdate: place });
-    // 1. the leaf opens from nothing
-    tl.to(frame, { s: 1, duration: 1, ease: "expo.out" })
-      // 2. leaf to mark: one smooth morph
-      .to(path, { morphSVG: { shape: MARK_D, shapeIndex: "auto" }, duration: 1.3, ease: "power3.inOut" }, 0.75);
+    // 1. the leaf opens from nothing, big in the centre
+    tl.to(frame, { s: 1, duration: 0.9, ease: "expo.out" })
+      // 2. it glides into its place in the logo
+      .to(frame, { leaf: 1, duration: 1.1, ease: "power3.inOut" }, 0.8)
+      // 3. the G links push up beneath it
+      .to(frame, { body: 1, duration: 0.9, ease: "expo.out" }, 1.55);
 
     let exitTl: gsap.core.Timeline | null = null;
     const exit = () => {
@@ -92,7 +104,7 @@ export function Loader() {
         .to("[data-loader-ui]", { autoAlpha: 0, duration: 0.3 }, 0.45)
         .to(el, { autoAlpha: 0, duration: 0.5, ease: "power1.out" }, 1.55);
     };
-    Promise.all([loaded, new Promise((r) => setTimeout(r, 2300))]).then(exit);
+    Promise.all([loaded, new Promise((r) => setTimeout(r, 2700))]).then(exit);
     el.addEventListener("click", exit);
 
     return () => {
@@ -111,7 +123,8 @@ export function Loader() {
       <svg className="absolute inset-0 size-full">
         <defs>
           <clipPath id="gg-loader-mask" clipPathUnits="userSpaceOnUse">
-            <path ref={shape} d={LEAF_D} transform="scale(0)" />
+            <path ref={leafEl} d={LEAF_D} transform="scale(0)" />
+            <path ref={bodyEl} d={BODY_D} transform="scale(0)" />
           </clipPath>
         </defs>
         <image href="/media/loader-field.webp" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" clipPath="url(#gg-loader-mask)" />
