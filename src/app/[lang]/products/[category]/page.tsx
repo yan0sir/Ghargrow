@@ -82,7 +82,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
       </section>
       <CategoryCarousel
         rtl={lang === "ar"}
-        view={d.cta.viewProduct}
+        view={category === "seeds-fertilizers" ? d.cta.viewItem : d.cta.viewProduct}
         items={list.map((p) => ({
           href: href(productHref(p), lang),
           name: p.name,

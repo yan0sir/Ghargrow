@@ -28,6 +28,7 @@ export default async function ProductsPage({ params }: PageProps<"/[lang]/produc
         title={d.products.title}
         explore={lang === "ar" ? "استكشف" : "Explore"}
         view={d.cta.viewProduct}
+        viewItem={d.cta.viewItem}
         prev={d.cta.back}
         next={d.cta.next}
         cats={categories.map((c) => ({

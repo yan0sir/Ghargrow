@@ -13,7 +13,8 @@ export type BrowserCategory = { slug: string; num: string; title: string; intro:
  * listed by name; the stage shows two products at a time on their turntables, with arrows underneath to step
  * through them. Picking a name brings it onto the stage.
  */
-export function ProductsBrowser({ cats, title, explore, view, prev, next }: { cats: BrowserCategory[]; title: string; explore: string; view: string; prev: string; next: string }) {
+/** view: the card link for machines; viewItem: the same for seeds and fertilizers (products, not machines) */
+export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, next }: { cats: BrowserCategory[]; title: string; explore: string; view: string; viewItem: string; prev: string; next: string }) {
   const [cat, setCat] = useState(0);
   const [at, setAt] = useState(0);
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
@@ -121,7 +122,7 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
                             ))}
                           </ul>
                           <span className="eyebrow mt-4 inline-flex items-center gap-2 text-green-700">
-                            {view}
+                            {c.slug === "seeds-fertilizers" ? viewItem : view}
                             <IconArrow className="size-3.5 rtl:rotate-180" />
                           </span>
                         </div>
