@@ -123,6 +123,20 @@ export const CHAPTERS: Record<RigKind, Chapter[]> = {
     c("unload", "High", ["Set down in one piece", "The finished block slides off the back and stands on the ground, ready to load.", "even stacks"], ["تُنزل قطعة واحدة", "تنزلق الكتلة المكتملة من الخلف وتقف على الأرض جاهزة للتحميل.", "رصّات متساوية"]),
     c("hitch", "1", ["One tractor, one driver", "Towed behind the tractor and run from its hydraulics.", "tractor, no crew"], ["جرار واحد وسائق واحد", "يُقطر خلف الجرار ويعمل بهيدروليكه.", "جرار بلا طاقم"]),
   ],
+  alfalfa: [
+    intro("Alfalfa Seeds", "CUF 101", "non-dormant variety", "صنف غير ساكن"),
+    c("bag", "25 kg", ["Ready for the drill", "Each bag carries the variety, the coating and the net weight on its label.", "net per bag"], ["جاهزة لآلة البذر", "يحمل كل كيس الصنف والتغليف والوزن الصافي على ملصقه.", "صافي الكيس"]),
+    c("seed", "50%", ["Coated seed", "A coating around each seed protects it and helps it get a strong start in the soil.", "coated"], ["بذور مغلّفة", "غلاف حول كل بذرة يحميها ويساعدها على بداية قوية في التربة.", "مغلّفة"]),
+    c("cuts", "Cuts", ["Cut after cut", "Under the pivot it grows back fast after every cut, all through the warm months.", "through the season"], ["حشّة بعد حشّة", "تحت المحور ينمو من جديد بسرعة بعد كل حشّة طوال الأشهر الدافئة.", "طوال الموسم"]),
+    c("supply", "3", ["Supplied by the pallet", "Delivered from our branches in Benghazi, Sabha and Jalu.", "branches deliver"], ["تُورّد بالمنصّة", "تُسلّم من فروعنا في بنغازي وسبها وجالو.", "فروع للتوصيل"]),
+  ],
+  sulphur: [
+    intro("Sulphur Bentonite 90", "90%", "elemental sulphur", "كبريت عنصري"),
+    c("bag", "90%", ["Clearly labelled", "The sulphur content and how to use it are printed on every bag.", "sulphur, on the label"], ["ملصق واضح", "نسبة الكبريت وطريقة الاستخدام مطبوعة على كل كيس.", "كبريت، على الملصق"]),
+    c("granules", "S", ["Granules that spread", "Even granules go out with an ordinary fertilizer spreader, ahead of the season.", "in every granule"], ["حبيبات سهلة النثر", "حبيبات متساوية تُنثر بآلة نثر الأسمدة العادية قبل الموسم.", "في كل حبيبة"]),
+    c("swell", "10%", ["Bentonite opens them", "In moist soil the bentonite swells and breaks each granule into fine particles that slowly lower the pH.", "bentonite clay"], ["البنتونيت يفتّتها", "في التربة الرطبة ينتفخ البنتونيت ويفتت كل حبيبة إلى جزيئات دقيقة تخفض الحموضة تدريجياً.", "طين بنتونيت"]),
+    c("supply", "3", ["Supplied by the pallet", "Delivered from our branches in Benghazi, Sabha and Jalu.", "branches deliver"], ["تُورّد بالمنصّة", "تُسلّم من فروعنا في بنغازي وسبها وجالو.", "فروع للتوصيل"]),
+  ],
   pivot: [
     intro("CP600", "62 m", "longest span", "أطول امتداد"),
     c("point", "360°", ["The pivot point", "Water comes up through the riser and turns into the span at a stainless steel swivel elbow. The collector ring on top carries power across, so the cable never twists.", "of rotation around one point"], ["نقطة المحور", "ترتفع المياه عبر الأنبوب الصاعد وتدخل الامتداد من كوع دوّار مقاوم للصدأ. وتنقل الحلقة المجمّعة في الأعلى الكهرباء دون أن يلتف الكابل.", "دوران حول نقطة واحدة"]),
@@ -1043,6 +1057,129 @@ function forstackRig(): Rig {
   };
 }
 
+/* ───────────── Seed and fertilizer bags: the bag (build_arcusin.py) plus what comes out of it ───────────── */
+
+/** a bag, the grains poured beside it, what they do in the soil, and a pallet of bags for delivery */
+function bagRig(kind: "alfalfa" | "sulphur"): Rig {
+  const seeds = kind === "alfalfa";
+  const pallet = new THREE.Group();
+  const m = machine(`/models/${kind}.glb`, [], { bag: [`Body_bag_${kind}`] }, (part) => {
+    // six more bags standing on a pallet behind
+    const bag = part("Body");
+    for (let i = 0; i < 6; i++) {
+      const b = bag.clone();
+      b.position.set(-0.3 + (i % 3) * 0.56, 0.14, -0.13 + Math.floor(i / 3) * 0.26 - 0.13);
+      b.rotation.y = (i % 2 ? 1 : -1) * 0.03;
+      pallet.add(b);
+    }
+  });
+  const wood = new THREE.MeshStandardMaterial({ color: 0xa47b4a, roughness: 0.9 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.14, 0.8), wood);
+  deck.position.y = 0.07;
+  deck.castShadow = deck.receiveShadow = true;
+  pallet.add(deck);
+  pallet.position.set(-1.25, 0, -0.1);
+  m.root.add(pallet);
+
+  // the heap of grains beside the bag
+  const N = 900;
+  const grain = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(seeds ? 0.011 : 0.016, 1),
+    new THREE.MeshStandardMaterial({ color: seeds ? 0x5f8a3c : 0xd9b43c, roughness: 0.55 }),
+    N,
+  );
+  grain.castShadow = true;
+  const spots: THREE.Vector3[] = [];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < N; i++) {
+    const r = 0.3 * Math.sqrt(rnd()),
+      a = rnd() * Math.PI * 2;
+    spots.push(v3(Math.cos(a) * r, Math.max(0, 0.16 * (1 - r / 0.3)) * rnd() + 0.008, Math.sin(a) * r));
+  }
+  const heap = new THREE.Group();
+  heap.add(grain);
+  heap.position.set(0.62, 0, 0.42);
+  m.root.add(heap);
+
+  // alfalfa: a patch that grows, is cut, and grows again; sulphur: the soil the granules break into
+  const soil = new THREE.Mesh(new THREE.CircleGeometry(0.42, 40), new THREE.MeshStandardMaterial({ color: 0x6b4e33, roughness: 1 }));
+  soil.rotation.x = -Math.PI / 2;
+  soil.receiveShadow = true;
+  const plot = new THREE.Group();
+  plot.add(soil);
+  const P_N = 220;
+  const plants = new THREE.InstancedMesh(new THREE.ConeGeometry(0.018, 0.3, 5).translate(0, 0.15, 0), new THREE.MeshStandardMaterial({ color: 0x5e9a35, roughness: 0.8 }), P_N);
+  plants.castShadow = true;
+  const plantAt: THREE.Vector3[] = [];
+  for (let i = 0; i < P_N; i++) {
+    const r = 0.4 * Math.sqrt(rnd()),
+      a = rnd() * Math.PI * 2;
+    plantAt.push(v3(Math.cos(a) * r, 0.002, Math.sin(a) * r));
+  }
+  if (seeds) plot.add(plants);
+  plot.position.set(seeds ? -0.05 : 0.62, 0.004, seeds ? 0.95 : 0.42);
+  m.root.add(plot);
+
+  const mx = new THREE.Matrix4(),
+    q = new THREE.Quaternion(),
+    sc = new THREE.Vector3(),
+    pos = new THREE.Vector3();
+  const offset = v3(0.1, 0, -0.1);
+  const scale = 2.1;
+  const P = aim(offset, scale);
+  return {
+    root: m.root,
+    offset,
+    scale,
+    contact: [1.1, 0.7],
+    reach: 6,
+    poses: [
+      P([-0.1, 0.45, 0.1], 62, 16, 9),
+      P([0, 0.5, 0.1], 84, 6, 5.2),
+      P([0.5, 0.2, 0.35], 62, 28, 5.2),
+      seeds ? P([0, 0.2, 0.8], 70, 26, 5.8) : P([0.6, 0.1, 0.42], 55, 38, 4.4),
+      P([-1.1, 0.5, 0], 118, 18, 8),
+    ],
+    anchors: [v3(0, 1.0, 0), v3(0, 0.62, 0.12), v3(0.62, 0.2, 0.42), seeds ? v3(-0.05, 0.3, 0.95) : v3(0.62, 0.12, 0.42), v3(-1.25, 1.05, -0.1)],
+    parts: [],
+    update({ time, e }) {
+      m.light("bag", e[1] * 0.12);
+      // grains pour out while their chapter is on (and stay for the soil chapter)
+      const pour = Math.max(e[2], e[3]);
+      grain.count = Math.round(N * Math.min(1, pour * 1.2));
+      grain.visible = grain.count > 0;
+      const swell = seeds ? 0 : e[3] * (0.5 - 0.5 * Math.cos(time * 1.3));
+      for (let i = 0; i < grain.count; i++) {
+        const s = spots[i];
+        pos.set(s.x, s.y * (1 - 0.6 * swell), s.z);
+        sc.setScalar(1 + swell * 0.9);
+        q.setFromAxisAngle(pos, i);
+        grain.setMatrixAt(i, mx.compose(pos, q, sc));
+      }
+      grain.instanceMatrix.needsUpdate = true;
+      plot.visible = e[3] > 0.01;
+      soil.scale.setScalar(Math.min(1, e[3] * 1.5));
+      if (seeds) {
+        // grows, is cut short, grows again
+        const g = 0.15 + 0.85 * Math.min(1, frac(time * 0.22) * 1.3);
+        plants.count = Math.round(P_N * Math.min(1, e[3] * 1.4));
+        for (let i = 0; i < plants.count; i++) {
+          const p = plantAt[i];
+          sc.set(1, g * (0.7 + 0.3 * ((i * 37) % 10) / 10), 1);
+          q.setFromAxisAngle(v3(1, 0, 0), 0.08 * Math.sin(time * 1.5 + i));
+          plants.setMatrixAt(i, mx.compose(p, q, sc));
+        }
+        plants.instanceMatrix.needsUpdate = true;
+      }
+      // the pallet rises into view for the supply chapter
+      pallet.visible = e[4] > 0.01;
+      pallet.position.y = -1.2 * (1 - Math.min(1, e[4] * 1.3));
+    },
+    dispose: m.files.stop,
+  };
+}
+
 export const BUILD: Record<RigKind, () => Rig> = {
   axion: () => tractorRig(false),
   arion: () => tractorRig(true),
@@ -1058,4 +1195,6 @@ export const BUILD: Record<RigKind, () => Rig> = {
   autostack: autostackRig,
   grabpack: grabpackRig,
   forstack: forstackRig,
+  alfalfa: () => bagRig("alfalfa"),
+  sulphur: () => bagRig("sulphur"),
 };

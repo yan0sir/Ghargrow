@@ -1324,7 +1324,7 @@ export const products: Product[] = [
     card: m("img/og-p-alfalfa.webp"),
     gallery: [m("img/seeds-alfalfa.webp"), m("img/pivot-circles.webp")],
     keySpec: { en: "Multi-cut forage", ar: "علف متعدد الحشّات" },
-    lineart: "/tt/alfalfa-seeds.webp",
+    lineart: "/images/alfalfa-lineart.webp",
     story: {
       tagline: { en: "Cut after cut.", ar: "حشّة بعد حشّة." },
       diffSub: { en: "CUF 101 alfalfa, coated for a strong start, chosen for the heat and the pivots of Libyan farms.", ar: "برسيم CUF 101 مغلّف لبداية قوية، مختار لحرارة المزارع الليبية وريّها المحوري." },
@@ -1387,7 +1387,7 @@ export const products: Product[] = [
     card: m("img/og-p-sulphur.webp"),
     gallery: [m("img/fertilizer.webp"), m("img/fertilizer-2.webp")],
     keySpec: { en: "90% sulphur", ar: "90% كبريت" },
-    lineart: "/tt/sulphur-bentonite-90.webp",
+    lineart: "/images/sulphur-lineart.webp",
     story: {
       tagline: { en: "Unlock your soil.", ar: "حرّر تربتك." },
       diffSub: { en: "Elemental sulphur with bentonite clay: it lowers pH where the soil is alkaline and frees the nutrients already in it.", ar: "كبريت عنصري مع طين البنتونيت: يخفض الحموضة حيث تكون التربة قلوية ويحرر العناصر الموجودة فيها." },
