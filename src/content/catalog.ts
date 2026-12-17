@@ -1141,7 +1141,7 @@ export const products: Product[] = [
     gallery: [m("img/bale-stack.webp"), m("img/bale-stack-2.webp")],
     flagship: true,
     keySpec: { en: "Collect · pack · stack", ar: "جمع · حزم · رصّ" },
-    lineart: "/tt/arcusin-autostack-xp.webp",
+    lineart: "/images/autostack-lineart.webp",
     story: {
       tagline: { en: "The field, cleared.", ar: "الحقل، نظيف." },
       diffSub: { en: "Picks up every small square bale behind the baler and leaves them in tight packs, ready for the truck.", ar: "يلتقط كل بالة مربعة صغيرة خلف المكبس ويتركها في حزم محكمة جاهزة للشاحنة." },
@@ -1204,7 +1204,7 @@ export const products: Product[] = [
     card: m("img/og-p-grabpack.webp"),
     gallery: [m("img/bale-stack-2.webp")],
     keySpec: { en: "Loader attachment", ar: "ملحق للودر" },
-    lineart: "/tt/arcusin-grabpack.webp",
+    lineart: "/images/grabpack-lineart.webp",
     story: {
       tagline: { en: "A whole pack in one lift.", ar: "حزمة كاملة في رفعة واحدة." },
       diffSub: { en: "A grab for your loader that picks up a full pack of small bales and places it on the truck in one move.", ar: "ماسك يُركّب على اللودر يرفع حزمة كاملة من البالات الصغيرة ويضعها على الشاحنة في حركة واحدة." },
@@ -1262,7 +1262,7 @@ export const products: Product[] = [
     card: m("img/og-p-forstack.webp"),
     gallery: [m("img/baler-pivot-2.webp")],
     keySpec: { en: "Yard & field stacking", ar: "رصّ في الساحة والحقل" },
-    lineart: "/tt/arcusin-forstack.webp",
+    lineart: "/images/forstack-lineart.webp",
     story: {
       tagline: { en: "Stacks that stand.", ar: "كتل ثابتة." },
       diffSub: { en: "A stacking fork that moves whole blocks of bales and builds high, even stacks in the yard or at the field edge.", ar: "شوكة رصّ تنقل كتل البالات كاملة وتبني رصّات عالية ومتساوية في الساحة أو على حافة الحقل." },

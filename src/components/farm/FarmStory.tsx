@@ -259,8 +259,8 @@ export function FarmStory() {
       const h = clamp((p - STAGES[3][0]) / (STAGES[3][1] - STAGES[3][0]));
       const cut = clamp((h - 0.1) / 0.85);
 
-      /* pivot: sweeps the circle once while watering, keeps turning while the crop grows, then sits opposite the combine */
-      let theta = p < STAGES[3][0] ? ease(water) * Math.PI * 2 + clamp((p - STAGES[1][0]) / 0.44) * Math.PI * 4 : cut * Math.PI * 2 * RINGS + Math.PI;
+      /* pivot: sweeps the circle once while watering, keeps turning while the crop grows and ripens, ending half a turn round where the harvest picks it up (no jump) */
+      let theta = p < STAGES[3][0] ? ease(water) * Math.PI * 2 + clamp((p - STAGES[1][0]) / 0.44) * Math.PI * 5 : cut * Math.PI * 2 * RINGS + Math.PI;
       // exit: one more full turn; everything the arm passes is erased
       const thetaEnd = Math.PI * 2 * RINGS + Math.PI;
       const sweep = ease(clamp(exitX / 0.8)) * Math.PI * 2;

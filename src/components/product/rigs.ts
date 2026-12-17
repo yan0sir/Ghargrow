@@ -102,6 +102,27 @@ export const CHAPTERS: Record<RigKind, Chapter[]> = {
     c("tank", "5,800 l", ["A big tank, fast unloading", "A 5,800-litre grain tank empties at up to 90 l/s, so you spend more time cutting.", "grain tank"], ["خزان كبير وتفريغ سريع", "خزان حبوب سعة 5,800 لتر يُفرَّغ بسرعة تصل إلى 90 لتراً/ثانية، لوقت حصاد أطول.", "خزان الحبوب"]),
     c("chopper", "36", ["Chopped and spread", "A 36-knife chopper with a 55-knife shear bar spreads fine straw evenly behind the machine.", "chopper knives"], ["فرم ونثر", "فرّامة بـ36 سكيناً وقضيب قص بـ55 سكيناً تنثر القش ناعماً وبالتساوي خلف الحصادة.", "سكيناً في الفرّامة"]),
   ],
+  autostack: [
+    intro("AutoStack XP", "1", "operator clears the field", "سائق يفرغ الحقل"),
+    c("pickup", "0", ["Picks up every bale", "A low pick-up beside the drawbar lifts each small square bale from the stubble and carries it up onto the bed.", "bales lifted by hand"], ["يلتقط كل بالة", "منحدر التقاط منخفض بجانب قضيب الجر يرفع كل بالة مربعة صغيرة من الأرض ويحملها إلى السطح.", "بالة تُرفع باليد"]),
+    c("pack", "Packs", ["Builds a tight pack", "Bales are turned and set row by row, layer on layer, into one square pack on the bed.", "square and tight"], ["يبني حزمة محكمة", "تُدار البالات وتوضع صفاً بعد صف وطبقة فوق طبقة في حزمة مربعة واحدة على السطح.", "مربعة ومحكمة"]),
+    c("unload", "1", ["Sets the stack down", "When the pack is full the bed tips back and stands it on the ground, at the field edge or by the track.", "move per pack"], ["يضع الكتلة أرضاً", "عندما تكتمل الحزمة يميل السطح للخلف ويضعها على الأرض، على حافة الحقل أو بجانب الطريق.", "حركة لكل حزمة"]),
+    c("hitch", "1", ["One tractor, one driver", "Towed and driven from the tractor's hydraulics, so the driver clears the field alone.", "tractor, no crew"], ["جرار واحد وسائق واحد", "يُقطر ويعمل بهيدروليك الجرار، فيفرغ السائق الحقل وحده.", "جرار بلا طاقم"]),
+  ],
+  grabpack: [
+    intro("GrabPack", "1", "lift per pack", "رفعة لكل حزمة"),
+    c("hooks", "12", ["Holds every bale", "Rows of hooks close on the pack together, so each bale stays in its place on the way to the truck.", "hooks on the face"], ["يمسك كل بالة", "صفوف من الخطافات تُطبق على الحزمة معاً، فتبقى كل بالة في مكانها حتى الشاحنة.", "خطافاً على الوجه"]),
+    c("forks", "4", ["Forks under the pack", "Four long tines slide under the bottom row and carry the weight.", "tines"], ["أسنان تحت الحزمة", "أربع أسنان طويلة تنزلق تحت الصف السفلي وتحمل الوزن.", "أسنان"]),
+    c("rams", "2", ["Hydraulic clamping", "Two rams at the top press the face onto the pack and let it go at the truck.", "hydraulic rams"], ["إطباق هيدروليكي", "مكبسان في الأعلى يضغطان الوجه على الحزمة ويطلقانها عند الشاحنة.", "مكبس هيدروليكي"]),
+    c("mount", "Loader", ["Fits your loader", "Mounts on a front loader or telehandler with the right bracket.", "or telehandler"], ["يناسب اللودر لديك", "يُركّب على لودر أمامي أو رافعة تلسكوبية بالحامل المناسب.", "أو رافعة تلسكوبية"]),
+  ],
+  forstack: [
+    intro("ForStack", "1", "move per block", "حركة لكل كتلة"),
+    c("chamber", "8", ["Stacks upright", "Bales are stood in the rear chamber, layer on layer, into one tall block.", "bales per block"], ["رصّ عمودي", "توضع البالات في الحجرة الخلفية طبقة فوق طبقة في كتلة واحدة عالية.", "بالات لكل كتلة"]),
+    c("tines", "2", ["Held square", "Tines and side frames keep the block level and tight while it's built.", "guide tines"], ["كتلة مربعة", "أسنان وإطارات جانبية تبقي الكتلة مستوية ومتماسكة أثناء بنائها.", "سنّا توجيه"]),
+    c("unload", "High", ["Set down in one piece", "The finished block slides off the back and stands on the ground, ready to load.", "even stacks"], ["تُنزل قطعة واحدة", "تنزلق الكتلة المكتملة من الخلف وتقف على الأرض جاهزة للتحميل.", "رصّات متساوية"]),
+    c("hitch", "1", ["One tractor, one driver", "Towed behind the tractor and run from its hydraulics.", "tractor, no crew"], ["جرار واحد وسائق واحد", "يُقطر خلف الجرار ويعمل بهيدروليكه.", "جرار بلا طاقم"]),
+  ],
   pivot: [
     intro("CP600", "62 m", "longest span", "أطول امتداد"),
     c("point", "360°", ["The pivot point", "Water comes up through the riser and turns into the span at a stainless steel swivel elbow. The collector ring on top carries power across, so the cable never twists.", "of rotation around one point"], ["نقطة المحور", "ترتفع المياه عبر الأنبوب الصاعد وتدخل الامتداد من كوع دوّار مقاوم للصدأ. وتنقل الحلقة المجمّعة في الأعلى الكهرباء دون أن يلتف الكابل.", "دوران حول نقطة واحدة"]),
@@ -877,6 +898,151 @@ function dominatorRig(): Rig {
   };
 }
 
+/* ───────────── Arcusin bale handlers, modelled in Blender (build_arcusin.py) ───────────── */
+
+/** a camera pose from a target in model units: azimuth from +x towards +z, elevation, distance (world units) */
+const aim = (offset: THREE.Vector3, scale: number) => (t: [number, number, number], az: number, el: number, dist: number): Pose => {
+  const tgt = v3(...t).add(offset);
+  const a = (az * Math.PI) / 180,
+    b = (el * Math.PI) / 180;
+  const pos = tgt.clone().multiplyScalar(scale).add(v3(Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a)).multiplyScalar(dist));
+  return { pos, tgt };
+};
+const frac = (x: number) => x - Math.floor(x);
+
+/** the bales of a pack fill in from the first one to the last, over and over, while the chapter is on */
+function fillBales(m: { n: (s: string) => Node | undefined }, names: string[], e: number, time: number, rate: number) {
+  const fill = 1 - e * (1 - frac(time * rate));
+  names.forEach((name, k) => {
+    const b = m.n(name);
+    if (b) b.visible = k / names.length < fill + 1e-3;
+  });
+}
+
+/** AutoStack XP: a pick-up lifts the bales onto a bed, the bed fills, then tips the whole pack upright */
+function autostackRig(): Rig {
+  const loads = Array.from({ length: 118 }, (_, i) => `Load${i}`);
+  const m = machine("/models/autostack.glb", [], {
+    pick: ["Lift0", "Lift1"],
+    pack: loads,
+    hitch: ["Body_shaft"],
+  });
+  const offset = v3(-0.4, 0, 0);
+  const scale = 0.5;
+  const P = aim(offset, scale);
+  const base = new Map<string, { p: THREE.Vector3; q: THREE.Quaternion }>();
+  const pivot = v3(-3.7, 0.75, 0);
+  const q = new THREE.Quaternion();
+  const zAxis = v3(0, 0, 1);
+  return {
+    root: m.root,
+    offset,
+    scale,
+    contact: [9.4, 4.4],
+    poses: [P([0.4, 1.4, 0], 42, 20, 12.6), P([2.2, 0.9, 1.3], 32, 16, 8.4), P([-1.2, 1.9, 0], 62, 34, 10), P([-2.6, 1.8, 0], 148, 16, 11.5), P([3.2, 0.9, 0], 24, 20, 9)],
+    anchors: [v3(0.4, 3.4, 0), v3(2.5, 1.1, 1.6), v3(-1.2, 2.9, 0.9), v3(-3.7, 2.4, 0), v3(4.3, 0.8, 0.2)],
+    parts: [],
+    update({ time, dt, e, outs }) {
+      // bales ride up the pick-up chain onto the bed
+      ["Lift0", "Lift1"].forEach((name, k) => {
+        const b = m.n(name);
+        if (!b) return;
+        const t = frac(time * (0.12 + e[1] * 0.35) + k * 0.5);
+        b.position.set(3.15 - 1.6 * t, 0.45 + 0.75 * t, 1.55);
+      });
+      m.light("pick", e[1] * 0.2);
+      fillBales(m, loads, e[2], time, 0.16);
+      m.light("pack", e[2] * 0.08);
+      // the loaded bed tips back and stands the whole pack on the ground
+      const th = (outs[3] * Math.PI) / 2;
+      q.setFromAxisAngle(zAxis, th);
+      for (const name of loads) {
+        const b = m.n(name);
+        if (!b) continue;
+        let s = base.get(name);
+        if (!s) base.set(name, (s = { p: b.position.clone(), q: b.quaternion.clone() }));
+        b.position.copy(s.p).sub(pivot).applyQuaternion(q).add(pivot);
+        b.position.y -= 0.4 * outs[3];
+        b.quaternion.copy(q).multiply(s.q);
+      }
+      m.light("hitch", e[4] * 0.3);
+      m.spin(["WheelN0", "WheelN1", "WheelF0", "WheelF1"], "z", -dt * (0.6 + e[4] * 1.4));
+    },
+    dispose: m.files.stop,
+  };
+}
+
+/** GrabPack: a loader grab that closes on a whole pack and lifts it */
+function grabpackRig(): Rig {
+  const m = machine("/models/grabpack.glb", [], {
+    hooks: ["Body_arcred"],
+    frame: ["Body_gloss001"],
+    rams: ["Body_iron001", "Body_chrome001"],
+    mount: ["Body_plastic001"],
+  });
+  const offset = v3(-0.42, 0, 0);
+  const scale = 1.05;
+  const P = aim(offset, scale);
+  return {
+    root: m.root,
+    offset,
+    scale,
+    contact: [1.8, 2.2],
+    poses: [P([0.42, 1.45, 0], 40, 16, 11.5), P([0.1, 1.3, 0.3], 28, 12, 7), P([0.6, 0.5, 0], 52, 28, 6.6), P([-0.1, 2.2, 0], 160, 22, 6.6), P([-0.1, 1.4, 0], 205, 14, 8)],
+    anchors: [v3(0.4, 3.2, 0), v3(0.1, 1.5, 0.7), v3(0.9, 0.12, 0.5), v3(-0.08, 2.5, 0.26), v3(-0.1, 1.2, -0.6)],
+    parts: [],
+    update({ time, e }) {
+      m.light("hooks", e[1] * (0.15 + 0.15 * pulse(time, 4)));
+      m.light("frame", e[2] * 0.12);
+      m.light("rams", e[3] * 0.25);
+      m.light("mount", e[4] * 0.15);
+      // lifts and settles, the way it carries a pack to the truck
+      const body = m.n("Body");
+      if (body) body.position.y = (e[2] + e[3]) * 0.12 * (0.5 - 0.5 * Math.cos(time * 1.6));
+    },
+    dispose: m.files.stop,
+  };
+}
+
+/** ForStack: bales stack upright in the rear chamber, then the stack is set down in one piece */
+function forstackRig(): Rig {
+  const loads = [0, 4, 1, 5, 2, 6, 3, 7].map((i) => `Load${i}`); // bottom layer first
+  const m = machine("/models/forstack.glb", [], {
+    chamber: loads,
+    tines: ["Body_chrome", "Body_gloss"],
+    frame: ["Body_plastic"],
+  });
+  const offset = v3(-0.3, 0, 0);
+  const scale = 0.48;
+  const P = aim(offset, scale);
+  const base = new Map<string, THREE.Vector3>();
+  return {
+    root: m.root,
+    offset,
+    scale,
+    contact: [9.4, 4.2],
+    poses: [P([0.3, 1.9, 0], 40, 20, 12.8), P([-3.0, 2.3, 0], 140, 18, 9.6), P([-2.5, 2.6, 0], 58, 24, 9), P([-3.6, 1.5, 0], 160, 14, 10.8), P([3.4, 0.9, 0], 26, 20, 9)],
+    anchors: [v3(0.3, 4.6, 0), v3(-3.4, 3.6, 0.5), v3(-2.5, 3.3, 0.6), v3(-4.3, 1.0, 0.5), v3(4.5, 0.8, 0.2)],
+    parts: [],
+    update({ time, dt, e, outs }) {
+      fillBales(m, loads, e[1], time, 0.2);
+      m.light("tines", e[2] * 0.3);
+      m.light("frame", e[2] * 0.08);
+      // the finished stack slides off and stands on the ground
+      for (const name of loads) {
+        const b = m.n(name);
+        if (!b) continue;
+        let p = base.get(name);
+        if (!p) base.set(name, (p = b.position.clone()));
+        b.position.set(p.x - 1.1 * outs[3], p.y - 0.62 * outs[3], p.z);
+      }
+      m.light("chamber", Math.max(e[1], e[3]) * 0.08);
+      m.spin(["WheelN0", "WheelN1", "WheelF0", "WheelF1"], "z", -dt * (0.6 + e[4] * 1.4));
+    },
+    dispose: m.files.stop,
+  };
+}
+
 export const BUILD: Record<RigKind, () => Rig> = {
   axion: () => tractorRig(false),
   arion: () => tractorRig(true),
@@ -889,4 +1055,7 @@ export const BUILD: Record<RigKind, () => Rig> = {
   smallpivot: smallPivotRig,
   linear: linearRig,
   icontrol: panelRig,
+  autostack: autostackRig,
+  grabpack: grabpackRig,
+  forstack: forstackRig,
 };
