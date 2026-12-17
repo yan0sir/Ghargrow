@@ -138,11 +138,8 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
               ))}
             </div>
 
-            {/* arrows to step through the products */}
-            <div className="mt-5 flex items-center justify-between">
-              <p className="text-[14px] text-ink-700 tabular-nums">
-                {String(Math.min(at + 1, items.length)).padStart(2, "0")}–{String(Math.min(at + 2, items.length)).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-              </p>
+            {/* arrows to step through the products, on the start side (the floating WhatsApp button holds the bottom end corner) */}
+            <div className="mt-5 flex items-center gap-5">
               <div className="flex gap-2">
                 {[
                   { label: prev, to: at - 1, flip: true },
@@ -160,6 +157,9 @@ export function ProductsBrowser({ cats, title, explore, view, prev, next }: { ca
                   </button>
                 ))}
               </div>
+              <p className="text-[14px] text-ink-700 tabular-nums">
+                {String(Math.min(at + 1, items.length)).padStart(2, "0")}–{String(Math.min(at + 2, items.length)).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+              </p>
             </div>
           </div>
         </div>
