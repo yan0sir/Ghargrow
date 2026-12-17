@@ -17,9 +17,10 @@ const LX = (LEAF_BOX[0] + LEAF_BOX[2]) / 2,
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * First-visit preloader (once per session, skippable by click): a window cut in the shape of the logo's leaf
- * looks onto the 3D farm field, large in the centre. It then settles into its place in the logo and the two G links
- * push up beneath it. When the page is ready the mark zooms open into the field and the overlay fades onto the live scene.
+ * First-visit preloader (once per session, skippable by click): the green overlay has a hole cut in the shape of the
+ * logo's leaf, large in the centre, through which the page itself (the live 3D hero) shows. The leaf settles into its
+ * place in the logo and the two G links slide in from the bottom end corner of the screen. When the page is ready the
+ * hole zooms open until the overlay is gone.
  */
 export function Loader() {
   const [show, setShow] = useState(false);
@@ -48,7 +49,7 @@ export function Loader() {
     document.documentElement.style.overflow = "hidden";
 
     // the mask's place on screen: centred, about 44% of the short side
-    // s: the window opens, leaf: 0 big in the centre -> 1 in its place, body: 0 tucked under the baseline -> 1 in place
+    // s: the hole opens, leaf: 0 big in the centre -> 1 in its place, body: 0 off in the bottom end corner -> 1 in place
     const frame = { s: 0, zoom: 1, leaf: 0, body: 0 };
     const place = () => {
       const w = el.clientWidth,
@@ -61,8 +62,12 @@ export function Loader() {
       const g = `translate(${px - ZX * s} ${py - ZY * s}) scale(${s})`;
       const k = lerp(LK, 1, frame.leaf);
       leaf.setAttribute("transform", `${g} translate(${lerp(BW / 2, LX, frame.leaf)} ${lerp(BH / 2, LY, frame.leaf)}) scale(${k}) translate(${-LX} ${-LY})`);
-      // the links rise from the mark's baseline: they grow up from it while sliding the last bit into place
-      body.setAttribute("transform", `${g} translate(0 ${BH + (1 - frame.body) * 40}) scale(1 ${Math.max(0.0001, frame.body)}) translate(0 ${-BH})`);
+      // the links start just past the screen's bottom end corner (in mark units) and push up into place
+      const rtl = document.documentElement.dir === "rtl";
+      const off = 1 - frame.body;
+      const ox = (rtl ? -1 : 1) * (w / 2 / Math.max(s, 0.0001) + BW * 0.5),
+        oy = h / 2 / Math.max(s, 0.0001) + BH * 0.5;
+      body.setAttribute("transform", `${g} translate(${ox * off} ${oy * off})`);
     };
     window.addEventListener("resize", place);
 
@@ -82,7 +87,7 @@ export function Loader() {
       // 2. it glides into its place in the logo
       .to(frame, { leaf: 1, duration: 1.1, ease: "power3.inOut" }, 0.8)
       // 3. the G links push up beneath it
-      .to(frame, { body: 1, duration: 0.9, ease: "expo.out" }, 1.55);
+      .to(frame, { body: 1, duration: 1.1, ease: "power3.out" }, 1.45);
 
     let exitTl: gsap.core.Timeline | null = null;
     const exit = () => {
@@ -100,9 +105,8 @@ export function Loader() {
         .to(prog, { v: 1, duration: 0.35, ease: "power1.out", onUpdate: draw })
         .to(tl, { progress: 1, duration: 0.3 }, 0)
         // 3. the mark zooms open into the field, then the overlay fades onto the live scene
-        .to(frame, { zoom: 60, duration: 1.2, ease: "expo.in" }, 0.45)
-        .to("[data-loader-ui]", { autoAlpha: 0, duration: 0.3 }, 0.45)
-        .to(el, { autoAlpha: 0, duration: 0.5, ease: "power1.out" }, 1.55);
+        .to(frame, { zoom: 60, duration: 1.3, ease: "expo.in" }, 0.45)
+        .to("[data-loader-ui]", { autoAlpha: 0, duration: 0.3 }, 0.45);
     };
     Promise.all([loaded, new Promise((r) => setTimeout(r, 2700))]).then(exit);
     el.addEventListener("click", exit);
@@ -119,15 +123,17 @@ export function Loader() {
 
   if (!show) return null;
   return (
-    <div ref={root} className="fixed inset-0 z-[200] bg-green-900" aria-hidden>
+    <div ref={root} className="fixed inset-0 z-[200]" aria-hidden>
+      {/* the overlay is a green sheet with the logo cut out of it: the page shows through the hole */}
       <svg className="absolute inset-0 size-full">
         <defs>
-          <clipPath id="gg-loader-mask" clipPathUnits="userSpaceOnUse">
-            <path ref={leafEl} d={LEAF_D} transform="scale(0)" />
-            <path ref={bodyEl} d={BODY_D} transform="scale(0)" />
-          </clipPath>
+          <mask id="gg-loader-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect width="100%" height="100%" fill="white" />
+            <path ref={leafEl} d={LEAF_D} transform="scale(0)" fill="black" />
+            <path ref={bodyEl} d={BODY_D} transform="scale(0)" fill="black" />
+          </mask>
         </defs>
-        <image href="/media/loader-field.webp" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" clipPath="url(#gg-loader-mask)" />
+        <rect width="100%" height="100%" className="fill-green-900" mask="url(#gg-loader-mask)" />
       </svg>
       <div data-loader-ui className="absolute end-[var(--gutter)] bottom-8 flex items-center gap-5 text-sand-50/80">
         <span className="relative block h-px w-[clamp(120px,14vw,220px)] bg-sand-50/20">
