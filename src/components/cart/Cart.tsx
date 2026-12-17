@@ -188,11 +188,12 @@ export function AddToCart({ slug, className = "", simple = false }: { slug: stri
   );
 }
 
-export function Stepper({ value, onChange, label, dark = false }: { value: number; onChange: (n: number) => void; label: string; dark?: boolean }) {
+/** onZero: what minus does at 1 (in the drawer it takes the item off the list); without it, 1 is the floor */
+export function Stepper({ value, onChange, label, dark = false, onZero }: { value: number; onChange: (n: number) => void; label: string; dark?: boolean; onZero?: () => void }) {
   const b = `grid size-10 place-items-center transition ${dark ? "hover:bg-white/10" : "hover:bg-ink-900/5"}`;
   return (
     <div className={`inline-flex h-12 items-center border ${dark ? "border-white/25" : "border-ink-900/20"}`} role="group" aria-label={label}>
-      <button type="button" className={b} onClick={() => onChange(Math.max(1, value - 1))} aria-label="−">
+      <button type="button" className={b} onClick={() => (value <= 1 && onZero ? onZero() : onChange(Math.max(1, value - 1)))} aria-label="−">
         −
       </button>
       <input
@@ -269,7 +270,7 @@ function CartDrawer() {
                       <p className="text-[16px] leading-tight font-medium">{p.name}</p>
                       <p className="mt-0.5 text-[13px] text-ink-900/60">{i.note ?? p.sub}</p>
                       <div className="mt-3 flex items-center justify-between gap-3">
-                        <Stepper value={i.qty} onChange={(n) => setQty(i.slug, n)} label={t.qty} />
+                        <Stepper value={i.qty} onChange={(n) => setQty(i.slug, n)} onZero={() => remove(i.slug)} label={t.qty} />
                         <button type="button" onClick={() => remove(i.slug)} className="text-[13px] text-ink-900/60 underline-offset-2 hover:text-ink-900 hover:underline">
                           {t.remove}
                         </button>
