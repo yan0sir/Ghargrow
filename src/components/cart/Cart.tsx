@@ -189,6 +189,26 @@ export function AddToCart({ slug, className = "", simple = false }: { slug: stri
 }
 
 /** onZero: what minus does at 1 (in the drawer it takes the item off the list); without it, 1 is the floor */
+/** "Add to enquiry" as an outline button, the same size as the green buttons beside it (category carousel) */
+export function AddButton({ slug }: { slug: string }) {
+  const { add } = useCart();
+  const { lang } = useSite();
+  const [done, setDone] = useState(false); // keyed by slug where it's used, so it resets per product
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        add(slug, 1);
+        setDone(true);
+      }}
+      className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap border border-ink-900/80 px-6 text-[15px] font-medium tracking-tight text-ink-900 transition-colors hover:bg-ink-900 hover:text-white"
+    >
+      <CartIcon className="size-4" />
+      {done ? T[lang].added : T[lang].add}
+    </button>
+  );
+}
+
 export function Stepper({ value, onChange, label, dark = false, onZero }: { value: number; onChange: (n: number) => void; label: string; dark?: boolean; onZero?: () => void }) {
   const b = `grid size-10 place-items-center transition ${dark ? "hover:bg-white/10" : "hover:bg-ink-900/5"}`;
   return (

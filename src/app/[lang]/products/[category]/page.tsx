@@ -84,6 +84,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/produc
         rtl={lang === "ar"}
         view={category === "seeds-fertilizers" ? d.cta.viewItem : d.cta.viewProduct}
         items={list.map((p) => ({
+          slug: p.slug,
           href: href(productHref(p), lang),
           name: p.name,
           type: p.type[lang],

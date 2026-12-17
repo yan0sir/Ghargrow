@@ -38,6 +38,7 @@ export default async function ProductsPage({ params }: PageProps<"/[lang]/produc
           intro: c.intro[lang],
           href: href(`/products/${c.slug}`, lang),
           items: productsIn(c.slug).map((p) => ({
+            slug: p.slug,
             href: href(productHref(p), lang),
             name: p.name,
             type: p.type[lang],

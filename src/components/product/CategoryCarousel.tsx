@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { IconArrow } from "@/components/ui/Icons";
+import { AddButton } from "@/components/cart/Cart";
 
 export type CarouselItem = {
+  slug: string;
   href: string;
   name: string;
   type: string;
@@ -176,10 +178,13 @@ export function CategoryCarousel({ items, view, rtl }: { items: CarouselItem[]; 
                   </li>
                 ))}
               </ul>
+              <div className="flex flex-wrap gap-3">
               <Link href={it.href} className="group inline-flex h-12 items-center gap-3 whitespace-nowrap bg-green-700 px-6 text-[15px] font-medium tracking-tight text-white transition-colors hover:bg-green-800">
                 {view}
                 <IconArrow className="size-4 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </Link>
+              <AddButton key={it.slug} slug={it.slug} />
+              </div>
             </div>
 
             {/* where you are */}
