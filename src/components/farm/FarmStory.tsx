@@ -142,7 +142,7 @@ export function FarmStory() {
     let progress = lite ? 0.55 : 0;
     let sp = progress;
     const prev = rootEl.previousElementSibling as HTMLElement | null;
-    const joined = !lite && !!prev?.matches("[data-pg]:not([data-still])") && window.matchMedia("(min-width: 768px)").matches;
+    const joined = !lite && !!prev?.matches("[data-pg]:not([data-still])");
     const REVEAL = joined ? 0.24 : 0; // the illustration shrinks from the photo frame onto the 3D pivot
     const EXIT = 0.2; // last stretch: one final pivot sweep erases the field behind the arm, then the stage turns sand
     const content = Array.from(stageEl.querySelectorAll<HTMLElement>("h2"));
@@ -361,6 +361,10 @@ export function FarmStory() {
         card.style.height = `${cover.h}px`;
         card.style.transform = `matrix(${c}, ${sn}, ${-sn}, ${c}, ${ox}, ${oy})`;
         illPivot.style.opacity = String(vis * (1 - clamp((fl - 0.86) / 0.12)));
+        // while it sits over the photo it is cut to the photo's frame (on phones the frame is narrower than the drawing);
+        // the cut opens to the whole screen as it flies
+        const k = 1 - e;
+        ill.style.clipPath = `inset(${frame.y * k}px ${(W - frame.x - frame.w) * k}px ${(H - frame.y - frame.h) * k}px ${frame.x * k}px)`;
         ill.style.visibility = fl >= 1 ? "hidden" : "";
       } else if (joined) ill.style.visibility = "hidden";
       wheatMat.uniforms.uSun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
@@ -426,7 +430,7 @@ export function FarmStory() {
       <div data-stage className="relative h-svh overflow-hidden bg-[#f1eee9]">
         <h2 className="h2 absolute inset-x-0 top-[12svh] px-[var(--gutter)] text-center md:top-[10svh]">{t.title}</h2>
         {/* 2D illustration the last gallery photo turns into before the 3D takes over (desktop, shown by the script) */}
-        <div data-ill aria-hidden className="pointer-events-none absolute inset-0 hidden">
+        <div data-ill aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden">
           <div className="absolute top-0 left-0 origin-top-left">
             <div data-piv className="absolute inset-0 bg-[url(/media/illus/pivot.webp)] bg-cover" />
           </div>

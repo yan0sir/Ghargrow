@@ -13,8 +13,8 @@ import { ScrollTrigger } from "@/lib/gsap";
  *      away and a second heading appears beside the frame, level with it
  *   3. the 3D journey that follows (FarmStory) overlaps this last screen: the photo fades into a line drawing of
  *      its pivot, which then shrinks and turns until it sits on the 3D pivot, and the 3D takes over
- * On phones (and with reduced motion / lite mode) the photos are a normal swipeable row and the second
- * heading follows them.
+ * Phones get the same sequence: the copy fills the screen width, the final frame spans the screen and the
+ * second heading sits under it. Only reduced motion / lite mode turns it into a normal swipeable row.
  *
  * PHOTOS: drop files named 01.jpg … 10.jpg (or .webp / .png / .avif) into public/media/gallery/ and they
  * fill the slots in that order (the page reads the folder, see galleryPhotos.ts). A missing number shows an
@@ -71,7 +71,7 @@ export function ProvenGallery({
     const last = strip.querySelector<HTMLElement>("li:last-child")!;
     const mq = window.matchMedia("(min-width: 768px)");
     const still = () =>
-      !mq.matches || document.documentElement.classList.contains("lite") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.documentElement.classList.contains("lite") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // measured in measure(): how far the strip travels, and the last photo's start and end boxes
     let slide = 0,
@@ -86,13 +86,13 @@ export function ProvenGallery({
     let base: number[] = [],
       iw = 0,
       ih = 0;
-    const BIG = 0.75; // extra size at the end edge (1.75×)
+    let BIG = 0.75; // extra size at the end edge (1.75×; less on phones)
 
     const reset = () => {
       strip.style.transform = "";
       text.style.opacity = "";
       h1.style.opacity = h1.style.transform = "";
-      h2.style.opacity = h2.style.transform = "";
+      h2.style.opacity = h2.style.transform = h2.style.top = "";
       last.style.width = last.style.height = last.style.transform = last.style.opacity = "";
       section.style.removeProperty("--pg-close");
       others.forEach((li) => (li.style.opacity = li.style.width = li.style.height = ""));
@@ -110,6 +110,8 @@ export function ProvenGallery({
       delete section.dataset.still;
       const vw = window.innerWidth,
         vh = window.innerHeight;
+      const phone = !mq.matches;
+      BIG = phone ? 0.2 : 0.75;
       const rtl = document.documentElement.dir === "rtl";
       const gutter = parseFloat(getComputedStyle(text).paddingInlineStart) || 24;
       const r = last.getBoundingClientRect();
@@ -125,18 +127,23 @@ export function ProvenGallery({
       // 2: it grows into a large frame, vertically centred on the screen
       box.w0 = r.width;
       box.h0 = r.height;
-      box.h1 = Math.round(vh * 0.7);
-      box.w1 = Math.round(Math.min(vw * 0.54, box.h1 * 1.55));
-      // it grows upwards from the strip's bottom line; this lifts it so it ends centred on the screen
+      // phones: the frame spans the screen, a little above centre, with the second heading under it
+      box.w1 = phone ? Math.round(vw - 2 * gutter) : 0;
+      box.h1 = phone ? Math.round(Math.min(vh * 0.5, box.w1 * 1.2)) : Math.round(vh * 0.7);
+      if (!phone) box.w1 = Math.round(Math.min(vw * 0.54, box.h1 * 1.55));
+      const centre = phone ? vh * 0.4 : vh / 2;
+      // it grows upwards from the strip's bottom line; this lifts it so it ends centred where it should
       const bottom = r.bottom - stage.current!.getBoundingClientRect().top;
-      box.dy = vh / 2 + box.h1 / 2 - bottom;
+      box.dy = centre + box.h1 / 2 - bottom;
       hold = vh * 0.6; // the copy stays put for a while before the strip starts to travel
       grow = vh * 1.1;
       shrink = vh * 0.8;
       // the second heading sits beside the final frame, centred on it
-      const start = gutter + box.w1 + vw * 0.045;
+      const start = phone ? gutter : gutter + box.w1 + vw * 0.045;
       h2.style.setProperty("--x", `${start}px`);
       h2.style.setProperty("--w", `${vw - start - gutter}px`);
+      h2.style.top = phone ? `${centre + box.h1 / 2 + 28}px` : "";
+      h2.dataset.below = phone ? "1" : "";
       const height = `${vh + hold + slide + grow + shrink}px`;
       if (section.style.height !== height) {
         section.style.height = height;
@@ -188,7 +195,9 @@ export function ProvenGallery({
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;
       const t2 = clamp((q - 0.45) / 0.55);
       h2.style.opacity = String(t2 * (1 - clamp(ease(rr) * 2.5)));
-      h2.style.transform = `translate3d(${(rtl ? -1 : 1) * 40 * (1 - t2)}px, -50%, 0)`;
+      h2.style.transform = h2.dataset.below
+        ? `translate3d(0, ${24 * (1 - t2)}px, 0)`
+        : `translate3d(${(rtl ? -1 : 1) * 40 * (1 - t2)}px, -50%, 0)`;
     };
 
     const onScroll = () => {
@@ -214,15 +223,15 @@ export function ProvenGallery({
     <section ref={root} data-pg className="relative bg-[#f1eee9]">
       <div
         ref={stage}
-        className="relative py-16 md:sticky md:top-0 md:flex md:h-svh md:flex-col md:justify-between md:overflow-hidden md:py-0 md:pt-[15svh] md:pb-[11svh]"
+        className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-[13svh] pb-[11svh] md:pt-[15svh]"
       >
         <h2 ref={head1} className="wrap w-full h2 whitespace-pre-line text-black!">
           {title}
         </h2>
 
-        <div ref={track} data-pg-track className="mt-10 md:absolute md:start-0 md:bottom-[11svh] md:mt-0 md:flex md:w-max md:items-end md:will-change-transform">
+        <div ref={track} data-pg-track className="absolute start-0 bottom-[11svh] flex w-max items-end will-change-transform">
           {/* copy: first in the strip, so it leaves first */}
-          <div ref={copy} className="px-[var(--gutter)] md:w-[calc(min(400px,28vw)+var(--gutter))] md:shrink-0 md:pe-0">
+          <div ref={copy} className="w-screen shrink-0 px-[var(--gutter)] md:w-[calc(min(400px,28vw)+var(--gutter))] md:pe-0">
             <p className="max-w-[400px] text-[clamp(15px,1.25vw,18px)] leading-[1.35] text-pretty text-[#524f4b]">{body}</p>
             <Btn href={ctaHref} variant="primary" className="mt-7">
               {cta}
@@ -233,7 +242,7 @@ export function ProvenGallery({
           <div aria-hidden data-pg-gap className="hidden shrink-0 md:block md:w-[calc(78vw-min(400px,28vw)-2*var(--gutter))]" />
 
           {/* the photos */}
-          <ul className="no-scrollbar mt-10 flex snap-x snap-mandatory items-end gap-3 overflow-x-auto px-[var(--gutter)] md:mt-0 md:snap-none md:overflow-visible md:ps-0 md:pe-[var(--gutter)]">
+          <ul className="no-scrollbar flex items-end gap-3 pe-[var(--gutter)]">
             {GALLERY.map((slot, i) => ({ ...slot, src: photos[i] ?? slot.src }))
               // slots with no file are left out, so the strip closes up
               .filter((g) => g.src)
@@ -241,7 +250,7 @@ export function ProvenGallery({
               <li
                 key={i}
                 data-slot={i + 1}
-                className="relative h-[200px] shrink-0 snap-start overflow-hidden rounded-none bg-[#dfe6ea] md:h-[var(--h)] md:will-change-[width,height,transform]"
+                className="relative h-[var(--h)] shrink-0 overflow-hidden rounded-none bg-[#dfe6ea] will-change-[width,height,transform]"
                 style={{ "--h": `${g.h}svh`, aspectRatio: String(g.ratio) } as React.CSSProperties}
               >
                 {g.src && /\.(mp4|webm)$/i.test(g.src) ? (
@@ -267,11 +276,11 @@ export function ProvenGallery({
           </ul>
         </div>
 
-        {/* second heading: beside the enlarged last photo on desktop, after the row on phones */}
+        {/* second heading: beside the enlarged last photo on desktop, under it on phones */}
         <h2
           ref={head2}
           data-pg-h2
-          className="wrap mt-10 h2 text-black! md:absolute md:top-1/2 md:start-[var(--x)] md:mt-0 md:w-[var(--w)] md:max-w-none md:px-0 md:opacity-0"
+          className="wrap h2 absolute top-1/2 start-[var(--x)] w-[var(--w)] max-w-none px-0 text-black! opacity-0"
         >
           {title2}
         </h2>

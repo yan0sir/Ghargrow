@@ -58,9 +58,10 @@ export function HeroReveal() {
         const { k, spots, shift } = flight.current;
         const desktop = window.innerWidth >= 768;
         const rtl = document.documentElement.dir === "rtl";
-        // on desktop the scene sits a little toward the end side, and a little lower (its top level with the headline), while the copy is up
+        // while the copy is up the machines keep clear of it, as on desktop: there the scene sits toward the end side and a
+        // little lower (its top level with the headline); on phones, where the copy fills the lower half, it sits higher
         const cx = desktop ? 0.5 + (rtl ? -0.24 : 0.24) * shift : 0.5;
-        const pins = farm.update(k, now / 1000, 0, 0, { cx, cy: desktop ? 0.5 + 0.11 * shift : 0.5, tilt: desktop ? 0 : 0.6 * shift, back: 10 * shift });
+        const pins = farm.update(k, now / 1000, 0, 0, { cx, cy: desktop ? 0.5 + 0.11 * shift : 0.5 - 0.2 * shift, tilt: 0, back: 10 * shift });
         canvas.dataset.ready = "1";
         spotEls.forEach((el, i) => {
           const pin = pins.find((p) => p.id === el.dataset.id);

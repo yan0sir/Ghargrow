@@ -324,6 +324,7 @@ html:not(.lite) .lite-only {
   padding-block: 64px;
 }
 [data-pg][data-still] [data-pg-track] {
+  display: block;
   position: static;
   width: auto;
   margin-top: 2.5rem;
@@ -331,7 +332,12 @@ html:not(.lite) .lite-only {
 [data-pg][data-still] [data-pg-gap] {
   display: none;
 }
+[data-pg][data-still] [data-pg-track] > div:first-child {
+  width: auto;
+}
 [data-pg][data-still] [data-pg-track] ul {
+  display: flex;
+  scroll-snap-type: x mandatory;
   overflow-x: auto;
   margin-top: 2.5rem;
   padding-inline: var(--gutter);
