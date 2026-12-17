@@ -136,7 +136,7 @@ export function planFarm(a: Answers): Line[] {
 export function Quiz() {
   const { lang } = useSite();
   const t = T[lang as Lang];
-  const { add, setOpen } = useCart();
+  const { add } = useCart();
   const [step, setStep] = useState(0);
   const [a, setA] = useState<Answers>({ goals: [], ha: 50 });
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -319,7 +319,6 @@ export function Quiz() {
                   onClick={() => {
                     plan.forEach((l) => add(l.slug, qty[l.slug] ?? l.qty, `${a.ha} ${t.ha}`));
                     setAdded(true);
-                    setOpen(true);
                   }}
                   className="inline-flex h-12 items-center gap-2 bg-green-300 px-6 text-ink-900 transition hover:bg-white"
                 >

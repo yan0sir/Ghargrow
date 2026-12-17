@@ -163,9 +163,9 @@ export function QuoteButton({ slug, label, className = "" }: { slug: string; lab
   );
 }
 
-/** Quantity stepper + "Add to enquiry" for product pages; `simple` is a single "Add" button (one at a time). */
+/** Quantity stepper + "Add to enquiry" for product pages (adds quietly, no drawer); `simple` is a single "Add" button (one at a time). */
 export function AddToCart({ slug, className = "", simple = false }: { slug: string; className?: string; simple?: boolean }) {
-  const { add, setOpen } = useCart();
+  const { add } = useCart();
   const { lang } = useSite();
   const [qty, setQ] = useState(1);
   const [done, setDone] = useState(false);
@@ -176,8 +176,7 @@ export function AddToCart({ slug, className = "", simple = false }: { slug: stri
         type="button"
         onClick={() => {
           add(slug, qty);
-          setDone(true);
-          setOpen(true);
+          setDone(true); // the button says "Added" and the header count goes up; the drawer stays shut
           setTimeout(() => setDone(false), 1800);
         }}
         className={`inline-flex items-center gap-2 transition ${simple ? "h-9 border border-ink-900/80 bg-transparent px-3.5 text-[14px] text-ink-900 hover:bg-ink-900 hover:text-white" : "h-12 bg-ink-900 px-6 text-[15px] text-white hover:bg-green-700"}`}
