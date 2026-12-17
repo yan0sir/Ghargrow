@@ -10,7 +10,10 @@ import { models } from "./glb";
  * Units are metres; the camera looks down -Z.
  */
 
-const SKY = 0xdfe3e0;
+/** horizon haze: a pale, slightly milky daylight blue (the far field fades into it) */
+const SKY = 0xcfe1ef;
+/** zenith: a clear sky blue */
+const ZENITH = 0x5d9bd6;
 
 export type FarmAnchor = { id: string; pos: THREE.Vector3 };
 
@@ -300,9 +303,9 @@ function buildMossRocks() {
 /** Grass tufts through the moss (denser near the flight line). */
 function buildTufts() {
   const blade = new THREE.BufferGeometry();
-  blade.setAttribute("position", new THREE.Float32BufferAttribute([-0.008, 0, 0, 0.008, 0, 0, 0.001, 1, 0.01], 3));
+  blade.setAttribute("position", new THREE.Float32BufferAttribute([-0.012, 0, 0, 0.012, 0, 0, 0.001, 1, 0.012], 3));
   blade.computeVertexNormals();
-  const N = 120000;
+  const N = 160000;
   const mesh = new THREE.InstancedMesh(blade, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), N);
   const m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
@@ -314,11 +317,11 @@ function buildTufts() {
     const z = 52 - 56 * Math.pow(Math.random(), 0.75);
     const x = (Math.random() - 0.5) * (14 + (52 - z) * 1.1);
     p.set(x + (Math.random() - 0.5) * 0.15, 0, z + (Math.random() - 0.5) * 0.15);
-    q.setFromEuler(new THREE.Euler((Math.random() - 0.5) * 0.7, Math.random() * Math.PI, (Math.random() - 0.5) * 0.7));
-    s.set(1, 0.05 + Math.random() * (inClearing(x, z) ? 0.05 : 0.14), 1);
+    q.setFromEuler(new THREE.Euler((Math.random() - 0.5) * 0.35, Math.random() * Math.PI, (Math.random() - 0.5) * 0.35));
+    s.set(1, 0.04 + Math.random() * (inClearing(x, z) ? 0.04 : 0.08), 1);
     m.compose(p, q, s);
     mesh.setMatrixAt(i, m);
-    col.setHSL(0.19 + Math.random() * 0.08, 0.38 + Math.random() * 0.2, 0.14 + Math.random() * 0.14);
+    col.setHSL(0.21 + Math.random() * 0.05, 0.42 + Math.random() * 0.14, 0.26 + Math.random() * 0.1);
     mesh.setColorAt(i, col);
   }
   mesh.receiveShadow = true;
@@ -389,10 +392,10 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(0xa9c2db) } },
+      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(ZENITH) } },
       vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
       fragmentShader:
-        `uniform vec3 uH; uniform vec3 uZ; varying vec3 vD; void main(){ float t = smoothstep(0.02, 0.55, vD.y); gl_FragColor = vec4(mix(uH, uZ, t), 1.0);
+        `uniform vec3 uH; uniform vec3 uZ; varying vec3 vD; void main(){ float t = pow(smoothstep(0.0, 0.32, vD.y), 0.7); gl_FragColor = vec4(mix(uH, uZ, t), 1.0);
 #include <colorspace_fragment>
 }`,
     }),
@@ -400,7 +403,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   skyDome.renderOrder = -1;
 
   // lower fill and a stronger, warmer sun: real daylight contrast with crisp, soft-edged shadows
-  scene.add(new THREE.HemisphereLight(0xe6eef5, 0x4d5a33, 0.85));
+  scene.add(new THREE.HemisphereLight(0xcfe2f5, 0x4d5a33, 0.85));
   const sun = new THREE.DirectionalLight(0xfff0d8, 2.9);
   sun.position.set(-30, 45, 25);
   sun.castShadow = true;
@@ -526,11 +529,14 @@ export function mountFarm(canvas: HTMLCanvasElement) {
    */
   let frames = 0;
   const px1 = new Uint8Array(4);
-  const update = (k: number, time: number, sx: number, sy: number, frame?: { cx: number; tilt: number; back?: number }) => {
+  const update = (k: number, time: number, sx: number, sy: number, frame?: { cx: number; tilt: number; back?: number; cy?: number }) => {
     if (canvas.width !== Math.round(canvas.clientWidth * renderer.getPixelRatio())) size();
     const cw = canvas.clientWidth,
       ch = canvas.clientHeight;
-    if (frame && Math.abs(frame.cx - 0.5) > 0.001) camera.setViewOffset(cw, ch, -(frame.cx - 0.5) * cw, 0, cw, ch);
+    // cx / cy: where the view's centre sits on the canvas (fractions); 0.5 / 0.5 is the plain view
+    const fcx = frame?.cx ?? 0.5,
+      fcy = frame?.cy ?? 0.5;
+    if (Math.abs(fcx - 0.5) > 0.001 || Math.abs(fcy - 0.5) > 0.001) camera.setViewOffset(cw, ch, -(fcx - 0.5) * cw, -(fcy - 0.5) * ch, cw, ch);
     else if (camera.view?.enabled) camera.clearViewOffset();
     const a = easeOut(THREE.MathUtils.clamp(k / 0.32, 0, 1));
     const rise = THREE.MathUtils.smoothstep(a, 0.1, 1);
