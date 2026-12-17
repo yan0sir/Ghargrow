@@ -173,7 +173,7 @@ export function HeroReveal() {
                 key={s.id}
                 data-id={s.id}
                 href={href(to, lang)}
-                className="invisible absolute top-0 left-0 font-mono text-[13px] whitespace-nowrap text-sand-50 underline-offset-4 [text-shadow:0_1px_2px_rgba(10,16,5,.9),0_0_14px_rgba(10,16,5,.75)] will-change-transform hover:underline md:text-[14px]"
+                className="invisible absolute top-0 left-0 bg-sand-50/95 px-2.5 py-1 font-mono text-[12px] whitespace-nowrap text-ink-900 shadow-[0_2px_12px_rgba(20,30,10,.18)] transition-colors will-change-transform hover:bg-green-700 hover:text-sand-50 md:text-[13px]"
               >
                 {label}
               </a>

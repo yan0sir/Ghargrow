@@ -14,6 +14,8 @@ const LEAD: Record<string, string> = {
   "bale-handling": "arcusin-autostack-xp",
   "seeds-fertilizers": "alfalfa-seeds",
 };
+/** per-video zoom so every lead machine reads at the tractor's size (the AutoStack turntable is framed looser) */
+const ZOOM: Record<string, number> = { "arcusin-autostack-xp": 1.3 };
 const STEP = 0.8; // scroll per category, in screen heights
 
 /**
@@ -164,6 +166,7 @@ export function CategoryAccordion() {
                         preload={i === 0 ? "auto" : "metadata"}
                         aria-label={c.title[lang]}
                         className="absolute inset-[14%] size-[72%] object-contain"
+                        style={ZOOM[slug] ? { transform: `scale(${ZOOM[slug]})` } : undefined}
                       />
                     </div>
                   );

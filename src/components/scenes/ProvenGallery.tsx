@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { IconArrow } from "@/components/ui/Icons";
+import { Btn } from "@/components/ui/Btn";
 import { ScrollTrigger } from "@/lib/gsap";
 
 /**
@@ -225,12 +224,9 @@ export function ProvenGallery({
           {/* copy: first in the strip, so it leaves first */}
           <div ref={copy} className="px-[var(--gutter)] md:w-[calc(min(400px,28vw)+var(--gutter))] md:shrink-0 md:pe-0">
             <p className="max-w-[400px] text-[clamp(15px,1.25vw,18px)] leading-[1.35] text-pretty text-[#524f4b]">{body}</p>
-            <Link href={ctaHref} className="group mt-7 inline-flex h-12 items-stretch overflow-hidden rounded-none text-[15px] font-medium text-black">
-              <span className="grid w-12 place-items-center bg-[#d7ecb4] transition-colors group-hover:bg-green-700 group-hover:text-white">
-                <IconArrow className="size-4 rtl:rotate-180" />
-              </span>
-              <span className="flex items-center border border-s-0 border-black/15 px-4 transition-colors group-hover:border-black/40">{cta}</span>
-            </Link>
+            <Btn href={ctaHref} variant="primary" className="mt-7">
+              {cta}
+            </Btn>
           </div>
 
           {/* gap so the photos start near the end side of the screen */}

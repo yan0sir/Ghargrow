@@ -301,28 +301,39 @@ function buildMossRocks() {
   return mesh;
 }
 
-/** Grass tufts through the moss (denser near the flight line). */
+/** Grass blades over the whole field: dense near the camera, thinning gradually toward the horizon (no edge),
+ * lit like the turf under them (normals up, darker at the root, lighter at the tip) so they read as one lawn. */
 function buildTufts() {
   const blade = new THREE.BufferGeometry();
-  blade.setAttribute("position", new THREE.Float32BufferAttribute([-0.012, 0, 0, 0.012, 0, 0, 0.001, 1, 0.012], 3));
-  blade.computeVertexNormals();
-  const N = 160000;
-  const mesh = new THREE.InstancedMesh(blade, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), N);
+  // both faces as their own triangles with up-facing normals (a double-sided material would light the back face as if it faced down, and it reads as a black spike)
+  const L = [-0.012, 0, 0],
+    R = [0.012, 0, 0],
+    T = [0.001, 1, 0.012];
+  blade.setAttribute("position", new THREE.Float32BufferAttribute([...L, ...R, ...T, ...R, ...L, ...T], 3));
+  blade.setAttribute("normal", new THREE.Float32BufferAttribute(Array(6).fill([0, 1, 0]).flat(), 3));
+  const root = [0.85, 0.85, 0.85],
+    tip = [1.18, 1.18, 1.08];
+  blade.setAttribute("color", new THREE.Float32BufferAttribute([...root, ...root, ...tip, ...root, ...root, ...tip], 3));
+  const N = 280000;
+  const mesh = new THREE.InstancedMesh(blade, new THREE.MeshLambertMaterial({ vertexColors: true }), N);
   const m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
     s = new THREE.Vector3(),
     p = new THREE.Vector3(),
     col = new THREE.Color();
   for (let i = 0; i < N; i++) {
-    // clumps: pick a clump centre, then jitter
-    const z = 52 - 56 * Math.pow(Math.random(), 0.75);
-    const x = (Math.random() - 0.5) * (14 + (52 - z) * 1.1);
-    p.set(x + (Math.random() - 0.5) * 0.15, 0, z + (Math.random() - 0.5) * 0.15);
-    q.setFromEuler(new THREE.Euler((Math.random() - 0.5) * 0.35, Math.random() * Math.PI, (Math.random() - 0.5) * 0.35));
-    s.set(1, 0.04 + Math.random() * (inClearing(x, z) ? 0.04 : 0.08), 1);
+    // most blades close to where the camera lands (z ~ 20-30), then a long, gradual tail out to the far field
+    const z = 52 - 200 * Math.pow(Math.random(), 1.45);
+    const x = (Math.random() - 0.5) * (24 + (52 - z) * 1.35);
+    p.set(x, 0, z);
+    q.setFromEuler(new THREE.Euler((Math.random() - 0.5) * 0.4, Math.random() * Math.PI, (Math.random() - 0.5) * 0.4));
+    // far blades are a little bigger so they still register on screen instead of vanishing at a line
+    const far = Math.max(0, 22 - z);
+    const grow = 1 + far / 30;
+    s.set(grow, (0.05 + Math.random() * (inClearing(x, z) ? 0.04 : 0.09)) * (1 + far / 45), grow);
     m.compose(p, q, s);
     mesh.setMatrixAt(i, m);
-    col.setHSL(0.21 + Math.random() * 0.05, 0.42 + Math.random() * 0.14, 0.26 + Math.random() * 0.1);
+    col.setHSL(0.2 + Math.random() * 0.05, 0.4 + Math.random() * 0.15, 0.34 + Math.random() * 0.1);
     mesh.setColorAt(i, col);
   }
   mesh.receiveShadow = true;
