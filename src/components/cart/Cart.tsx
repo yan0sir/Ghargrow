@@ -258,8 +258,8 @@ function CartDrawer() {
       <aside
         role="dialog"
         aria-label={t.title}
-        className={`absolute inset-y-0 end-0 flex w-full max-w-[460px] flex-col bg-sand-50 shadow-2xl transition-transform duration-500 ${
-          open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"
+        className={`absolute inset-y-0 end-0 flex w-full max-w-[460px] flex-col bg-sand-50 transition-transform duration-500 ${
+          open ? "translate-x-0 shadow-2xl" : "translate-x-full rtl:-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between border-b border-ink-900/10 px-6 py-5">

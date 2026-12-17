@@ -148,7 +148,7 @@ export function LibyaMap() {
               key={b.id}
               onMouseEnter={() => setActive(b)}
               onFocus={() => setActive(b)}
-              className={`flex min-h-[220px] flex-col justify-between p-6 transition-colors duration-300 md:p-7 ${b.hq ? "sm:col-span-2" : ""} ${
+              className={`flex min-h-[150px] flex-col justify-between p-6 md:min-h-[220px] transition-colors duration-300 md:p-7 ${b.hq ? "sm:col-span-2" : ""} ${
                 on ? "bg-green-900 text-sand-50" : "bg-sand-50 text-ink-900"
               }`}
             >

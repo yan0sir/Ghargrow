@@ -297,6 +297,24 @@ html:not(.lite) .lite-only {
   display: block;
 }
 
+/* phones: once scrolled, the logo gets a solid sand bar so the page never runs under it */
+@media (max-width: 1023px) {
+  header[data-solid] {
+    background: color-mix(in srgb, var(--sand-50) 94%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgb(20 20 15 / 0.08);
+  }
+  header[data-solid] [data-tone-item] {
+    color: var(--ink-900);
+  }
+  header[data-solid] [data-tone-item] .logo-on-light {
+    display: block;
+  }
+  header[data-solid] [data-tone-item] .logo-on-dark {
+    display: none;
+  }
+}
+
 /* ── Proven gallery: with reduced motion / lite mode the sideways stage becomes a normal section with a swipeable row ── */
 [data-pg][data-still] > div {
   position: relative;

@@ -105,6 +105,7 @@ export function Header() {
       </a>
       <header
         ref={bar}
+        data-solid={folded || undefined}
         className={`fixed inset-x-0 top-0 z-60 transition-[transform,background-color,color] duration-500 ${
           mega ? "bg-sand-50/95 backdrop-blur-md" : ""
         }`}

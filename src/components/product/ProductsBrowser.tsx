@@ -18,19 +18,28 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
   const [cat, setCat] = useState(0);
   const [at, setAt] = useState(0);
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
+  // two products on the stage, one on phones
+  const [per, setPer] = useState(2);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const on = () => setPer(mq.matches ? 2 : 1);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const c = cats[cat];
   const items = c.items;
-  const last = Math.max(0, items.length - 2);
+  const last = Math.max(0, items.length - per);
   const show = (i: number) => setAt(Math.max(0, Math.min(last, i)));
 
   // only the two on the stage play
   useEffect(() => {
     vids.current.forEach((v, i) => {
       if (!v) return;
-      if (i === at || i === at + 1) v.play().catch(() => {});
+      if (i === at || (per === 2 && i === at + 1)) v.play().catch(() => {});
       else v.pause();
     });
-  }, [at, cat]);
+  }, [at, cat, per]);
 
   return (
     <section className="bg-sand-50">
@@ -75,7 +84,7 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
                   <li key={p.href} className="border-b border-ink-900/10">
                     <button
                       type="button"
-                      onClick={() => show(i === items.length - 1 ? i - 1 : i)}
+                      onClick={() => show(Math.min(i, last))}
                       className="group flex w-full cursor-pointer items-baseline justify-between gap-4 py-3 text-start md:py-3.5"
                     >
                       <span className="h3 transition-colors group-hover:text-green-700">{p.name}</span>
@@ -91,10 +100,10 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
           <div className="md:sticky md:top-[100px] md:self-start">
             <div className="relative w-full border border-ink-900/15 bg-white md:w-[min(54vw,calc((100svh-300px)*1.96))]">
               <div className="overflow-hidden">
-                <div key={c.slug} dir="ltr" className="flex transition-transform duration-[700ms] ease-[cubic-bezier(.625,.05,0,1)]" style={{ transform: `translateX(${-at * 50}%)` }}>
+                <div key={c.slug} dir="ltr" className="flex transition-transform duration-[700ms] ease-[cubic-bezier(.625,.05,0,1)]" style={{ transform: `translateX(${(-at * 100) / per}%)` }}>
                   {items.map((p, i) => (
-                    <div key={p.href} className="relative aspect-[1/1.02] w-1/2 shrink-0">
-                      <Link href={p.href} aria-label={p.name} tabIndex={i === at || i === at + 1 ? 0 : -1} className="group absolute inset-0 block">
+                    <div key={p.href} className="relative aspect-[1/1.02] w-full shrink-0 md:w-1/2">
+                      <Link href={p.href} aria-label={p.name} tabIndex={i === at || (per === 2 && i === at + 1) ? 0 : -1} className="group absolute inset-0 block">
                         {p.video ? (
                           <video
                             ref={(e) => {
@@ -132,7 +141,7 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
                 </div>
               </div>
               {/* a thin rule between the two */}
-              <span aria-hidden className="pointer-events-none absolute inset-y-6 start-1/2 w-px bg-ink-900/10" />
+              <span aria-hidden className="pointer-events-none absolute inset-y-6 start-1/2 hidden w-px bg-ink-900/10 md:block" />
               {/* green corner squares */}
               {["-start-[6px] -top-[6px]", "-end-[6px] -top-[6px]", "-start-[6px] -bottom-[6px]", "-end-[6px] -bottom-[6px]"].map((k) => (
                 <span key={k} aria-hidden className={`absolute z-20 size-3 bg-green-700 ${k}`} />
@@ -159,7 +168,8 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
                 ))}
               </div>
               <p className="text-[14px] text-ink-700 tabular-nums">
-                {String(Math.min(at + 1, items.length)).padStart(2, "0")}–{String(Math.min(at + 2, items.length)).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+                {String(Math.min(at + 1, items.length)).padStart(2, "0")}
+                {per === 2 && <>–{String(Math.min(at + 2, items.length)).padStart(2, "0")}</>} / {String(items.length).padStart(2, "0")}
               </p>
             </div>
           </div>
