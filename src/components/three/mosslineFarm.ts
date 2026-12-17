@@ -15,7 +15,8 @@ const SKY = 0xcfe1ef;
 /** zenith: a clear sky blue */
 const ZENITH = 0x5d9bd6;
 
-export type FarmAnchor = { id: string; pos: THREE.Vector3 };
+/** label: offset (m, x / z) from the anchor to the ground point where the product's name sits, clear of the models */
+export type FarmAnchor = { id: string; pos: THREE.Vector3; label?: [number, number] };
 
 /* ───────── textures ───────── */
 /* ───────── pieces ───────── */
@@ -492,11 +493,11 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
   const armPoint = new THREE.Vector3();
   const anchors: FarmAnchor[] = [
-    { id: "tractors", pos: new THREE.Vector3(-7.2, 3.6, 2.5) },
+    { id: "tractors", pos: new THREE.Vector3(-7.2, 3.6, 2.5), label: [0, 1.6] },
     { id: "irrigation", pos: new THREE.Vector3() },
-    { id: "bales", pos: new THREE.Vector3(6.2, 1.6, 3.5) },
-    { id: "seeds", pos: new THREE.Vector3(-1.6, 1.15, 9.5) },
-    { id: "parts", pos: new THREE.Vector3(3.4, 1.2, 12.2) },
+    { id: "bales", pos: new THREE.Vector3(6.2, 1.6, 3.5), label: [-3.2, 0.2] },
+    { id: "seeds", pos: new THREE.Vector3(-1.6, 1.15, 9.5), label: [0, 1.6] },
+    { id: "parts", pos: new THREE.Vector3(3.4, 1.2, 12.2), label: [0, 1.4] },
   ];
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 900);
@@ -583,13 +584,22 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    return anchors.map((an) => {
-      tmp.copy(an.pos);
+    // each anchor, and the ground point under it (where its name label sits)
+    const proj = (y: number) => {
       const dx = tmp.x - camera.position.x,
         dz = tmp.z - camera.position.z;
-      tmp.y -= bendUniforms.uBend.value * (dx * dx + dz * dz);
+      tmp.y = y - bendUniforms.uBend.value * (dx * dx + dz * dz);
       tmp.project(camera);
-      return { id: an.id, x: (tmp.x * 0.5 + 0.5) * w, y: (-tmp.y * 0.5 + 0.5) * h, on: tmp.z < 1 };
+      return { x: (tmp.x * 0.5 + 0.5) * w, y: (-tmp.y * 0.5 + 0.5) * h, on: tmp.z < 1 };
+    };
+    return anchors.map((an) => {
+      tmp.copy(an.pos);
+      const top = proj(an.pos.y);
+      tmp.copy(an.pos);
+      tmp.x += an.label?.[0] ?? 0;
+      tmp.z += an.label?.[1] ?? 0;
+      const base = proj(0);
+      return { id: an.id, ...top, bx: base.x, by: base.y };
     });
   };
 

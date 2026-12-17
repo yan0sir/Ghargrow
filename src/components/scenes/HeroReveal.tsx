@@ -66,7 +66,9 @@ export function HeroReveal() {
           const pin = pins.find((p) => p.id === el.dataset.id);
           if (!pin) return;
           const s = Math.min(1, Math.max(0, spots * 1.6 - i * 0.12)) * (pin.on ? 1 : 0);
-          el.style.transform = `translate3d(${pin.x - 11}px, ${pin.y - 11}px, 0) scale(${s})`;
+          // the name sits just under the product, centred on it
+          el.style.transform = `translate3d(calc(${pin.bx}px - 50%), ${pin.by + 10}px, 0)`;
+          el.style.opacity = String(s);
           el.style.visibility = s > 0 ? "visible" : "hidden";
         });
       }
@@ -160,7 +162,7 @@ export function HeroReveal() {
           </div>
         </div>
 
-        {/* product hotspots, pinned to the 3D models */}
+        {/* product names, pinned just under each 3D model */}
         <div ref={spotsRef} className="pointer-events-none absolute inset-0 z-20 [&>a]:pointer-events-auto">
           {SPOTS.map((s) => {
             const cat = s.cat ? categories.find((c) => c.slug === s.cat)! : null;
@@ -171,14 +173,9 @@ export function HeroReveal() {
                 key={s.id}
                 data-id={s.id}
                 href={href(to, lang)}
-                className="group invisible absolute top-0 left-0 flex origin-[11px_11px] items-start gap-2 will-change-transform"
+                className="invisible absolute top-0 left-0 font-mono text-[13px] whitespace-nowrap text-sand-50 underline-offset-4 [text-shadow:0_1px_2px_rgba(10,16,5,.9),0_0_14px_rgba(10,16,5,.75)] will-change-transform hover:underline md:text-[14px]"
               >
-                <span className="relative grid size-[22px] shrink-0 place-items-center rounded-full bg-green-700 text-sand-50 shadow-[0_0_0_8px_rgba(67,120,14,.28)] ring-2 ring-sand-50 transition group-hover:scale-110">
-                  <span className="text-[15px] leading-none">+</span>
-                </span>
-                <span className="rounded bg-sand-50/90 px-2.5 py-1.5 font-mono text-[12px] tracking-[0.14em] whitespace-nowrap text-ink-900 uppercase backdrop-blur-md">
-                  {label}
-                </span>
+                {label}
               </a>
             );
           })}
