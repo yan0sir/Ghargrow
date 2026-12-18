@@ -58,9 +58,9 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   return (
     <>
       {/* Hero: title, intro block, then a wide photo running off the end edge */}
-      <section data-tone="dark" className="bg-green-900 text-sand-50">
+      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
         <div className="wrap pt-32 md:pt-40">
-          <h1 className="display-xl max-w-[16ch] text-balance text-sand-50!">{d.services.title}</h1>
+          <h1 className="display-xl max-w-[16ch] text-balance">{d.services.title}</h1>
           <HeroIntro label={d.nav.services} text={d.services.lead} />
         </div>
         <div className="mt-16 md:ms-[calc(var(--gutter)+16.66%)] md:mt-24">

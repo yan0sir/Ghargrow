@@ -76,9 +76,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <>
       {/* Hero: title, the story on the end column, then a wide photo running off the end edge */}
-      <section data-tone="dark" className="bg-green-900 text-sand-50">
+      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
         <div className="wrap pt-32 md:pt-40">
-          <h1 className="display-xl text-sand-50!">{t.hero}</h1>
+          <h1 className="display-xl">{t.hero}</h1>
           <HeroIntro label={d.nav.about} text={d.about.story} />
         </div>
         <div className="mt-16 md:ms-[calc(var(--gutter)+16.66%)] md:mt-24">

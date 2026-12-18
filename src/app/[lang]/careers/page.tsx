@@ -58,9 +58,9 @@ export default async function CareersPage({ params }: PageProps<"/[lang]/careers
   return (
     <>
       {/* Hero */}
-      <section data-tone="dark" className="bg-green-900 text-sand-50">
+      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
         <div className="wrap pt-32 pb-16 md:pt-40 md:pb-24">
-          <h1 className="display-xl max-w-[18ch] text-balance text-sand-50!">{t.hero}</h1>
+          <h1 className="display-xl max-w-[18ch] text-balance">{t.hero}</h1>
           <div className="mt-12 grid grid-cols-3 gap-2 md:mt-16 md:grid-cols-5 md:gap-3">
             {STRIP.map((s, i) => (
               <div key={s} className={`relative aspect-[3/4] overflow-hidden ${i > 2 ? "hidden md:block" : ""}`}>

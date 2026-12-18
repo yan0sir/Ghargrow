@@ -18,8 +18,8 @@ import { IconArrow, IconClose } from "@/components/ui/Icons";
 export function Header() {
   const { d, lang, openContact } = useSite();
   const pathname = usePathname();
-  // the menu bar folds down to its menu button and quote button while scrolling down (never disappears);
-  // the button, or getting back near the top, opens it again
+  // on desktop the menu links stay open at all times; `folded` (scrolled down past the top) only gives the
+  // phone bar its solid background
   const [folded, setFolded] = useState(false);
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState(false);
@@ -120,18 +120,17 @@ export function Header() {
 
           <div className="flex items-center">
 
-            {/* the menu, at the end of the bar: one black block of small white links ending in the quote button.
-                Folded, only the menu button and the quote button show. */}
+            {/* the menu, at the end of the bar: one block of links ending in the quote button, always open on desktop;
+                phones get the menu button and the quote button */}
             <nav aria-label={d.nav.menu} className="flex items-center border border-ink-900/10 bg-sand-50/90 p-1 text-[14px] font-medium text-ink-900 shadow-[0_8px_24px_-12px_rgba(20,20,15,0.25)] backdrop-blur-md">
-              {/* menu button: on phones it opens the full-screen menu, on desktop it unfolds the links */}
+              {/* menu button: phones only, it opens the full-screen menu */}
               <button
                 type="button"
-                onClick={() => (window.matchMedia("(min-width: 1024px)").matches ? setFolded(false) : setMenu(true))}
+                onClick={() => setMenu(true)}
                 aria-label={d.nav.menu}
                 aria-expanded={menu}
                 aria-controls="mobile-menu"
-                className={`grid h-9 cursor-pointer place-items-center overflow-hidden transition-[width,opacity] duration-500 ease-[var(--ease-out)] hover:bg-ink-900/[0.06] ${folded ? "w-11 opacity-100" : "w-11 opacity-100 lg:w-0 lg:opacity-0"}`}
-                tabIndex={folded ? 0 : undefined}
+                className="grid h-9 w-11 cursor-pointer place-items-center hover:bg-ink-900/[0.06] lg:hidden"
               >
                 <span className="flex flex-col gap-[5px]">
                   <span className="block h-px w-5 bg-current" />
@@ -139,10 +138,7 @@ export function Header() {
                   <span className="block h-px w-5 bg-current" />
                 </span>
               </button>
-              <div
-                className={`hidden overflow-hidden transition-[max-width,opacity] duration-500 ease-[var(--ease-out)] lg:block ${folded ? "max-w-0 opacity-0" : "max-w-[720px] opacity-100"}`}
-                inert={folded || undefined}
-              >
+              <div className="hidden lg:block">
                 <div className="flex items-center whitespace-nowrap">
                   {/* hover opens the menu of categories; a click goes to the all-products page */}
                   <Link

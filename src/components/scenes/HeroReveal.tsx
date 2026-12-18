@@ -7,7 +7,7 @@ import { Btn } from "@/components/ui/Btn";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { categories } from "@/content/catalog";
 import { href } from "@/lib/i18n";
-import { mountFarm } from "@/components/three/mosslineFarm";
+import { mountFarm } from "@/components/three/heroFarm";
 
 /**
  * Home hero — the 3D farm from the 3D page fills the screen from the first frame, with the
@@ -62,7 +62,7 @@ export function HeroReveal() {
         // little lower (its top level with the headline); on phones, where the copy fills the lower half, it sits higher
         const cx = desktop ? 0.5 + (rtl ? -0.24 : 0.24) * shift : 0.5;
         const pins = farm.update(k, now / 1000, 0, 0, { cx, cy: desktop ? 0.5 + 0.11 * shift : 0.5 - 0.2 * shift, tilt: 0, back: 10 * shift });
-        canvas.dataset.ready = "1";
+        if (farm.ready()) canvas.dataset.ready = "1";
         spotEls.forEach((el, i) => {
           const pin = pins.find((p) => p.id === el.dataset.id);
           if (!pin) return;
