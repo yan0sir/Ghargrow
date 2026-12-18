@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildAxion, buildCombine, buildTractorCart } from "@/components/farm/models";
 import { models } from "./glb";
@@ -228,7 +229,7 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
           vec2 U = vec2(cos(uHay.z), sin(uHay.z)), V = vec2(-U.y, U.x);
           float lu = dot(hd, U), lv = dot(hd, V);
           float e = max(abs(lu) - uHayH.x, abs(lv) - uHayH.y);
-          float inH = 1.0 - smoothstep(-1.5, 1.5, e + (vnoise(p * 0.2) - 0.5) * 2.0);
+          float inH = 1.0 - smoothstep(-0.35, 0.35, e + (vnoise(p * 0.35) - 0.5) * 1.2);
           if (inH > 0.0) {
             float sp = 2.0 * uHayH.y / ${LANES}.0;
             float li = floor((uHayH.y - lv) / sp);
@@ -287,7 +288,7 @@ function buildBlades(L: Layout, h: (x: number, z: number) => number, n: number, 
       float gust = 0.5 + 0.5 * sin(dot(rt.xz, vec2(${(WIND.x * 0.09).toFixed(4)}, ${(-WIND.y * 0.09).toFixed(4)})) - uTime * 1.7);
       gust *= gust;
       float flutter = sin(uTime * 3.4 + rt.x * 1.7 + rt.z * 1.3);
-      float bend = (0.22 + 0.95 * gust + 0.12 * flutter) * hy * hy * bh;
+      float bend = (0.1 + 0.32 * gust + 0.06 * flutter) * hy * hy * bh;
       wp.xz += vec2(${WIND.x.toFixed(3)}, ${(-WIND.y).toFixed(3)}) * bend * 0.85;
       wp.y -= bend * 0.3;
       vec4 mvPosition = modelViewMatrix * wp;
@@ -552,7 +553,8 @@ function hayFrame(L: Layout) {
   const V = new THREE.Vector2(-U.y, U.x);
   const [h0, h1] = L.hay.h;
   const sp = (2 * h1) / LANES;
-  const end = h0 - 6;
+  // the lanes stop short of the edge, leaving a headland wide enough to turn on
+  const end = h0 - 13.5;
   return {
     U,
     V,
@@ -702,19 +704,43 @@ function buildStraw(H: Hay, h: (x: number, z: number) => number, range: { value:
   return mesh;
 }
 
+/** the stack of bales by the yard: offsets (along, up, across) from its spot, and a small turn each */
+const YARD = { x: 6.5, z: -0.8, r: -0.4 };
+const YARD_BALES: [number, number, number, number][] = [
+  [0, 0, -1.25, 0.02],
+  [0.1, 0, 0, -0.03],
+  [-0.05, 0, 1.25, 0.04],
+  [0.05, 0.9, -0.62, -0.05],
+  [-0.1, 0.9, 0.62, 0.03],
+];
+/** a big square bale: rounded edges and slightly bulging sides, as pressed straw is */
+function baleGeometry() {
+  const g = new RoundedBoxGeometry(2.4, 0.9, 1.2, 3, 0.12);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const bulge = 1 - (y / 0.45) ** 2;
+    const n = Math.sin(x * 5.1 + z * 3.7) * Math.sin(y * 7.3 + x * 2.1);
+    p.setXYZ(i, x * (1 + 0.012 * n), y + (Math.abs(y) > 0.4 ? 0.015 * n : 0), z * (1 + 0.05 * bulge + 0.015 * n));
+  }
+  g.computeVertexNormals();
+  return g;
+}
 /** straw with the twine running round it, for the bale faces */
 function baleTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#cdb173";
+  g.fillStyle = "#d3bb7c";
   g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 1400; i++) {
     const y = Math.random() * 256,
       x = Math.random() * 256,
       l = 20 + Math.random() * 70;
     const t = Math.random();
-    g.strokeStyle = t < 0.5 ? `rgba(240,220,160,${0.25 + Math.random() * 0.3})` : `rgba(130,105,55,${0.15 + Math.random() * 0.25})`;
+    g.strokeStyle = t < 0.5 ? `rgba(242,226,170,${0.25 + Math.random() * 0.3})` : `rgba(150,128,70,${0.15 + Math.random() * 0.22})`;
     g.lineWidth = 0.6 + Math.random() * 1.4;
     g.beginPath();
     g.moveTo(x, y);
@@ -727,7 +753,7 @@ function baleTexture() {
     g.fillRect(x, 0, 1.5, 256);
   }
   for (let k = 1; k < 6; k++) {
-    g.fillStyle = "rgba(225,215,190,0.75)";
+    g.fillStyle = "rgba(205,190,150,0.55)";
     g.fillRect(0, (k / 6) * 256 - 1.5, 256, 3);
   }
   const tex = new THREE.CanvasTexture(c);
@@ -828,29 +854,63 @@ function mistPoints(spots: [number, number, number][]) {
 }
 /** a machine pair working up and down the hay lanes: where it is after t seconds, starting in lane `start` */
 const LANE_V = 2.8,
-  TURN_V = 1.8;
+  TURN_V = 1.9,
+  TURN_R = 6;
+/**
+ * The headland turn into the next lane, as tractors with long implements do it (a "bulb" turn): swing out away from
+ * the next lane, round in one wide arc, and back in. a runs along the lane, b across toward the next lane.
+ */
+type TurnPt = { a: number; b: number; h: number; s: number };
+const turns = new Map<number, TurnPt[]>();
+function bulbTurn(d: number) {
+  const hit = turns.get(d);
+  if (hit) return hit;
+  const al = Math.acos(Math.min(1, (d / 2 + TURN_R) / (2 * TURN_R)));
+  const pts: TurnPt[] = [{ a: 0, b: 0, h: 0, s: 0 }];
+  let a = 0,
+    b = 0,
+    h = 0,
+    s = 0;
+  for (const [k, len] of [
+    [-1, TURN_R * al],
+    [1, TURN_R * (Math.PI + 2 * al)],
+    [-1, TURN_R * al],
+  ]) {
+    const n = Math.ceil(len / 0.1),
+      st = len / n;
+    for (let i = 0; i < n; i++) {
+      h += (k * st) / TURN_R;
+      a += Math.cos(h) * st;
+      b += Math.sin(h) * st;
+      s += st;
+      pts.push({ a, b, h, s });
+    }
+  }
+  turns.set(d, pts);
+  return pts;
+}
 function lanePose(H: Hay, start: number, t: number) {
+  const turn = bulbTurn(H.sp);
+  const turnLen = turn[turn.length - 1].s;
   const laneT = (2 * H.end) / LANE_V,
-    rT = H.sp / 2,
-    turnT = (Math.PI * rT) / TURN_V,
+    turnT = turnLen / TURN_V,
     cyc = laneT + turnT;
   const n = Math.floor(t / cyc),
     ph = t - n * cyc;
   const lane = start + n,
     dir = H.dir(lane);
-  const dist = n * (2 * H.end + Math.PI * rT) + (ph < laneT ? ph * LANE_V : 2 * H.end + (ph - laneT) * TURN_V);
-  if (ph < laneT) return { lane, turning: false, lu: -dir * H.end + dir * LANE_V * ph, lv: H.lv(lane), hu: dir, hv: 0, dist };
-  const phi = ((ph - laneT) / turnT) * Math.PI;
-  const lvc = H.lv(lane) - rT;
-  return {
-    lane,
-    turning: true,
-    lu: dir * H.end + dir * rT * Math.sin(phi),
-    lv: lvc + rT * Math.cos(phi),
-    hu: dir * Math.cos(phi),
-    hv: -Math.sin(phi),
-    dist,
-  };
+  const dist = n * (2 * H.end + turnLen) + (ph < laneT ? ph * LANE_V : 2 * H.end + (ph - laneT) * TURN_V);
+  if (ph < laneT) return { lane, turning: false, lu: -dir * H.end + dir * LANE_V * ph, lv: H.lv(lane), hu: dir, hv: 0, dist, v: LANE_V };
+  const sT = (ph - laneT) * TURN_V;
+  let lo = 0,
+    hi = turn.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (turn[mid].s < sT) lo = mid;
+    else hi = mid;
+  }
+  const q = turn[hi];
+  return { lane, turning: true, lu: dir * H.end + dir * q.a, lv: H.lv(lane) - q.b, hu: dir * Math.cos(q.h), hv: -Math.sin(q.h), dist, v: TURN_V };
 }
 
 /* ───────── pivots that follow the ground ───────── */
@@ -925,10 +985,12 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   const rake = buildAxion(),
     baler = buildAxion();
   const rakeRig = new THREE.Group(),
-    balerRig = new THREE.Group();
+    balerRig = new THREE.Group(),
+    rakeImp = new THREE.Group(),
+    balerImp = new THREE.Group();
   rakeRig.add(rake.group);
   balerRig.add(baler.group);
-  scene.add(rakeRig, balerRig);
+  scene.add(rakeRig, balerRig, rakeImp, balerImp);
   let rotors: THREE.Object3D[] = [];
   let pickup: THREE.Object3D | null = null;
   let qWheels: THREE.Object3D[] = [];
@@ -1004,7 +1066,16 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
       // big square bales, four to a lane, dropped as the baler passes
       const baleTex = baleTexture();
-      bales = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.9, 1.2), new THREE.MeshStandardMaterial({ map: baleTex, roughness: 0.95, envMapIntensity: 0.3 }), LANES * 4 + 24);
+      bales = new THREE.InstancedMesh(baleGeometry(), new THREE.MeshStandardMaterial({ map: baleTex, roughness: 0.95, envMapIntensity: 0.3 }), LANES * 4 + 24 + YARD_BALES.length);
+      // the yard's bales, set back a little from the camera, in the same straw as the field's
+      YARD_BALES.forEach(([x, y, z, turn], i) => {
+        const yy = h(YARD.x, YARD.z) + 0.45 + y;
+        hw.w.set(YARD.x + x * Math.cos(YARD.r) + z * Math.sin(YARD.r), yy, YARD.z - x * Math.sin(YARD.r) + z * Math.cos(YARD.r));
+        hw.q.setFromAxisAngle(hw.up, YARD.r + turn);
+        hw.s.set(1, 1, 1);
+        hw.m.compose(hw.w, hw.q, hw.s);
+        bales!.setMatrixAt(LANES * 4 + 24 + i, hw.m);
+      });
       bales.castShadow = bales.receiveShadow = true;
       bales.frustumCulled = false;
       scene.add(bales);
@@ -1012,10 +1083,11 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       files.load("/models/hero-machines.glb", (part) => {
         const liner = part("Liner"),
           quad = part("Quadrant");
-        liner.position.x = -1.28 - 3.26 - 0.35;
-        quad.position.x = -1.28 - 4.11 - 0.25;
-        rakeRig.add(liner);
-        balerRig.add(quad);
+        // each hangs from its own hitch point (the group's origin), so it can swing behind the tractor in the turns
+        liner.position.x = -3.26 - 0.05;
+        quad.position.x = -4.11 + 0.05;
+        rakeImp.add(liner);
+        balerImp.add(quad);
         rotors = [part("Liner_RotorF"), part("Liner_RotorN")].filter(Boolean);
         pickup = part("Quadrant_Pickup") ?? null;
         qWheels = ["Quadrant_Wheel1F", "Quadrant_Wheel1N", "Quadrant_Wheel2F", "Quadrant_Wheel2N"].map((n) => part(n)).filter(Boolean);
@@ -1113,6 +1185,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
           part(name).position.set(x, h(x, z), z);
           part(name).rotation.y = turn;
         }
+        part("Bales").visible = false; // drawn with the field's bales instead
         props.add(set);
       });
 
@@ -1149,7 +1222,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   const anchors: FarmAnchor[] = [
     { id: "tractors", pos: new THREE.Vector3(-7.2, 3.6, 2.5), label: [0, 1.6] },
     { id: "irrigation", pos: new THREE.Vector3() },
-    { id: "bales", pos: new THREE.Vector3(6.2, 1.6, 3.5), label: [3.4, 0.2] },
+    { id: "bales", pos: new THREE.Vector3(YARD.x, 1.6, YARD.z), label: [2.6, 0.8] },
     { id: "seeds", pos: new THREE.Vector3(-1.6, 1.15, 9.5), label: [0, 1.6] },
     { id: "parts", pos: new THREE.Vector3(3.4, 1.2, 12.2), label: [0, 1.4] },
   ];
@@ -1196,7 +1269,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     BALE_AT = -1.28 - 4.11 - 0.25;
   const hayWork = (Hf: Hay, bm: THREE.InstancedMesh, t: number) => {
     // the baler starts one lane in (beside the pivot), the rake three lanes ahead of it; the job repeats every few minutes
-    const laneT = (2 * Hf.end) / LANE_V + (Math.PI * Hf.sp) / 2 / TURN_V;
+    const tl = bulbTurn(Hf.sp);
+    const laneT = (2 * Hf.end) / LANE_V + tl[tl.length - 1].s / TURN_V;
     const tt = (t + 26) % (laneT * (LANES - 4));
     const bp = lanePose(Hf, 1, tt),
       rp = lanePose(Hf, 4, tt);
@@ -1209,6 +1283,19 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     };
     place(balerRig, bp);
     place(rakeRig, rp);
+    // the rake and baler trail on their hitches: each points from where its tractor was a moment ago to the hitch
+    const trail = (imp: THREE.Object3D, rig: THREE.Object3D, start: number, ps: ReturnType<typeof lanePose>, len: number) => {
+      const back = lanePose(Hf, start, Math.max(0, tt - len / ps.v));
+      const c = Math.cos(rig.rotation.y),
+        sn = Math.sin(rig.rotation.y);
+      const hx = rig.position.x - c * 1.6,
+        hz = rig.position.z + sn * 1.6;
+      Hf.world(back.lu, back.lv, hw.w);
+      imp.position.set(hx, h(hx, hz), hz);
+      imp.rotation.y = Math.atan2(-(hz - hw.w.z), hx - hw.w.x);
+    };
+    trail(rakeImp, rakeRig, 4, rp, 4.6);
+    trail(balerImp, balerRig, 1, bp, 7.2);
     for (const w of rake.wheels) w.rotation.z = -rp.dist / 0.75;
     for (const w of baler.wheels) w.rotation.z = -bp.dist / 0.75;
     for (const w of qWheels) w.rotation.z = -bp.dist / 0.55;

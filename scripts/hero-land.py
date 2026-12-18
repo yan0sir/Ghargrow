@@ -427,12 +427,12 @@ span.rod((T, 0.95, 0.25), (T, 0.75, 1.85), 0.03, 0, seg=4)
 for s in (-1, 1):
     # a chunky tractor tyre with lugs, and the galvanised rim
     zc = s * 1.95
-    span.rod((T, 0.62, zc - 0.19), (T, 0.62, zc + 0.19), 0.6, 1, seg=20, caps=True)
+    span.rod((T - 0.19, 0.62, zc), (T + 0.19, 0.62, zc), 0.6, 1, seg=20, caps=True)
     for k in range(16):
         a = k / 16 * 2 * math.pi
-        cx_, cy_ = T + math.cos(a) * 0.6, 0.62 + math.sin(a) * 0.6
-        span.box((cx_, cy_, zc - 0.08 * (1 if k % 2 else -1)), (0.12, 0.07, 0.2), 0, 1)
-    span.rod((T, 0.62, zc - 0.21 * s), (T, 0.62, zc + 0.21 * s), 0.36, 0, seg=12, caps=True)
+        cz_, cy_ = zc + math.cos(a) * 0.6, 0.62 + math.sin(a) * 0.6
+        span.box((T - 0.08 * (1 if k % 2 else -1), cy_, cz_), (0.2, 0.07, 0.12), 0, 1)
+    span.rod((T - 0.21, 0.62, zc), (T + 0.21, 0.62, zc), 0.36, 0, seg=12, caps=True)
 span.done()
 
 centre = B("PivotCentre", [M_GALV, M_CONC, M_MOTOR])
