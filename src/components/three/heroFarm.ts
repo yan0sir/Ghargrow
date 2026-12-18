@@ -178,9 +178,9 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
         {
         vec2 p = vWp.xz;
         float nA = vnoise(p * 0.004) * 0.6 + vnoise(p * 0.021) * 0.3 + vnoise(p * 0.13) * 0.1;
-        // sand and gravel between the circles
-        vec3 col = mix(vec3(0.80, 0.68, 0.50), vec3(0.69, 0.55, 0.39), nA);
-        col = mix(col, vec3(0.60, 0.51, 0.39), smoothstep(0.62, 0.9, vnoise(p * 0.05)) * 0.4);
+        // grassland between the circles, out to the hills
+        vec3 col = mix(vec3(0.34, 0.47, 0.17), vec3(0.47, 0.56, 0.24), nA);
+        col = mix(col, vec3(0.28, 0.40, 0.14), smoothstep(0.62, 0.9, vnoise(p * 0.05)) * 0.45);
         // the grassy paddock round the yard where the camera lands
         float pd = length(p - vec2(-5.0, 18.0)) + (vnoise(p * 0.05) - 0.5) * 34.0;
         vec3 grass = mix(vec3(0.30, 0.42, 0.15), vec3(0.42, 0.50, 0.22), vnoise(p * 0.07));
@@ -1025,7 +1025,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
       const land = gltf.scene;
       look(land);
-      // scenery stands where Blender put it; the trees, palms and scrub are instanced from their prototypes
+      // scenery stands where Blender put it
       const scenery = land.getObjectByName("Scenery");
       if (scenery) {
         scenery.traverse((x) => {
@@ -1034,37 +1034,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         });
         scene.add(scenery);
       }
-      const plant = (proto: string, list: [number, number, number, number, number][], variant: number, shadows: boolean) => {
-        const src = land.getObjectByName(proto);
-        if (!src) return;
-        const spots = list.filter((p) => p[4] === variant);
-        const mt = new THREE.Matrix4(),
-          q = new THREE.Quaternion(),
-          s = new THREE.Vector3(),
-          p = new THREE.Vector3(),
-          up = new THREE.Vector3(0, 1, 0);
-        src.traverse((x) => {
-          const mesh = x as THREE.Mesh;
-          if (!mesh.isMesh) return;
-          const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, spots.length);
-          spots.forEach(([x, z, sc, rot], i) => {
-            p.set(x, h(x, z), z);
-            q.setFromAxisAngle(up, rot);
-            s.setScalar(sc);
-            mt.compose(p, q, s);
-            inst.setMatrixAt(i, mt);
-          });
-          inst.castShadow = shadows;
-          inst.receiveShadow = true;
-          inst.computeBoundingSphere();
-          scene.add(inst);
-        });
-      };
-      for (let v = 0; v < 3; v++) {
-        plant(`Euc${v}`, layout.place.euc, v, true);
-        plant(`Palm${v}`, layout.place.palm, v, true);
-        plant(`Scrub${v}`, layout.place.scrub, v, false);
-      }
+      // open grassland: no trees, palms or scrub (the layout still lists where they could stand)
 
       // the pivots: one per circle, as many spans as fit, walking round on the ground
       const spanProto = land.getObjectByName("PivotSpan")!;
