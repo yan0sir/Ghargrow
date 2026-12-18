@@ -15,18 +15,28 @@ def sm(a, b, x):
 
 # pivot fields: x, z, radius, crop (0 alfalfa, 1 wheat, 2 young crop, 3 stubble)
 FIELDS = [
-    (-300, -60, 280, 0),
-    (330, -150, 220, 1),
-    (40, -660, 250, 2),
-    (-420, -560, 230, 3),
-    (470, -620, 200, 0),
-    (-120, -1080, 300, 1),
+    (225, -25, 190, 0),
+    (600, -250, 190, 1),
+    (20, -680, 230, 2),
+    (-440, -560, 230, 3),
+    (450, -680, 190, 0),
+    (-160, -1120, 240, 1),
     (390, -1150, 260, 2),
     (-650, -170, 200, 1),
-    (-760, -900, 240, 0),
-    (760, -260, 220, 3),
+    (-780, -920, 240, 0),
+    (700, 150, 200, 3),
 ]
-ROAD = [(4, 120), (14, 0), (85, -330), (170, -430), (260, -900), (300, -1400)]
+ROAD = [(4, 120), (-50, 45), (-135, 0), (-140, -140), (-20, -260), (85, -330), (170, -430), (260, -900), (300, -1400)]
+# the hay field in front of the camera: an oriented rectangle (centre, angle, half sizes); cut, raked into windrows, baled
+HAY = {"c": (-20, -81), "a": -1.4208, "h": (72, 50)}
+HU = (math.cos(HAY["a"]), math.sin(HAY["a"]))
+HV = (-HU[1], HU[0])
+def hay_local(x, z):
+    dx, dz = x - HAY["c"][0], z - HAY["c"][1]
+    return dx * HU[0] + dz * HU[1], dx * HV[0] + dz * HV[1]
+def in_hay(x, z, pad=0):
+    lu, lv = hay_local(x, z)
+    return abs(lu) < HAY["h"][0] + pad and abs(lv) < HAY["h"][1] + pad
 COMPOUND = (85, -345)
 
 def seg_dist(px, pz, a, b):
@@ -39,7 +49,7 @@ def road_d(x, z):
     return min(seg_dist(x, z, ROAD[i], ROAD[i + 1]) for i in range(len(ROAD) - 1))
 
 def in_field(x, z, pad=0):
-    return any(math.hypot(x - fx, z - fz) < R + pad for fx, fz, R, _ in FIELDS)
+    return in_hay(x, z, pad) or any(math.hypot(x - fx, z - fz) < R + pad for fx, fz, R, _ in FIELDS)
 
 def H0(x, z):
     r = math.hypot(x, z + 250)
@@ -52,6 +62,7 @@ def H0(x, z):
     return h
 
 CENTRE_H = [H0(fx, fz) for fx, fz, _, _ in FIELDS]
+HAY_H = H0(*HAY["c"])
 
 def H(x, z):
     h = H0(x, z)
@@ -60,6 +71,12 @@ def H(x, z):
         w = 1 - sm(R - 20, R + 80, math.hypot(x - fx, z - fz))
         if w > 0:
             h = h + (ch + 0.25 * (h - ch) - h) * w
+    # the hay field is worked flat-ish too
+    lu, lv = hay_local(x, z)
+    e = max(abs(lu) - HAY["h"][0], abs(lv) - HAY["h"][1], 0)
+    w = 1 - sm(0, 40, e)
+    if w > 0:
+        h = h + (HAY_H + 0.3 * (h - HAY_H) - h) * w
     return h
 
 # ── heightmap ──
@@ -76,6 +93,7 @@ json.dump({
     "fields": [list(f) for f in FIELDS],
     "road": [list(p) for p in ROAD],
     "compound": list(COMPOUND),
+    "hay": HAY,
     "height": {"n": N, "x0": X0, "z0": Z0, "size": SIZE, "offset": OFF, "scale": SCALE},
 }, open(OUT_JSON, "w"), indent=1)
 
@@ -156,7 +174,7 @@ class B:
             q = (k + 1) % 4
             self.face([lo[k], lo[q], hi[q], hi[k]], mi, c)
 
-    def blob(self, cen, rad, mi=0, c=(1, 1, 1), sub=1, rough=0.35):
+    def blob(self, cen, rad, mi=0, c=(1, 1, 1), sub=1, rough=0.35, ao=None):
         M = Matrix.Translation((cen[0], -cen[2], cen[1])) @ Matrix.Diagonal((rad[0], rad[2], rad[1], 1))
         res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub, radius=1.0, matrix=M)
         vs = res["verts"]
@@ -170,7 +188,11 @@ class B:
             f.material_index = mi
             k = 0.85 + 0.3 * random.random()
             for l in f.loops:
-                l[self.col] = (c[0] * k, c[1] * k, c[2] * k, 1)
+                kk = k
+                if ao:
+                    y = l.vert.co.z
+                    kk *= 0.45 + 0.75 * sm(ao[0], ao[1], y) + 0.15 * max(0.0, (l.vert.co.z - cen[1]) / max(rad[1], 0.01))
+                l[self.col] = (c[0] * kk, c[1] * kk, c[2] * kk, 1)
 
     def done(self, parent=None):
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
@@ -196,6 +218,9 @@ M_CONC = mat("H_concrete", srgb("a39d92"), rough=0.95)
 M_GALV = mat("H_galv", srgb("b9c0c5"), metal=0.75, rough=0.42)
 M_TYRE = mat("H_tyre", srgb("262624"), rough=0.9)
 M_MOTOR = mat("H_motor", srgb("c9c4b4"), rough=0.6)
+M_DROP = mat("H_drop", srgb("d4572a"), rough=0.6)
+M_BLACK = mat("H_black", srgb("1d1e1f"), rough=0.7)
+M_SIGN = mat("H_sign", srgb("c8262a"), rough=0.5)
 
 scen = bpy.data.objects.new("Scenery", None)
 bpy.context.scene.collection.objects.link(scen)
@@ -208,10 +233,12 @@ def eucalyptus_proto(name, h):
     lean = Vector((random.uniform(-0.6, 0.6), 0, random.uniform(-0.6, 0.6)))
     top = Vector((0, h * 0.62, 0)) + lean
     t.rod((0, -0.3, 0), top, 0.32, 0, (1, 1, 1), seg=6, r2=0.16)
-    for k in range(6):
-        cy = h * (0.55 + 0.085 * k)
-        rr = (3.5 - k * 0.38) * (0.8 + random.random() * 0.4)
-        t.blob((top.x + random.uniform(-1.8, 1.8), cy, top.z + random.uniform(-1.8, 1.8)), (rr, rr * 0.85, rr), 1, (1, 1, 1), sub=2, rough=0.42)
+    for k in range(11):
+        u = k / 10
+        cy = h * (0.5 + 0.42 * u)
+        rr = (3.0 - u * 1.5) * (0.75 + random.random() * 0.45)
+        spread = 2.6 * (1 - 0.6 * u)
+        t.blob((top.x + random.uniform(-spread, spread), cy, top.z + random.uniform(-spread, spread)), (rr, rr * 0.8, rr), 1, (1, 1, 1), sub=2, rough=0.5, ao=(h * 0.45, h))
     return t.done()
 
 def palm_proto(name, h):
@@ -263,11 +290,17 @@ def palm(x, z):
 def ok_spot(x, z, pad=12):
     return not in_field(x, z, pad) and road_d(x, z) > 10 and math.hypot(x - COMPOUND[0], z - COMPOUND[1]) > 70
 
-for i in range(34):
-    t = i / 33
-    x = 14 + (85 - 14) * t + 16; z = 0 + (-330 - 0) * t
-    if z < -60:
-        eucalyptus(x + random.uniform(-1, 1), z + random.uniform(-2, 2))
+for k in range(52):
+    lv = -HAY["h"][1] - 10 + k * (2 * HAY["h"][1] + 20) / 51
+    lu = HAY["h"][0] + 14 + random.uniform(0, 4)
+    x = HAY["c"][0] + lu * HU[0] + lv * HV[0]
+    z = HAY["c"][1] + lu * HU[1] + lv * HV[1]
+    if road_d(x, z) > 7 and not in_field(x, z, 4):
+        eucalyptus(x + random.uniform(-1.5, 1.5), z + random.uniform(-1.5, 1.5))
+for i in range(40):
+    t = i / 39
+    x = -140 + (-20 + 140) * t + 14; z = -140 + (-260 + 140) * t
+    eucalyptus(x + random.uniform(-1, 1), z + random.uniform(-2, 2))
 for x in range(-1150, 1150, 11):
     for zz in (-880, -1460):
         z = zz + random.uniform(-3, 3) + 25 * math.sin(x / 300)
@@ -351,7 +384,7 @@ bld.done(scen)
 L = 46.4
 PY = 3.9
 DROPS = [2.1 + i * 2.96 for i in range(15)]
-span = B("PivotSpan", [M_GALV, M_TYRE, M_MOTOR])
+span = B("PivotSpan", [M_GALV, M_TYRE, M_MOTOR, M_DROP, M_BLACK])
 def pipe_y(x):
     return PY + 0.55 * math.sin(math.pi * x / L)
 xs = [L * i / 12 for i in range(13)]
@@ -370,9 +403,17 @@ for s in (-1, 1):
 for x in xs[1:-1]:
     span.rod(chord(x, -1), chord(x, 1), 0.016, 0, seg=3)
 # drops with sprinkler heads at 1.5 m
+def drop(b, x, top):
+    # gooseneck over the pipe, the orange hose, a black weight, the spinner head at 1.5 m
+    g = [(x - 0.16, top, 0), (x - 0.14, top + 0.2, 0), (x, top + 0.27, 0), (x + 0.14, top + 0.2, 0), (x + 0.16, top + 0.02, 0)]
+    for a, c in zip(g, g[1:]):
+        b.rod(a, c, 0.022, 0, seg=5)
+    b.rod((x + 0.16, top, 0), (x + 0.16, 2.0, 0), 0.018, 3, seg=5)
+    b.rod((x + 0.16, 2.0, 0), (x + 0.16, 1.68, 0), 0.032, 4, seg=6, caps=True)
+    b.rod((x + 0.16, 1.68, 0), (x + 0.16, 1.58, 0), 0.02, 0, seg=5)
+    b.rod((x + 0.16, 1.58, 0), (x + 0.16, 1.5, 0), 0.075, 4, seg=8, r2=0.05, caps=True)
 for x in DROPS:
-    span.rod((x, pipe_y(x), 0), (x, 1.55, 0), 0.012, 0, seg=3)
-    span.rod((x, 1.55, 0), (x, 1.45, 0), 0.09, 2, seg=6, caps=True)
+    drop(span, x, pipe_y(x) + 0.06)
 # tower: A-frame legs to a base beam across the wheel track
 T = L
 for s in (-1, 1):
@@ -384,7 +425,14 @@ span.box((T, 0.95, 0), (0.45, 0.35, 0.5), 0, 2)  # gear motor
 span.rod((T, 0.95, -0.25), (T, 0.75, -1.85), 0.03, 0, seg=4)
 span.rod((T, 0.95, 0.25), (T, 0.75, 1.85), 0.03, 0, seg=4)
 for s in (-1, 1):
-    span.rod((T - 0.22, 0.62, s * 1.95), (T + 0.22, 0.62, s * 1.95), 0.6, 1, seg=16, caps=True)
+    # a chunky tractor tyre with lugs, and the galvanised rim
+    zc = s * 1.95
+    span.rod((T, 0.62, zc - 0.19), (T, 0.62, zc + 0.19), 0.6, 1, seg=20, caps=True)
+    for k in range(16):
+        a = k / 16 * 2 * math.pi
+        cx_, cy_ = T + math.cos(a) * 0.6, 0.62 + math.sin(a) * 0.6
+        span.box((cx_, cy_, zc - 0.08 * (1 if k % 2 else -1)), (0.12, 0.07, 0.2), 0, 1)
+    span.rod((T, 0.62, zc - 0.21 * s), (T, 0.62, zc + 0.21 * s), 0.36, 0, seg=12, caps=True)
 span.done()
 
 centre = B("PivotCentre", [M_GALV, M_CONC, M_MOTOR])
@@ -396,15 +444,24 @@ centre.rod((0, PY + 0.4, 0), (0.9, PY, 0), 0.1, 0, seg=8)
 centre.box((1.6, 1.4, -1.6), (0.9, 1.4, 0.45), 0.5, 2)
 centre.done()
 
-over = B("PivotOverhang", [M_GALV])
+over = B("PivotOverhang", [M_GALV, M_DROP, M_BLACK, M_TYRE, M_SIGN])
 OL = 14.0
 for a, b in zip([OL * i / 6 for i in range(7)], [OL * i / 6 for i in range(1, 7)]):
     over.rod((a, PY - a * 0.03, 0), (b, PY - b * 0.03, 0), 0.06, 0, seg=8)
 over.rod((0, PY + 1.6, 0), (OL, PY - OL * 0.03, 0), 0.012, 0, seg=3)
 over.rod((0, PY, 0), (0, PY + 1.6, 0), 0.04, 0, seg=4)
 for x in (3, 6, 9, 12):
-    over.rod((x, PY - x * 0.03, 0), (x, 1.55, 0), 0.012, 0, seg=3)
+    drop(over, x, PY - x * 0.03 + 0.04)
+# the end gun, pointing out and up
+ex = OL + 0.2
+over.rod((OL, PY - OL * 0.03, 0), (ex, PY + 0.25, 0), 0.05, 0, seg=6)
+over.rod((ex, PY + 0.25, 0), (ex + 0.65, PY + 0.62, 0), 0.04, 0, seg=6, r2=0.022)
 over.done()
+# the last tower carries the brand plate (a plain red sign, like on the real machines)
+sign = B("PivotSign", [M_SIGN, M_GALV])
+sign.box((0, PY + 1.05, 0), (0.06, 0.42, 1.15), 0, 0)
+sign.rod((0, PY + 0.1, 0), (0, PY + 0.85, 0), 0.03, 1, seg=4)
+sign.done()
 
 bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format="GLB", export_apply=True, export_vertex_color="ACTIVE", export_yup=True)
 print("DONE", len(buf))

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { buildAxion, buildCombine, buildTractorCart, sprayMaterial } from "@/components/farm/models";
+import { buildAxion, buildCombine, buildTractorCart } from "@/components/farm/models";
 import { models } from "./glb";
 
 /*
@@ -10,13 +10,15 @@ import { models } from "./glb";
  * windbreak trees, scrub, the farm compound (sheds, grain silos, a water tower) and a low-poly centre-pivot kit
  * (hero-land.glb). Here it comes alive: wind runs through the grass and the crops, clouds drift and their shadows
  * slide over the fields, flocks of birds wheel overhead, the pivots walk round their circles spraying, a combine
- * harvests the wheat with its grain cart alongside, and a tractor and trailer drive the farm road.
+ * harvests the wheat with its grain cart alongside, and a tractor and trailer drive the farm road. In the hay field in
+ * front, one tractor rakes the mown hay into windrows with a Liner while another bales them with a Quadrant, dropping
+ * big square bales as it goes (the rake and baler are light copies made by scripts/hero-machines.py).
  * Units are metres; three.js axes (x right, y up, z toward the camera).
  */
 
-/** horizon haze and zenith */
-const SKY = 0xcfe1ef;
-const ZENITH = 0x4f93d6;
+/** horizon haze and zenith: a clear summer afternoon */
+const SKY = 0xdde4e4;
+const ZENITH = 0x4b8fd2;
 
 export type FarmAnchor = { id: string; pos: THREE.Vector3; label?: [number, number] };
 
@@ -26,6 +28,7 @@ type Layout = {
   compound: [number, number];
   height: { n: number; x0: number; z0: number; size: number; offset: number; scale: number };
   place: Record<"euc" | "palm" | "scrub", [number, number, number, number, number][]>;
+  hay: { c: [number, number]; a: number; h: [number, number] };
 };
 
 /** colours for the Blender materials (the vertex colours only vary them) */
@@ -42,10 +45,17 @@ const LOOK: Record<string, { c: number; m?: number; r?: number }> = {
   H_galv: { c: 0xbfc6cb, m: 0.7, r: 0.4 },
   H_tyre: { c: 0x262624, r: 0.9 },
   H_motor: { c: 0xc9c4b4, r: 0.6 },
+  H_drop: { c: 0xd4572a, r: 0.6 },
+  H_black: { c: 0x1d1e1f, r: 0.7 },
+  H_sign: { c: 0xc8262a, r: 0.5 },
 };
 
 const SPAN = 46.4;
-const DROPS = Array.from({ length: 15 }, (_, i) => 2.1 + i * 2.96);
+/** where the sprinkler heads hang along a span (the hose drops 0.16 m past its gooseneck) */
+const DROPS = Array.from({ length: 15 }, (_, i) => 2.26 + i * 2.96);
+const OVERHANG = 14;
+/** the hay field's lanes: one windrow per rake width */
+const LANES = 13;
 /** wind: one direction for the grass, the crops and the trees */
 const WIND = new THREE.Vector2(0.9, 0.42).normalize();
 
@@ -84,6 +94,26 @@ function sway(mat: THREE.Material, amount: number, from: number) {
   mat.customProgramCacheKey = () => `sway${amount}${from}`;
 }
 
+/** breaks a smooth crown into lit and shaded leaf clumps (world-space noise, so instanced trees all differ) */
+function leafy(mat: THREE.Material) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev.call(mat, sh, r);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLw;")
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n#ifdef USE_INSTANCING\nvLw = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvLw = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec3 vLw;\n${NOISE}`)
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        float lf = vnoise(vLw.xy * 1.9 + vLw.z * 0.7) * 0.55 + vnoise(vLw.zy * 4.3 + vLw.x) * 0.45;
+        diffuseColor.rgb *= 0.55 + 0.75 * smoothstep(0.25, 0.8, lf);`,
+      );
+  };
+  mat.customProgramCacheKey = () => "leafy";
+}
+
 /* ───────── ground ───────── */
 function groundGeometry(cx: number, cz: number, h: (x: number, z: number) => number) {
   const RINGS = 180,
@@ -111,7 +141,7 @@ function groundGeometry(cx: number, cz: number, h: (x: number, z: number) => num
   return geo;
 }
 
-function groundMaterial(L: Layout, cut: { value: number }) {
+function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.Vector4 }, arm: { value: number }) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.25 });
   const fields = L.fields.map(([x, z, r, t]) => new THREE.Vector4(x, z, r, t));
   const road = L.road.slice(0, -1).map((p, i) => new THREE.Vector4(p[0], p[1], L.road[i + 1][0], L.road[i + 1][1]));
@@ -122,6 +152,10 @@ function groundMaterial(L: Layout, cut: { value: number }) {
       uTime: time,
       uDrift: drift,
       uCut: cut,
+      uHay: { value: new THREE.Vector4(L.hay.c[0], L.hay.c[1], L.hay.a, 0) },
+      uHayH: { value: new THREE.Vector2(L.hay.h[0], L.hay.h[1]) },
+      uHayS: hayS,
+      uArm: arm,
     });
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWp;")
@@ -134,6 +168,7 @@ function groundMaterial(L: Layout, cut: { value: number }) {
         uniform vec4 uF[${fields.length}];
         uniform vec4 uRoad[${road.length}];
         uniform float uTime; uniform vec2 uDrift; uniform float uCut;
+        uniform vec4 uHay; uniform vec2 uHayH; uniform vec4 uHayS; uniform float uArm;
         ${NOISE}
         float segd(vec2 p, vec4 s){ vec2 a = s.xy, b = s.zw, pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }`,
       )
@@ -159,7 +194,12 @@ function groundMaterial(L: Layout, cut: { value: number }) {
           float v = vnoise(p * 0.03 + f.xy);
           bool cutRing = (i == 1 && d > uCut);
           vec3 c;
-          if (f.w < 0.5) c = mix(vec3(0.24, 0.40, 0.12), vec3(0.34, 0.49, 0.17), v);
+          if (f.w < 0.5) {
+            // a leafy crop in rings 0.76 m apart, the rows fading out where they get finer than a pixel
+            c = mix(vec3(0.16, 0.30, 0.08), vec3(0.27, 0.43, 0.13), v);
+            float fw = fwidth(d) * 8.27;
+            c *= 1.0 - 0.3 * (0.5 + 0.5 * cos(d * 8.27)) * (1.0 - smoothstep(0.4, 1.6, fw));
+          }
           else if (f.w < 1.5) c = mix(vec3(0.80, 0.64, 0.30), vec3(0.88, 0.74, 0.42), v);
           else if (f.w < 2.5) c = mix(vec3(0.38, 0.52, 0.18), vec3(0.62, 0.50, 0.34), 0.3 + 0.3 * sin(d * 7.85));
           else c = mix(vec3(0.72, 0.60, 0.42), vec3(0.62, 0.50, 0.34), 0.5 + 0.5 * sin(d * 6.0));
@@ -174,7 +214,37 @@ function groundMaterial(L: Layout, cut: { value: number }) {
           float m = mod(d, ${SPAN.toFixed(1)});
           c = mix(c, vec3(0.62, 0.50, 0.37), (1.0 - smoothstep(0.5, 1.3, min(m, ${SPAN.toFixed(1)} - m))) * step(20.0, d) * 0.85);
           c = mix(vec3(0.66, 0.57, 0.44), c, smoothstep(6.0, 9.0, d));
+          // the hero pivot leaves a dark wet wake behind its arm
+          if (i == 0) {
+            float th = atan(-(p.y - f.y), p.x - f.x);
+            float dth = mod(uArm - th, 6.2831853);
+            c *= 1.0 - 0.3 * exp(-dth * 7.0) * smoothstep(8.0, 20.0, d);
+          }
           col = mix(col, c, inF);
+        }
+        // the hay field: cut stubble in mower stripes; the swath still lying flat where the rake hasn't been yet
+        {
+          vec2 hd = p - uHay.xy;
+          vec2 U = vec2(cos(uHay.z), sin(uHay.z)), V = vec2(-U.y, U.x);
+          float lu = dot(hd, U), lv = dot(hd, V);
+          float e = max(abs(lu) - uHayH.x, abs(lv) - uHayH.y);
+          float inH = 1.0 - smoothstep(-1.5, 1.5, e + (vnoise(p * 0.2) - 0.5) * 2.0);
+          if (inH > 0.0) {
+            float sp = 2.0 * uHayH.y / ${LANES}.0;
+            float li = floor((uHayH.y - lv) / sp);
+            float dirL = mod(li, 2.0) < 0.5 ? 1.0 : -1.0;
+            float nS = vnoise(vec2(lu * 0.07, lv * 2.5));
+            vec3 c = mix(vec3(0.90, 0.79, 0.52), vec3(0.80, 0.67, 0.41), nS);
+            c *= 0.94 + 0.06 * step(0.5, fract((uHayH.y - lv) / (sp * 0.5)));
+            c *= 0.88 + 0.12 * vnoise(vec2(lu * 0.5, lv * 16.0));
+            c = mix(c, vec3(0.66, 0.64, 0.38), smoothstep(0.66, 0.88, vnoise(p * 0.035)) * 0.25);
+            bool sw = li > uHayS.x + 0.5 || (abs(li - uHayS.x) < 0.5 && uHayS.z < 0.5 && (lu - uHayS.y) * dirL > 0.0);
+            if (sw && abs(lu) < uHayH.x - 4.0) {
+              float clump = vnoise(vec2(lu * 0.45, lv * 2.4)) * 0.6 + vnoise(p * 1.7) * 0.4;
+              c = mix(vec3(0.70, 0.61, 0.33), vec3(0.83, 0.72, 0.44), clump);
+            }
+            col = mix(col, c, inH);
+          }
         }
         // the farm road, with tyre ruts
         float rd = 1e5;
@@ -195,7 +265,7 @@ function groundMaterial(L: Layout, cut: { value: number }) {
 }
 
 /* ───────── grass and alfalfa, bending in the wind ───────── */
-function buildBlades(L: Layout, h: (x: number, z: number) => number, n: number) {
+function buildBlades(L: Layout, h: (x: number, z: number) => number, n: number, inHay: (x: number, z: number, pad: number) => boolean) {
   const blade = new THREE.BufferGeometry();
   const Lp = [-0.02, 0, 0],
     Rp = [0.02, 0, 0],
@@ -225,7 +295,6 @@ function buildBlades(L: Layout, h: (x: number, z: number) => number, n: number) 
     );
   };
   const mesh = new THREE.InstancedMesh(blade, mat, n);
-  const [fx, fz, fr] = L.fields[0];
   const m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
     s = new THREE.Vector3(),
@@ -233,25 +302,19 @@ function buildBlades(L: Layout, h: (x: number, z: number) => number, n: number) 
     col = new THREE.Color(),
     e = new THREE.Euler();
   let k = 0;
-  for (let tries = 0; tries < n * 4 && k < n; tries++) {
-    const r = 0.6 + 150 * Math.pow(Math.random(), 1.7);
+  for (let tries = 0; tries < n * 6 && k < n; tries++) {
+    const r = 0.6 + 90 * Math.pow(Math.random(), 1.7);
     const a = Math.random() * Math.PI * 2;
     const x = -2 + Math.cos(a) * r,
       z = 20 + Math.sin(a) * r;
-    const crop = Math.hypot(x - fx, z - fz) < fr - 1;
     const paddock = Math.hypot(x + 5, z - 18) < 64 + (Math.random() - 0.5) * 22;
-    if (!crop && !paddock) continue;
+    if (!paddock || inHay(x, z, 1) || L.fields.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr + 1)) continue;
     p.set(x, h(x, z), z);
     e.set((Math.random() - 0.5) * 0.35, Math.random() * Math.PI, (Math.random() - 0.5) * 0.35);
     q.setFromEuler(e);
     const far = Math.max(0, r - 25) / 60;
-    if (crop) {
-      s.set(1.6 + far, 0.35 + Math.random() * 0.25, 1.6 + far);
-      col.setHSL(0.24 + Math.random() * 0.04, 0.5 + Math.random() * 0.15, 0.26 + Math.random() * 0.08);
-    } else {
-      s.set(1 + far, 0.1 + Math.random() * 0.2, 1 + far);
-      col.setHSL(0.2 + Math.random() * 0.05, 0.38 + Math.random() * 0.15, 0.3 + Math.random() * 0.1);
-    }
+    s.set(1 + far, 0.1 + Math.random() * 0.2, 1 + far);
+    col.setHSL(0.2 + Math.random() * 0.05, 0.38 + Math.random() * 0.15, 0.3 + Math.random() * 0.1);
     m.compose(p, q, s);
     mesh.setMatrixAt(k, m);
     mesh.setColorAt(k, col);
@@ -397,8 +460,401 @@ function buildClouds() {
   return { group, update, dispose: () => (tex.dispose(), tones.forEach((t) => t.dispose())) };
 }
 
+/* ───────── the leafy crop under the hero pivot, in rings, nodding in the wind ───────── */
+function buildCrop(L: Layout, h: (x: number, z: number) => number, n: number, from: THREE.Vector2) {
+  const pos: number[] = [],
+    col: number[] = [],
+    fl: number[] = [];
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2 + Math.random() * 0.5;
+    const len = 0.2 + Math.random() * 0.12,
+      w = 0.1 + Math.random() * 0.05,
+      y0 = 0.14 + Math.random() * 0.26,
+      up = 0.15 + Math.random() * 0.55;
+    const dx = Math.cos(a),
+      dz = Math.sin(a);
+    const b = [dx * 0.03, y0, dz * 0.03];
+    const tip = [b[0] + dx * len * Math.cos(up), y0 + len * Math.sin(up), b[2] + dz * len * Math.cos(up)];
+    const mid = [(b[0] + tip[0]) / 2, (b[1] + tip[1]) / 2 + 0.02, (b[2] + tip[2]) / 2];
+    const sx = -dz * w * 0.5,
+      sz = dx * w * 0.5;
+    const l = [mid[0] + sx, mid[1], mid[2] + sz],
+      r = [mid[0] - sx, mid[1], mid[2] - sz];
+    pos.push(...b, ...l, ...tip, ...b, ...tip, ...r);
+    const c0 = 0.55,
+      c1 = 0.95,
+      c2 = 1.15;
+    col.push(c0, c0, c0, c1, c1, c1, c2, c2, c2, c0, c0, c0, c2, c2, c2, c1, c1, c1);
+    fl.push(0, 0.5, 1, 0, 1, 0.5);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute("aFl", new THREE.Float32BufferAttribute(fl, 1));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(Array(pos.length / 3).fill([0, 1, 0]).flat(), 3));
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = time;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime; attribute float aFl;").replace(
+      "#include <project_vertex>",
+      `vec4 wp = instanceMatrix * vec4(transformed, 1.0);
+      vec3 rt = instanceMatrix[3].xyz;
+      float gust = 0.5 + 0.5 * sin(dot(rt.xz, vec2(${(WIND.x * 0.09).toFixed(4)}, ${(-WIND.y * 0.09).toFixed(4)})) - uTime * 1.7);
+      float nod = (0.03 + 0.07 * gust * gust) * aFl + 0.025 * aFl * sin(uTime * 4.1 + rt.x * 3.1 + rt.z * 2.3);
+      wp.xz += vec2(${WIND.x.toFixed(3)}, ${(-WIND.y).toFixed(3)}) * nod;
+      wp.y -= nod * 0.3;
+      vec4 mvPosition = modelViewMatrix * wp;
+      gl_Position = projectionMatrix * mvPosition;`,
+    );
+  };
+  const mesh = new THREE.InstancedMesh(geo, mat, n);
+  const [fx, fz, fr] = L.fields[0];
+  const m = new THREE.Matrix4(),
+    q = new THREE.Quaternion(),
+    s = new THREE.Vector3(),
+    p = new THREE.Vector3(),
+    c = new THREE.Color(),
+    up = new THREE.Vector3(0, 1, 0);
+  let k = 0;
+  for (let tries = 0; tries < n * 8 && k < n; tries++) {
+    // spread out from the camera's opening spot, thinning with distance
+    const dist = 2 + 150 * Math.pow(Math.random(), 1.7);
+    const bearing = -0.9 + Math.random() * 2.3;
+    let x = from.x + Math.sin(bearing) * dist,
+      z = from.y - Math.cos(bearing) * dist;
+    const d = Math.hypot(x - fx, z - fz);
+    if (d > fr - 1.5 || d < 10) continue;
+    // onto the nearest row ring
+    const rr = Math.round(d / 0.76) * 0.76 + (Math.random() - 0.5) * 0.06;
+    x = fx + ((x - fx) / d) * rr;
+    z = fz + ((z - fz) / d) * rr;
+    p.set(x, h(x, z), z);
+    q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
+    const far = Math.max(0, dist - 30) / 45;
+    s.set(1.05 + far * 0.7, 0.9 + Math.random() * 0.35 + far * 0.2, 1.05 + far * 0.7);
+    m.compose(p, q, s);
+    mesh.setMatrixAt(k, m);
+    c.setHSL(0.25 + Math.random() * 0.04, 0.55 + Math.random() * 0.15, 0.2 + Math.random() * 0.07);
+    mesh.setColorAt(k, c);
+    k++;
+  }
+  mesh.count = k;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/* ───────── the hay field: windrows, the straw sticking out of them, and the bales ───────── */
+type Hay = ReturnType<typeof hayFrame>;
+function hayFrame(L: Layout) {
+  const [cx, cz] = L.hay.c;
+  const U = new THREE.Vector2(Math.cos(L.hay.a), Math.sin(L.hay.a));
+  const V = new THREE.Vector2(-U.y, U.x);
+  const [h0, h1] = L.hay.h;
+  const sp = (2 * h1) / LANES;
+  const end = h0 - 6;
+  return {
+    U,
+    V,
+    sp,
+    end,
+    /** lane i: 0 nearest the camera; its centre line and its working direction (+1 along U, -1 back) */
+    lv: (i: number) => h1 - sp * (i + 0.5),
+    dir: (i: number) => (i % 2 ? -1 : 1),
+    world: (lu: number, lv: number, out: THREE.Vector3) => out.set(cx + lu * U.x + lv * V.x, 0, cz + lu * U.y + lv * V.y),
+    inHay: (x: number, z: number, pad: number) => {
+      const dx = x - cx,
+        dz = z - cz;
+      return Math.abs(dx * U.x + dz * U.y) < h0 + pad && Math.abs(dx * V.x + dz * V.y) < h1 + pad;
+    },
+  };
+}
+/** a windrow's own wander and height, the same for its mesh and for the loose straw */
+const wob = (i: number, lu: number) => 0.22 * Math.sin(lu * 0.11 + i * 1.7) + 0.1 * Math.sin(lu * 0.37 + i * 4.1);
+const ridge = (i: number, lu: number) => 0.36 + 0.06 * Math.sin(lu * 0.23 + i * 2.3) + 0.04 * Math.sin(lu * 0.9 + i);
+const RW = 0.7;
+
+function buildWindrows(H: Hay, h: (x: number, z: number) => number, range: { value: THREE.Vector2[] }, small: boolean) {
+  const STEP = 0.5,
+    ACROSS = 9;
+  const pos: number[] = [],
+    col: number[] = [],
+    lane: number[] = [],
+    luA: number[] = [],
+    sA: number[] = [],
+    idx: number[] = [];
+  const w = new THREE.Vector3();
+  for (let i = 0; i < LANES; i++) {
+    const n = Math.round((2 * H.end) / STEP);
+    const base = pos.length / 3;
+    for (let a = 0; a <= n; a++) {
+      const lu = -H.end + a * STEP;
+      const wb = wob(i, lu),
+        rg = ridge(i, lu);
+      for (let b = 0; b < ACROSS; b++) {
+        const s = (b / (ACROSS - 1)) * 2 - 1;
+        const lump = 1 + 0.18 * Math.sin(lu * 2.3 + b * 1.9 + i) * Math.sin(lu * 0.7 + b);
+        const y = rg * Math.pow(Math.max(0, 1 - s * s), 0.65) * lump;
+        H.world(lu, H.lv(i) + wb + s * RW * (1 + 0.15 * Math.sin(lu * 0.5 + i)), w);
+        pos.push(w.x, h(w.x, w.z) + y - 0.03, w.z);
+        const k = 0.82 + 0.22 * Math.random();
+        col.push(0.86 * k, 0.76 * k, 0.5 * k);
+        lane.push(i);
+        luA.push(lu);
+        sA.push(s);
+      }
+    }
+    for (let a = 0; a < n; a++)
+      for (let b = 0; b < ACROSS - 1; b++) {
+        const p0 = base + a * ACROSS + b,
+          p1 = p0 + ACROSS;
+        idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1);
+      }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute("aLane", new THREE.Float32BufferAttribute(lane, 1));
+  geo.setAttribute("aLu", new THREE.Float32BufferAttribute(luA, 1));
+  geo.setAttribute("aS", new THREE.Float32BufferAttribute(sA, 1));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: 0.3 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uRange = range;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", `#include <common>\nuniform vec2 uRange[${LANES}]; attribute float aLane; attribute float aLu; attribute float aS; varying vec2 vHay;`)
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vec2 rg = uRange[int(aLane + 0.5)];
+        float taper = smoothstep(rg.x, rg.x + 1.2, aLu) * (1.0 - smoothstep(rg.y - 1.2, rg.y, aLu));
+        transformed.y -= (1.0 - taper) * 0.5;
+        vHay = vec2(aLu, aS);`,
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec2 vHay;\n${NOISE}`)
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        float st = vnoise(vec2(vHay.x * 2.2, vHay.y * 9.0)) * 0.6 + vnoise(vec2(vHay.x * 9.0, vHay.y * 30.0)) * 0.4;
+        diffuseColor.rgb *= 0.72 + 0.5 * st;
+        diffuseColor.rgb *= 0.8 + 0.2 * (1.0 - abs(vHay.y));`,
+      );
+  };
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = !small;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/** loose stalks poking out of the windrows, so they read as hay and not as tubes */
+function buildStraw(H: Hay, h: (x: number, z: number) => number, range: { value: THREE.Vector2[] }, n: number) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute([-0.012, 0, 0, 0.012, 0, 0, 0, 1, 0, 0.012, 0, 0, -0.012, 0, 0, 0, 1, 0], 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(Array(6).fill([0, 1, 0]).flat(), 3));
+  const lane = new Float32Array(n),
+    luA = new Float32Array(n);
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uRange = range;
+    sh.uniforms.uTime = time;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", `#include <common>\nuniform vec2 uRange[${LANES}]; uniform float uTime; attribute float aLane; attribute float aLu;`)
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vec2 rg = uRange[int(aLane + 0.5)];
+        float taper = step(rg.x + 0.6, aLu) * step(aLu, rg.y - 0.6);
+        transformed *= taper;
+        transformed.x += position.y * 0.05 * sin(uTime * 3.0 + aLu * 2.0);`,
+      );
+  };
+  const mesh = new THREE.InstancedMesh(g, mat, n);
+  const m = new THREE.Matrix4(),
+    q = new THREE.Quaternion(),
+    e = new THREE.Euler(),
+    s = new THREE.Vector3(),
+    w = new THREE.Vector3(),
+    c = new THREE.Color();
+  for (let k = 0; k < n; k++) {
+    const i = (Math.random() * LANES) | 0;
+    const lu = -H.end + Math.random() * 2 * H.end;
+    const sAc = (Math.random() * 2 - 1) * 0.95;
+    const y = ridge(i, lu) * Math.pow(1 - sAc * sAc, 0.65);
+    H.world(lu, H.lv(i) + wob(i, lu) + sAc * RW, w);
+    w.y = h(w.x, w.z) + y - 0.06;
+    e.set((Math.random() - 0.5) * 2.4, Math.random() * Math.PI, (Math.random() - 0.5) * 2.4);
+    q.setFromEuler(e);
+    s.set(1, 0.18 + Math.random() * 0.25, 1);
+    m.compose(w, q, s);
+    mesh.setMatrixAt(k, m);
+    c.setRGB(0.78 + Math.random() * 0.15, 0.68 + Math.random() * 0.13, 0.42 + Math.random() * 0.12);
+    mesh.setColorAt(k, c);
+    lane[k] = i;
+    luA[k] = lu;
+  }
+  g.setAttribute("aLane", new THREE.InstancedBufferAttribute(lane, 1));
+  g.setAttribute("aLu", new THREE.InstancedBufferAttribute(luA, 1));
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** straw with the twine running round it, for the bale faces */
+function baleTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#cdb173";
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1400; i++) {
+    const y = Math.random() * 256,
+      x = Math.random() * 256,
+      l = 20 + Math.random() * 70;
+    const t = Math.random();
+    g.strokeStyle = t < 0.5 ? `rgba(240,220,160,${0.25 + Math.random() * 0.3})` : `rgba(130,105,55,${0.15 + Math.random() * 0.25})`;
+    g.lineWidth = 0.6 + Math.random() * 1.4;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + l, y + (Math.random() - 0.5) * 6);
+    g.stroke();
+  }
+  // flakes: the faint seams between the pressed slices
+  for (let x = 0; x < 256; x += 18 + Math.random() * 10) {
+    g.fillStyle = "rgba(110,90,50,0.18)";
+    g.fillRect(x, 0, 1.5, 256);
+  }
+  for (let k = 1; k < 6; k++) {
+    g.fillStyle = "rgba(225,215,190,0.75)";
+    g.fillRect(0, (k / 6) * 256 - 1.5, 256, 3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/* ───────── water: sprinkler umbrellas and the mist under the span ───────── */
+const px = { value: 1 },
+  pscale = { value: 800 },
+  glow = { value: 0.5 };
+function sprayPoints(nozzles: [number, number, number][], per: number) {
+  const N = nozzles.length * per;
+  const p = new Float32Array(N * 3),
+    seed = new Float32Array(N * 3);
+  let k = 0;
+  for (const [x, y, z] of nozzles)
+    for (let i = 0; i < per; i++, k++) {
+      p.set([x, y, z], k * 3);
+      seed.set([Math.random(), Math.random(), Math.random()], k * 3);
+    }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(p, 3));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 3));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: time, uScale: pscale, uGlow: glow },
+    vertexShader: /* glsl */ `
+      attribute vec3 aSeed;
+      uniform float uTime; uniform float uScale;
+      varying float vA;
+      void main(){
+        float T = 0.6;
+        float life = fract(uTime * 1.5 + aSeed.x);
+        float tl = life * T;
+        // the spinner plate throws a full ring of droplets that droops onto the crop
+        float ang = aSeed.y * 6.2831853 + uTime * 7.0;
+        float vh = 2.4 + 2.4 * aSeed.z;
+        float vy = 0.25 + 0.6 * fract(aSeed.z * 7.13);
+        vec3 p = position;
+        float r = vh * tl * (1.0 - 0.35 * tl / T);
+        p.x += cos(ang) * r;
+        p.z += sin(ang) * r;
+        p.y += vy * tl - 4.9 * tl * tl;
+        vA = smoothstep(0.0, 0.05, life) * (1.0 - smoothstep(0.65, 1.0, life));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float sz = (0.06 + 0.05 * aSeed.z) * uScale / -mv.z;
+        gl_PointSize = max(sz, 1.2);
+        vA *= min(1.0, sz / 1.2);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uGlow; varying float vA;
+      void main(){
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(vec3(0.86, 0.93, 1.0) * (0.75 + uGlow), vA * (1.0 - d * 2.0) * 0.9);
+      }`,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  return pts;
+}
+function mistPoints(spots: [number, number, number][]) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(spots.flat(), 3));
+  geo.setAttribute("aSeed", new THREE.Float32BufferAttribute(spots.map(() => Math.random()), 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: time, uScale: pscale, uGlow: glow },
+    vertexShader: /* glsl */ `
+      attribute float aSeed; uniform float uTime; uniform float uScale; varying float vA;
+      void main(){
+        vec3 p = position;
+        p.x += sin(uTime * 0.7 + aSeed * 20.0) * 0.6;
+        p.y += 0.25 * sin(uTime * 0.5 + aSeed * 9.0);
+        vA = 0.55 + 0.45 * sin(uTime * 0.9 + aSeed * 31.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = min(600.0, (4.5 + 2.0 * aSeed) * uScale / -mv.z);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uGlow; varying float vA;
+      void main(){
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float a = pow(1.0 - d * 2.0, 2.0);
+        gl_FragColor = vec4(vec3(0.93, 0.96, 1.0), a * vA * (0.13 + 0.12 * uGlow));
+      }`,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  return pts;
+}
+/** a machine pair working up and down the hay lanes: where it is after t seconds, starting in lane `start` */
+const LANE_V = 2.8,
+  TURN_V = 1.8;
+function lanePose(H: Hay, start: number, t: number) {
+  const laneT = (2 * H.end) / LANE_V,
+    rT = H.sp / 2,
+    turnT = (Math.PI * rT) / TURN_V,
+    cyc = laneT + turnT;
+  const n = Math.floor(t / cyc),
+    ph = t - n * cyc;
+  const lane = start + n,
+    dir = H.dir(lane);
+  const dist = n * (2 * H.end + Math.PI * rT) + (ph < laneT ? ph * LANE_V : 2 * H.end + (ph - laneT) * TURN_V);
+  if (ph < laneT) return { lane, turning: false, lu: -dir * H.end + dir * LANE_V * ph, lv: H.lv(lane), hu: dir, hv: 0, dist };
+  const phi = ((ph - laneT) / turnT) * Math.PI;
+  const lvc = H.lv(lane) - rT;
+  return {
+    lane,
+    turning: true,
+    lu: dir * H.end + dir * rT * Math.sin(phi),
+    lv: lvc + rT * Math.cos(phi),
+    hu: dir * Math.cos(phi),
+    hv: -Math.sin(phi),
+    dist,
+  };
+}
+
 /* ───────── pivots that follow the ground ───────── */
-type PivotRig = { cx: number; cz: number; ch: number; arm: THREE.Group; spans: THREE.Group[]; a0: number; w: number; spray: THREE.Points[] };
+type PivotRig = { cx: number; cz: number; ch: number; arm: THREE.Group; spans: THREE.Group[]; a0: number; w: number };
 
 /* ───────── scene ───────── */
 export function mountFarm(canvas: HTMLCanvasElement) {
@@ -409,7 +865,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
@@ -435,16 +891,18 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   skyDome.renderOrder = -10;
   scene.add(skyDome);
 
-  scene.add(new THREE.HemisphereLight(0xcfe2f5, 0x6a5a3c, 0.9));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 2.8);
+  scene.add(new THREE.HemisphereLight(0xd3e3f3, 0x7a6845, 0.8));
+  // a warm afternoon sun from the left and a little ahead: long shadows toward the camera, the spray lit from behind
+  const sun = new THREE.DirectionalLight(0xffe1b6, 3.3);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
   sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 });
+  const SB = small ? 70 : 100;
+  Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 500 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const SUN = new THREE.Vector3(-90, 140, 70);
+  const SUN = new THREE.Vector3(-150, 100, -40);
 
   const clouds = buildClouds();
   scene.add(clouds.group);
@@ -458,7 +916,22 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   let gone = false;
   const cut = { value: 156 };
   const pivots: PivotRig[] = [];
-  const sprayMats: THREE.ShaderMaterial[] = [];
+  const hayS = { value: new THREE.Vector4(99, 0, 0, 0) };
+  const armU = { value: 0 };
+  const range = { value: Array.from({ length: LANES }, () => new THREE.Vector2(1, -1)) };
+  let H: Hay | null = null;
+  let bales: THREE.InstancedMesh | null = null;
+  // the hay crew: a tractor with the Liner rake, and a tractor with the Quadrant baler
+  const rake = buildAxion(),
+    baler = buildAxion();
+  const rakeRig = new THREE.Group(),
+    balerRig = new THREE.Group();
+  rakeRig.add(rake.group);
+  balerRig.add(baler.group);
+  scene.add(rakeRig, balerRig);
+  let rotors: THREE.Object3D[] = [];
+  let pickup: THREE.Object3D | null = null;
+  let qWheels: THREE.Object3D[] = [];
 
   const files = models();
   const tractor = buildAxion();
@@ -486,7 +959,10 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         m.metalness = l.m ?? 0;
         m.roughness = l.r ?? 0.8;
         m.side = THREE.DoubleSide;
-        if (m.name === "H_leaf") sway(m, 0.012, 6);
+        if (m.name === "H_leaf") {
+          sway(m, 0.012, 6);
+          leafy(m);
+        }
         if (m.name === "H_frond") sway(m, 0.03, 6);
       }
     });
@@ -516,10 +992,36 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         return ((a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v) / scale - offset;
       };
 
-      const ground = new THREE.Mesh(groundGeometry(-2, 20, h), groundMaterial(layout, cut));
+      const hay = hayFrame(layout);
+      H = hay;
+      const ground = new THREE.Mesh(groundGeometry(-2, 20, h), groundMaterial(layout, cut, hayS, armU));
       ground.receiveShadow = true;
       scene.add(ground);
-      scene.add(buildBlades(layout, h, small ? 90000 : 240000));
+      scene.add(buildBlades(layout, h, small ? 60000 : 160000, hay.inHay));
+      scene.add(buildCrop(layout, h, small ? 30000 : 90000, new THREE.Vector2(P0.pos.x, P0.pos.z)));
+      scene.add(buildWindrows(hay, h, range, small));
+      scene.add(buildStraw(hay, h, range, small ? 12000 : 40000));
+
+      // big square bales, four to a lane, dropped as the baler passes
+      const baleTex = baleTexture();
+      bales = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.9, 1.2), new THREE.MeshStandardMaterial({ map: baleTex, roughness: 0.95, envMapIntensity: 0.3 }), LANES * 4 + 24);
+      bales.castShadow = bales.receiveShadow = true;
+      bales.frustumCulled = false;
+      scene.add(bales);
+      // the rake and baler (light copies), hitched behind their tractors
+      files.load("/models/hero-machines.glb", (part) => {
+        const liner = part("Liner"),
+          quad = part("Quadrant");
+        liner.position.x = -1.28 - 3.26 - 0.35;
+        quad.position.x = -1.28 - 4.11 - 0.25;
+        rakeRig.add(liner);
+        balerRig.add(quad);
+        rotors = [part("Liner_RotorF"), part("Liner_RotorN")].filter(Boolean);
+        pickup = part("Quadrant_Pickup") ?? null;
+        qWheels = ["Quadrant_Wheel1F", "Quadrant_Wheel1N", "Quadrant_Wheel2F", "Quadrant_Wheel2N"].map((n) => part(n)).filter(Boolean);
+        const b = part("Quadrant_Bale");
+        if (b) b.visible = false;
+      });
 
       const land = gltf.scene;
       look(land);
@@ -578,49 +1080,56 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         const arm = new THREE.Group();
         root.add(arm);
         const spans: THREE.Group[] = [];
-        const spray: THREE.Points[] = [];
-        // the hero pivot (left of the road) and the young crop behind are watering; the wheat pivot stands still
-        const wet = fi === 0 || fi === 2 || fi === 4;
+        // the hero pivot waters: a ring of droplets under every head, mist hanging under the span, the end gun
+        const wet = fi === 0;
         for (let i = 0; i < nSpans; i++) {
           const g = new THREE.Group();
           g.add(spanProto.clone());
-          if (wet && fi === 0) {
-            const N = small ? 300 : 650;
-            const geo = new THREE.BufferGeometry();
-            const ax = new Float32Array(N * 3),
-              seed = new Float32Array(N * 2);
-            for (let d = 0; d < N; d++) {
-              ax[d * 3] = DROPS[(Math.random() * DROPS.length) | 0];
-              ax[d * 3 + 1] = 1.5;
-              seed[d * 2] = Math.random();
-              seed[d * 2 + 1] = Math.random();
-            }
-            geo.setAttribute("position", new THREE.BufferAttribute(ax, 3));
-            geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 2));
-            const sm = sprayMaterial();
-            sm.uniforms.uOn.value = 1;
-            sprayMats.push(sm);
-            const pts = new THREE.Points(geo, sm);
-            pts.frustumCulled = false;
-            g.add(pts);
-            spray.push(pts);
+          if (wet) {
+            g.add(sprayPoints(DROPS.map((x) => [x, 1.48, 0] as [number, number, number]), small ? 140 : 340));
+            g.add(mistPoints(Array.from({ length: 16 }, (_, j) => [1 + j * 2.9 + Math.random() * 1.5, 0.7 + Math.random() * 0.7, (Math.random() - 0.5) * 3] as [number, number, number])));
           }
           arm.add(g);
           spans.push(g);
         }
+        const last = spans[spans.length - 1];
         const over = overProto.clone();
         over.position.x = SPAN;
-        spans[spans.length - 1].add(over);
+        last.add(over);
+        const sign = land.getObjectByName("PivotSign");
+        if (sign) {
+          const sg = sign.clone();
+          sg.position.x = SPAN;
+          last.add(sg);
+        }
+        if (wet) {
+          last.add(sprayPoints([3, 6, 9, 12].map((x) => [SPAN + x + 0.16, 1.48, 0] as [number, number, number]), small ? 140 : 340));
+        }
         root.traverse((x) => {
           const mesh = x as THREE.Mesh;
           if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
         });
         scene.add(root);
-        // the hero pivot starts just to the camera's side of its circle and walks away across the view
-        const toCam = Math.atan2(-(26 - cz), 0 - cx);
-        const a0 = fi === 0 ? toCam + 0.09 : fi * 1.7;
-        const w = fi === 1 ? 0 : (fi % 2 ? -1 : 1) * (fi === 0 ? 0.0016 : 0.0011);
-        pivots.push({ cx, cz, ch, arm, spans, a0, w, spray });
+        // the hero pivot's last tower starts in the left of the opening view, near the edge of its circle
+        let a0 = fi * 1.7;
+        if (fi === 0) {
+          let best = 1e9;
+          const R0 = nSpans * SPAN;
+          for (let a = 0; a < Math.PI * 2; a += 0.002) {
+            const ex = cx + Math.cos(a) * R0,
+              ez = cz - Math.sin(a) * R0;
+            const bearing = Math.atan2(ex - P0.pos.x, -(ez - P0.pos.z));
+            const dd = Math.hypot(ex - P0.pos.x, ez - P0.pos.z);
+            const score = Math.abs(bearing + 0.06) * 100 + Math.abs(dd - 20) * 0.3;
+            if (dd < 70 && score < best) {
+              best = score;
+              a0 = a;
+            }
+          }
+        }
+        // the hero pivot walks away from the camera at a real end-tower pace (about 4 m a minute)
+        const w = fi === 1 ? 0 : fi === 0 ? -0.0004 : (fi % 2 ? -1 : 1) * 0.0011;
+        pivots.push({ cx, cz, ch, arm, spans, a0, w });
       });
 
       // the farm's own things by the yard: bales, sacks and spares, as on the product pages
@@ -637,47 +1146,25 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         props.add(set);
       });
 
-      // big square bales on the cut ring of the wheat field, and a stack ready for the road
-      const [fx, fz] = layout.fields[1];
-      const baleGeo = new THREE.BoxGeometry(2.4, 0.9, 1.2);
-      const baleMat = new THREE.MeshStandardMaterial({ color: 0xd9bd6c, roughness: 0.95 });
-      const bales = new THREE.InstancedMesh(baleGeo, baleMat, 90);
+      // a stack of 24 at the near corner of the hay field, with the bale wagon that built it
+      const stack = hay.world(-hay.end - 5, -layout.hay.h[1] + 12, new THREE.Vector3());
       const bm = new THREE.Matrix4(),
-        bq = new THREE.Quaternion(),
+        bq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -layout.hay.a + 0.05),
         bp = new THREE.Vector3(),
-        one = new THREE.Vector3(1, 1, 1),
-        up = new THREE.Vector3(0, 1, 0);
-      let bi = 0;
-      for (let ring = 0; ring < 3; ring++)
-        for (let i = 0; i < 22; i++) {
-          const a = 2.35 + i * 0.028 + ring * 0.011;
-          const r = 168 + ring * 18;
-          const x = fx + Math.cos(a) * r,
-            z = fz + Math.sin(a) * r;
-          bp.set(x, h(x, z) + 0.45, z);
-          bq.setFromAxisAngle(up, -a + Math.PI / 2 + (Math.random() - 0.5) * 0.2);
-          bm.compose(bp, bq, one);
-          bales.setMatrixAt(bi++, bm);
-        }
-      // a stack of 24 beside the road
-      const sx = 34,
-        sz = -110;
-      for (let i = 0; i < 24 && bi < 90; i++) {
+        one = new THREE.Vector3(1, 1, 1);
+      const sy = h(stack.x, stack.z);
+      for (let i = 0; i < 24; i++) {
         const lay = Math.floor(i / 8),
           j = i % 8;
-        const x = sx + (j % 2) * 2.45,
-          z = sz + Math.floor(j / 2) * 1.22;
-        bp.set(x, h(sx, sz) + 0.45 + lay * 0.9, z);
-        bq.setFromAxisAngle(up, 0.2);
+        hay.world(-hay.end - 5 + (j % 2) * 2.45, -layout.hay.h[1] + 12 - Math.floor(j / 2) * 1.22, bp);
+        bp.y = sy + 0.45 + lay * 0.9;
         bm.compose(bp, bq, one);
-        bales.setMatrixAt(bi++, bm);
+        bales.setMatrixAt(LANES * 4 + i, bm);
       }
-      bales.count = bi;
-      bales.castShadow = bales.receiveShadow = true;
-      scene.add(bales);
       files.load("/models/autostack.glb", (_, set) => {
-        set.position.set(sx + 9, h(sx + 9, sz - 6), sz - 6);
-        set.rotation.y = 1.1;
+        const at = hay.world(-hay.end - 4, -layout.hay.h[1] - 5, new THREE.Vector3());
+        set.position.set(at.x, h(at.x, at.z), at.z);
+        set.rotation.y = -layout.hay.a + 0.3;
         scene.add(set);
       });
 
@@ -733,10 +1220,67 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a));
   };
 
+  const SUNDIR = SUN.clone().setY(0).normalize();
+  const hw = { w: new THREE.Vector3(), m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) };
+  const RAKE_AT = -1.28 - 3.26 - 0.35,
+    BALE_AT = -1.28 - 4.11 - 0.25;
+  const hayWork = (Hf: Hay, bm: THREE.InstancedMesh, t: number) => {
+    // the baler starts one lane in (beside the pivot), the rake three lanes ahead of it; the job repeats every few minutes
+    const laneT = (2 * Hf.end) / LANE_V + (Math.PI * Hf.sp) / 2 / TURN_V;
+    const tt = (t + 26) % (laneT * (LANES - 4));
+    const bp = lanePose(Hf, 1, tt),
+      rp = lanePose(Hf, 4, tt);
+    const place = (g: THREE.Object3D, ps: ReturnType<typeof lanePose>) => {
+      Hf.world(ps.lu, ps.lv, hw.w);
+      g.position.set(hw.w.x, h(hw.w.x, hw.w.z), hw.w.z);
+      const dx = ps.hu * Hf.U.x + ps.hv * Hf.V.x,
+        dz = ps.hu * Hf.U.y + ps.hv * Hf.V.y;
+      g.rotation.y = Math.atan2(-dz, dx);
+    };
+    place(balerRig, bp);
+    place(rakeRig, rp);
+    for (const w of rake.wheels) w.rotation.z = -rp.dist / 0.75;
+    for (const w of baler.wheels) w.rotation.z = -bp.dist / 0.75;
+    for (const w of qWheels) w.rotation.z = -bp.dist / 0.55;
+    rotors.forEach((r, i) => (r.rotation.y = (i ? -1 : 1) * t * 4.5));
+    if (pickup) pickup.rotation.z = -t * 6;
+    // which stretch of each lane still has a windrow lying in it
+    for (let i = 0; i < LANES; i++) {
+      const r = range.value[i];
+      const d = Hf.dir(i);
+      if (i < bp.lane || (i === bp.lane && bp.turning) || i > rp.lane) r.set(1, -1);
+      else if (i === bp.lane) {
+        const pick = bp.lu + d * (BALE_AT + 2.15);
+        if (d > 0) r.set(pick, Hf.end);
+        else r.set(-Hf.end, pick);
+      } else if (i === rp.lane && !rp.turning) {
+        const at = rp.lu + d * RAKE_AT;
+        if (d > 0) r.set(-Hf.end, at);
+        else r.set(at, Hf.end);
+      } else r.set(-Hf.end, Hf.end);
+    }
+    hayS.value.set(rp.lane, rp.lu + Hf.dir(rp.lane) * RAKE_AT, rp.turning ? 1 : 0, 0);
+    // bales: every lane behind the baler has its four; the current lane only where the chute has passed
+    const chute = bp.lu + Hf.dir(bp.lane) * (BALE_AT - 6.1);
+    for (let i = 0; i < LANES; i++) {
+      const d = Hf.dir(i);
+      for (let j = 0; j < 4; j++) {
+        const lu = -d * Hf.end + d * (14 + 30 * j);
+        const show = i < bp.lane || (i === bp.lane && (bp.turning || (chute - lu) * d > 0));
+        Hf.world(lu, Hf.lv(i) + Math.sin(i * 3.1 + j * 1.7) * 0.4, hw.w);
+        hw.w.y = show ? h(hw.w.x, hw.w.z) + 0.44 : -50;
+        hw.q.setFromAxisAngle(hw.up, -Math.atan2(Hf.U.y, Hf.U.x) + Math.sin(i + j * 2.3) * 0.08);
+        hw.s.setScalar(show ? 1 : 0.001);
+        hw.m.compose(hw.w, hw.q, hw.s);
+        bm.setMatrixAt(i * 4 + j, hw.m);
+      }
+    }
+    bm.instanceMatrix.needsUpdate = true;
+  };
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
   const tmp = new THREE.Vector3();
-  const P0 = { pos: new THREE.Vector3(-3, 10, 72), look: new THREE.Vector3(-55, 3, -150) };
+  const P0 = { pos: new THREE.Vector3(42, 5.5, 12), look: new THREE.Vector3(30, 3.5, -110) };
   const P1 = { pos: new THREE.Vector3(-0.5, 2.4, 27), look: new THREE.Vector3(0, 1.2, 2) };
   let last = 0;
   let frames = 0;
@@ -783,15 +1327,17 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
     clouds.update(dt);
     birds.update(t);
-    for (const sm of sprayMats) {
-      sm.uniforms.uTime.value = t;
-      sm.uniforms.uPx.value = renderer.getPixelRatio() * (ch / 900);
-    }
+    px.value = renderer.getPixelRatio();
+    pscale.value = (ch * renderer.getPixelRatio()) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    // the water glows when the camera looks toward the sun
+    camera.getWorldDirection(tmp);
+    glow.value = 0.25 + 0.75 * Math.pow(Math.max(0, tmp.x * SUNDIR.x + tmp.z * SUNDIR.z), 2);
 
     if (loaded && L) {
       // pivots walk round; each span hangs between towers that ride the ground
       for (const pv of pivots) {
-        const ang = pv.a0 + pv.w * t + (pv === pivots[0] ? (k - 0.4) * 0.22 : 0);
+        // scrolling walks the hero pivot on, so it stands in the background of the landed view
+        const ang = pv.a0 + pv.w * t - (pv === pivots[0] ? smooth(0.4, 0.9, k) * 0.3 : 0);
         pv.arm.rotation.y = ang;
         const c = Math.cos(ang),
           s = Math.sin(ang);
@@ -808,10 +1354,12 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       const p0 = pivots[0];
       if (p0) {
         const ang = p0.arm.rotation.y;
-        const r = p0.spans.length * SPAN - SPAN * 0.5;
+        armU.value = ang;
+        // the overhang's tip: the part of the pivot that reaches into the landed view
+        const r = p0.spans.length * SPAN + OVERHANG - 2;
         const x = p0.cx + Math.cos(ang) * r,
           z = p0.cz - Math.sin(ang) * r;
-        anchors[1].pos.set(x, h(x, z) + 4.6, z);
+        anchors[1].pos.set(x, h(x, z) + 3.6, z);
       }
       // tractor and trailer up the road to the yard, then back round
       const total = roadLen[3];
@@ -826,6 +1374,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       if (combine.reel) combine.reel.rotation.z = -t * 3;
       onCircle(fx, fz, 160, ca + 0.035, grainCart.group);
       grainCart.wheels.forEach((w) => (w.rotation.z = -t * 2));
+      if (H && bales) hayWork(H, bales, t);
       for (const an of anchors) if (an.id !== "irrigation") an.pos.y = h(an.pos.x, an.pos.z) + (an.id === "tractors" ? 3.6 : an.id === "bales" ? 1.6 : 1.2);
     }
     files.blink(t);
@@ -864,7 +1413,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
   const dispose = () => {
     gone = true;
-    for (const m of [tractor, roadRig, combine, grainCart]) m.dispose();
+    for (const m of [tractor, roadRig, combine, grainCart, rake, baler]) m.dispose();
     files.stop();
     clouds.dispose();
     window.removeEventListener("resize", size);
