@@ -19,12 +19,6 @@ FIELDS = [
     (600, -250, 190, 1),
     (20, -680, 230, 2),
     (-440, -560, 230, 3),
-    (450, -680, 190, 0),
-    (-160, -1120, 240, 1),
-    (390, -1150, 260, 2),
-    (-650, -170, 200, 1),
-    (-780, -920, 240, 0),
-    (700, 150, 200, 3),
 ]
 ROAD = [(4, 120), (-50, 45), (-135, 0), (-140, -140), (-20, -260), (85, -330), (170, -430), (260, -900), (300, -1400)]
 # the hay field in front of the camera: an oriented rectangle (centre, angle, half sizes); cut, raked into windrows, baled
@@ -61,6 +55,54 @@ def H0(x, z):
     h += sm(-1500, -2200, z) * (75 + 40 * noise.fractal(Vector((x / 380, z / 380, 5.1)), 0.5, 2.0, 4))
     return h
 
+# ── the patchwork: rectangular fields on a grid squared to the hay field (which is cell 0,0) ──
+# types: 0 ploughed, 1 ripe wheat, 2 stubble with round bales, 3 fenced pasture, 4 pasture with a pond
+PU, PV = 3 * HAY["h"][0], 3 * HAY["h"][1]
+IU, IV = (-3, 13), (-11, 11)
+def cell_c(iu, iv):
+    return (HAY["c"][0] + iu * PU * HU[0] + iv * PV * HV[0], HAY["c"][1] + iu * PU * HU[1] + iv * PV * HV[1])
+def rect_dist(iu, iv, x, z):
+    cx_, cz_ = cell_c(iu, iv)
+    dx, dz = x - cx_, z - cz_
+    lu, lv = dx * HU[0] + dz * HU[1], dx * HV[0] + dz * HV[1]
+    ex, ev = max(abs(lu) - PU / 2, 0), max(abs(lv) - PV / 2, 0)
+    return math.hypot(ex, ev)
+ROAD_PTS = []
+for a_, b_ in zip(ROAD, ROAD[1:]):
+    n_ = int(math.hypot(b_[0] - a_[0], b_[1] - a_[1]) / 5) + 1
+    ROAD_PTS += [(a_[0] + (b_[0] - a_[0]) * k / n_, a_[1] + (b_[1] - a_[1]) * k / n_) for k in range(n_ + 1)]
+PLOTS = []
+for iu in range(IU[0], IU[1] + 1):
+    row = []
+    for iv in range(IV[0], IV[1] + 1):
+        t = -1
+        if not (iu == 0 and iv == 0):
+            ok = all(rect_dist(iu, iv, fx, fz) > R + 8 for fx, fz, R, _ in FIELDS)
+            ok = ok and rect_dist(iu, iv, -5, 18) > 70 and rect_dist(iu, iv, *COMPOUND) > 70
+            ok = ok and all(rect_dist(iu, iv, x, z) > 6 for x, z in ROAD_PTS)
+            if ok:
+                r = random.random()
+                t = 0 if r < 0.24 else 1 if r < 0.55 else 2 if r < 0.75 else 3
+        row.append(t)
+    PLOTS.append(row)
+# the pond sits in the pasture nearest the yard's east side
+best = None
+for iu in range(IU[0], IU[1] + 1):
+    for iv in range(IV[0], IV[1] + 1):
+        if PLOTS[iu - IU[0]][iv - IV[0]] >= 0:
+            d = math.hypot(cell_c(iu, iv)[0] - 300, cell_c(iu, iv)[1] + 330)
+            if best is None or d < best[0]:
+                best = (d, iu, iv)
+if best is None:
+    for iu in range(IU[0], IU[1] + 1):
+        for iv in range(IV[0], IV[1] + 1):
+            if PLOTS[iu - IU[0]][iv - IV[0]] >= 0:
+                d = math.hypot(cell_c(iu, iv)[0] - 300, cell_c(iu, iv)[1] + 330)
+                if best is None or d < best[0]:
+                    best = (d, iu, iv)
+PLOTS[best[1] - IU[0]][best[2] - IV[0]] = 4
+POND = (*cell_c(best[1], best[2]), 30.0)
+
 CENTRE_H = [H0(fx, fz) for fx, fz, _, _ in FIELDS]
 HAY_H = H0(*HAY["c"])
 
@@ -77,6 +119,8 @@ def H(x, z):
     w = 1 - sm(0, 40, e)
     if w > 0:
         h = h + (HAY_H + 0.3 * (h - HAY_H) - h) * w
+    # the pond lies in a shallow hollow
+    h -= 1.6 * (1 - sm(POND[2] - 6, POND[2] + 14, math.hypot(x - POND[0], z - POND[1])))
     return h
 
 # ── heightmap ──
@@ -94,6 +138,8 @@ json.dump({
     "road": [list(p) for p in ROAD],
     "compound": list(COMPOUND),
     "hay": HAY,
+    "plots": {"s": [PU, PV], "iu": list(IU), "iv": list(IV), "t": [t for row in PLOTS for t in row]},
+    "pond": list(POND),
     "height": {"n": N, "x0": X0, "z0": Z0, "size": SIZE, "offset": OFF, "scale": SCALE},
 }, open(OUT_JSON, "w"), indent=1)
 
@@ -221,6 +267,10 @@ M_MOTOR = mat("H_motor", srgb("c9c4b4"), rough=0.6)
 M_DROP = mat("H_drop", srgb("d4572a"), rough=0.6)
 M_BLACK = mat("H_black", srgb("1d1e1f"), rough=0.7)
 M_SIGN = mat("H_sign", srgb("c8262a"), rough=0.5)
+M_POST = mat("H_post", srgb("8a7a62"), rough=0.95)
+M_STEEL = mat("H_steel", srgb("8d949a"), metal=0.6, rough=0.5)
+M_WATER = mat("H_water", srgb("6d8992"), metal=0.3, rough=0.08)
+M_COW = mat("H_cow", srgb("ffffff"), rough=0.85)
 
 scen = bpy.data.objects.new("Scenery", None)
 bpy.context.scene.collection.objects.link(scen)
@@ -275,65 +325,6 @@ def scrub_proto(name):
         t.blob((random.uniform(-0.6, 0.6), r * 0.3, random.uniform(-0.6, 0.6)), (r, r * 0.6, r), 0, (1, 1, 1), sub=1, rough=0.4)
     return t.done()
 
-for i, h in enumerate((15, 18, 13)):
-    eucalyptus_proto(f"Euc{i}", h)
-for i, h in enumerate((11, 13.5, 9)):
-    palm_proto(f"Palm{i}", h)
-for i in range(3):
-    scrub_proto(f"Scrub{i}")
-
-def eucalyptus(x, z):
-    PLACE["euc"].append([round(x, 1), round(z, 1), round(0.8 + random.random() * 0.45, 2), round(random.random() * 6.28, 2), random.randint(0, 2)])
-def palm(x, z):
-    PLACE["palm"].append([round(x, 1), round(z, 1), round(0.8 + random.random() * 0.4, 2), round(random.random() * 6.28, 2), random.randint(0, 2)])
-
-def ok_spot(x, z, pad=12):
-    return not in_field(x, z, pad) and road_d(x, z) > 10 and math.hypot(x - COMPOUND[0], z - COMPOUND[1]) > 70
-
-for k in range(52):
-    lv = -HAY["h"][1] - 10 + k * (2 * HAY["h"][1] + 20) / 51
-    lu = HAY["h"][0] + 14 + random.uniform(0, 4)
-    x = HAY["c"][0] + lu * HU[0] + lv * HV[0]
-    z = HAY["c"][1] + lu * HU[1] + lv * HV[1]
-    if road_d(x, z) > 7 and not in_field(x, z, 4):
-        eucalyptus(x + random.uniform(-1.5, 1.5), z + random.uniform(-1.5, 1.5))
-for i in range(40):
-    t = i / 39
-    x = -140 + (-20 + 140) * t + 14; z = -140 + (-260 + 140) * t
-    eucalyptus(x + random.uniform(-1, 1), z + random.uniform(-2, 2))
-for x in range(-1150, 1150, 11):
-    for zz in (-880, -1460):
-        z = zz + random.uniform(-3, 3) + 25 * math.sin(x / 300)
-        if ok_spot(x, z, 6):
-            eucalyptus(x, z)
-for zz in range(-1400, -300, 12):
-    for xx in (-560, 640):
-        x = xx + 20 * math.sin(zz / 200)
-        if ok_spot(x, zz, 6):
-            eucalyptus(x, zz)
-for _ in range(300):
-    x, z = random.uniform(-1500, 1500), random.uniform(-2600, -700)
-    if ok_spot(x, z):
-        for k in range(random.randint(2, 7)):
-            xx, zz = x + random.uniform(-16, 16), z + random.uniform(-16, 16)
-            if ok_spot(xx, zz):
-                eucalyptus(xx, zz)
-for _ in range(46):
-    a, r = random.random() * 2 * math.pi, 45 + random.random() * 60
-    x, z = COMPOUND[0] + math.cos(a) * r, COMPOUND[1] + math.sin(a) * r
-    if not in_field(x, z, 6) and road_d(x, z) > 7:
-        palm(x, z)
-for cx, cz in ((-120, -330), (210, -380), (-260, -330), (560, -420), (-30, -420), (150, 60), (-60, 90)):
-    for _ in range(9):
-        x, z = cx + random.uniform(-28, 28), cz + random.uniform(-28, 28)
-        if ok_spot(x, z, 4):
-            palm(x, z)
-for _ in range(4000):
-    x, z = random.uniform(-1500, 1500), random.uniform(-2400, 200)
-    if math.hypot(x, z - 30) < 60:
-        continue
-    if ok_spot(x, z, 4):
-        PLACE["scrub"].append([round(x, 1), round(z, 1), round(0.6 + random.random() * 1.2, 2), round(random.random() * 6.28, 2), random.randint(0, 2)])
 
 lay = json.load(open(OUT_JSON))
 lay["place"] = PLACE
@@ -462,6 +453,99 @@ sign = B("PivotSign", [M_SIGN, M_GALV])
 sign.box((0, PY + 1.05, 0), (0.06, 0.42, 1.15), 0, 0)
 sign.rod((0, PY + 0.1, 0), (0, PY + 0.85, 0), 0.03, 1, seg=4)
 sign.done()
+
+# ── fences round the pastures near the yard: posts every 6 m and two rails ──
+fen = B("Fences", [M_POST])
+for iu in range(IU[0], IU[1] + 1):
+    for iv in range(IV[0], IV[1] + 1):
+        t = PLOTS[iu - IU[0]][iv - IV[0]]
+        cxx, czz = cell_c(iu, iv)
+        if t < 3 or math.hypot(cxx + 20, czz + 250) > 620:
+            continue
+        hu, hv = PU / 2 - 3, PV / 2 - 3
+        corners = [(-hu, -hv), (hu, -hv), (hu, hv), (-hu, hv), (-hu, -hv)]
+        prev = None
+        for (au, av), (bu, bv) in zip(corners, corners[1:]):
+            n = max(1, int(math.hypot(bu - au, bv - av) / 9))
+            for k in range(n):
+                u = au + (bu - au) * k / n; v = av + (bv - av) * k / n
+                x = cxx + u * HU[0] + v * HV[0]; z = czz + u * HU[1] + v * HV[1]
+                y = H(x, z)
+                fen.box((x, y + 0.55, z), (0.14, 1.3, 0.14), 0, 0, (1, 1, 1))
+                if prev:
+                    for ry in (0.55, 1.05):
+                        fen.rod((prev[0], prev[1] + ry, prev[2]), (x, y + ry, z), 0.05, 0, (1, 1, 1), seg=3)
+                prev = (x, y, z)
+fen.done(scen)
+
+# ── a power line on lattice pylons across the middle distance ──
+pw = B("Power", [M_STEEL])
+A_, Bp = (-1500.0, -520.0), (1500.0, -1000.0)
+L_ = math.hypot(Bp[0] - A_[0], Bp[1] - A_[1]); dl = ((Bp[0] - A_[0]) / L_, (Bp[1] - A_[1]) / L_); sd = (-dl[1], dl[0])
+tops = []
+k = 0.0
+while k <= L_:
+    x, z = A_[0] + dl[0] * k, A_[1] + dl[1] * k
+    if any(math.hypot(x - fx, z - fz) < R + 10 for fx, fz, R, _ in FIELDS):
+        k += 40
+        continue
+    y = H(x, z)
+    Ht = 34.0
+    legs = []
+    for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        b0 = (x + (su * dl[0] + sv * sd[0]) * 3.6, y - 0.5, z + (su * dl[1] + sv * sd[1]) * 3.6)
+        t0 = (x + (su * dl[0] + sv * sd[0]) * 0.8, y + Ht, z + (su * dl[1] + sv * sd[1]) * 0.8)
+        pw.rod(b0, t0, 0.16, 0, (1, 1, 1), seg=4)
+        legs.append((b0, t0))
+    for lv in range(6):
+        f0, f1 = lv / 6, (lv + 1) / 6
+        for q in range(4):
+            a0 = Vector(legs[q][0]).lerp(Vector(legs[q][1]), f0); b1 = Vector(legs[(q + 1) % 4][0]).lerp(Vector(legs[(q + 1) % 4][1]), f1)
+            pw.rod(tuple(a0), tuple(b1), 0.07, 0, (1, 1, 1), seg=3)
+    arms = []
+    for ay, half in ((Ht * 0.68, 7.5), (Ht * 0.86, 5.5)):
+        pa = (x - sd[0] * half, y + ay, z - sd[1] * half); pb = (x + sd[0] * half, y + ay, z + sd[1] * half)
+        pw.rod(pa, pb, 0.18, 0, (1, 1, 1), seg=4)
+        pw.rod(pa, (x, y + ay + 2.5, z), 0.08, 0, (1, 1, 1), seg=3)
+        pw.rod(pb, (x, y + ay + 2.5, z), 0.08, 0, (1, 1, 1), seg=3)
+        arms += [(pa[0], pa[1] - 1.6, pa[2]), (pb[0], pb[1] - 1.6, pb[2])]
+    pw.rod((x, y + Ht, z), (x, y + Ht + 3, z), 0.12, 0, (1, 1, 1), seg=4)
+    tops.append(arms)
+    k += 320
+for ta, tb in zip(tops, tops[1:]):
+    for pa, pb in zip(ta, tb):
+        n = 14
+        pts = []
+        for i in range(n + 1):
+            f = i / n
+            pts.append((pa[0] + (pb[0] - pa[0]) * f, pa[1] + (pb[1] - pa[1]) * f - 9 * 4 * f * (1 - f), pa[2] + (pb[2] - pa[2]) * f))
+        for p0, p1 in zip(pts, pts[1:]):
+            pw.rod(p0, p1, 0.11, 0, (1, 1, 1), seg=3)
+pw.done(scen)
+
+# ── the pond: a flat sheet of water with a ragged edge ──
+pond = B("Pond", [M_WATER])
+pc = [pond.v((POND[0], H(POND[0], POND[1]) + 1.25, POND[1]))]
+ring = []
+for i in range(48):
+    a = i / 48 * 2 * math.pi
+    r = POND[2] * (1 + 0.18 * noise.noise(Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, 4.2))) + 0.25 * math.cos(a * 2 + 0.6))
+    x, z = POND[0] + math.cos(a) * r * 1.3, POND[1] + math.sin(a) * r * 0.8
+    ring.append(pond.v((x, pc[0].co.z, z)))
+for i in range(48):
+    pond.face([pc[0], ring[(i + 1) % 48], ring[i]], 0, (1, 1, 1))
+pond.done(scen)
+
+# ── a grazing cow, instanced over the pastures in the browser ──
+cow = B("Cow", [M_COW])
+cow.box((0, 1.05, 0), (2.1, 0.95, 0.8), 0, 0, (1, 1, 1))
+cow.box((1.25, 0.95, 0), (0.55, 0.45, 0.42), 0.0, 0, (1, 1, 1))
+cow.box((1.5, 0.65, 0), (0.35, 0.3, 0.32), 0, 0, (1, 1, 1))
+for lx in (-0.8, 0.75):
+    for lz in (-0.27, 0.27):
+        cow.box((lx, 0.3, lz), (0.17, 0.7, 0.17), 0, 0, (0.75, 0.75, 0.75))
+cow.rod((-1.05, 1.3, 0), (-1.2, 0.5, 0), 0.04, 0, (1, 1, 1), seg=3)
+cow.done()
 
 bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format="GLB", export_apply=True, export_vertex_color="ACTIVE", export_yup=True)
 print("DONE", len(buf))

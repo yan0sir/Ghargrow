@@ -18,8 +18,9 @@ import { models } from "./glb";
  */
 
 /** horizon haze and zenith: a clear summer afternoon */
-const SKY = 0xdde4e4;
-const ZENITH = 0x4b8fd2;
+/** a hazy, sunlit sky: pale at the horizon, a soft blue overhead */
+const SKY = 0xe2e2d8;
+const ZENITH = 0x8fb2cf;
 
 export type FarmAnchor = { id: string; pos: THREE.Vector3; label?: [number, number] };
 
@@ -30,7 +31,15 @@ type Layout = {
   height: { n: number; x0: number; z0: number; size: number; offset: number; scale: number };
   place: Record<"euc" | "palm" | "scrub", [number, number, number, number, number][]>;
   hay: { c: [number, number]; a: number; h: [number, number] };
+  /** the patchwork: a grid of rectangular fields squared to the hay field (cell 0,0); t = type per cell, -1 none */
+  plots: { s: [number, number]; iu: [number, number]; iv: [number, number]; t: number[] };
+  pond: [number, number, number];
 };
+/** patchwork field types */
+const PLOUGHED = 0,
+  WHEAT = 1,
+  STUBBLE = 2,
+  PASTURE = 3;
 
 /** colours for the Blender materials (the vertex colours only vary them) */
 const LOOK: Record<string, { c: number; m?: number; r?: number }> = {
@@ -49,6 +58,10 @@ const LOOK: Record<string, { c: number; m?: number; r?: number }> = {
   H_drop: { c: 0xd4572a, r: 0.6 },
   H_black: { c: 0x1d1e1f, r: 0.7 },
   H_sign: { c: 0xc8262a, r: 0.5 },
+  H_post: { c: 0x8a7a62, r: 0.95 },
+  H_steel: { c: 0x8d949a, m: 0.5, r: 0.5 },
+  H_water: { c: 0x7e9ba3, m: 0.2, r: 0.06 },
+  H_cow: { c: 0xffffff, r: 0.85 },
 };
 
 const SPAN = 46.4;
@@ -146,6 +159,12 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.25 });
   const fields = L.fields.map(([x, z, r, t]) => new THREE.Vector4(x, z, r, t));
   const road = L.road.slice(0, -1).map((p, i) => new THREE.Vector4(p[0], p[1], L.road[i + 1][0], L.road[i + 1][1]));
+  const P = L.plots,
+    nu = P.iu[1] - P.iu[0] + 1,
+    nv = P.iv[1] - P.iv[0] + 1;
+  const plotTex = new THREE.DataTexture(new Uint8Array(P.t.map((t) => t + 1)), nv, nu, THREE.RedFormat, THREE.UnsignedByteType);
+  plotTex.magFilter = plotTex.minFilter = THREE.NearestFilter;
+  plotTex.needsUpdate = true;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, {
       uF: { value: fields },
@@ -157,6 +176,9 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
       uHayH: { value: new THREE.Vector2(L.hay.h[0], L.hay.h[1]) },
       uHayS: hayS,
       uArm: arm,
+      uPlots: { value: plotTex },
+      uPG: { value: new THREE.Vector4(P.s[0], P.s[1], P.iu[0], P.iv[0]) },
+      uPN: { value: new THREE.Vector2(nu, nv) },
     });
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWp;")
@@ -170,6 +192,8 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
         uniform vec4 uRoad[${road.length}];
         uniform float uTime; uniform vec2 uDrift; uniform float uCut;
         uniform vec4 uHay; uniform vec2 uHayH; uniform vec4 uHayS; uniform float uArm;
+        uniform sampler2D uPlots; uniform vec4 uPG; uniform vec2 uPN;
+        float hash2(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
         ${NOISE}
         float segd(vec2 p, vec4 s){ vec2 a = s.xy, b = s.zw, pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }`,
       )
@@ -186,6 +210,49 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
         float pd = length(p - vec2(-5.0, 18.0)) + (vnoise(p * 0.05) - 0.5) * 34.0;
         vec3 grass = mix(vec3(0.30, 0.42, 0.15), vec3(0.42, 0.50, 0.22), vnoise(p * 0.07));
         col = mix(col, grass, 1.0 - smoothstep(58.0, 86.0, pd));
+        // the patchwork of fields, each with a grass verge round it
+        {
+          vec2 U = vec2(cos(uHay.z), sin(uHay.z)), V = vec2(-U.y, U.x);
+          vec2 hd = p - uHay.xy;
+          float fu = dot(hd, U) / uPG.x + 0.5, fv = dot(hd, V) / uPG.y + 0.5;
+          vec2 ic = floor(vec2(fu, fv));
+          vec2 tx = vec2((ic.y - uPG.w + 0.5) / uPN.y, (ic.x - uPG.z + 0.5) / uPN.x);
+          if (tx.x > 0.0 && tx.x < 1.0 && tx.y > 0.0 && tx.y < 1.0) {
+            float ty = floor(texture2D(uPlots, tx).r * 255.0 + 0.5) - 1.0;
+            if (ty > -0.5) {
+              float cu = (fract(fu) - 0.5) * uPG.x, cv = (fract(fv) - 0.5) * uPG.y;
+              float e = min(uPG.x * 0.5 - abs(cu), uPG.y * 0.5 - abs(cv)) + (vnoise(p * 0.08) - 0.5) * 1.6;
+              float inP = smoothstep(2.6, 3.6, e);
+              float hc = hash2(ic);
+              float v = vnoise(p * 0.02 + ic * 3.1) * 0.65 + vnoise(p * 0.11) * 0.35;
+              vec3 c;
+              if (ty < ${PLOUGHED}.5) {
+                c = mix(vec3(0.40, 0.31, 0.22), vec3(0.50, 0.40, 0.29), v);
+                float fwd = fwidth(cv) * 18.0;
+                c *= 1.0 - 0.18 * (0.5 + 0.5 * cos(cv * 18.0)) * (1.0 - smoothstep(0.4, 1.4, fwd));
+                c *= 0.95 + 0.05 * step(0.5, fract(cv / 6.0));
+                c = mix(c, c * 0.86, 1.0 - smoothstep(8.0, 11.0, e));
+              } else if (ty < ${WHEAT}.5) {
+                c = mix(vec3(0.78, 0.64, 0.36), vec3(0.88, 0.75, 0.47), v);
+                float tm = mod(cv, 24.0);
+                float tw = fwidth(cv) * 2.0;
+                c *= 1.0 - 0.22 * (1.0 - smoothstep(0.25, 0.25 + tw, min(abs(tm - 1.0), abs(tm - 2.9))));
+                c = mix(c, c * 1.06, 1.0 - smoothstep(9.0, 12.0, e));
+                float wave = sin(dot(p, vec2(${(WIND.x * 0.06).toFixed(4)}, ${(-WIND.y * 0.06).toFixed(4)})) - uTime * 1.4 + vnoise(p * 0.01) * 6.0);
+                c *= 1.0 + 0.07 * wave;
+              } else if (ty < ${STUBBLE}.5) {
+                c = mix(vec3(0.72, 0.64, 0.45), vec3(0.80, 0.72, 0.52), v);
+                c *= 0.92 + 0.08 * step(0.5, fract(cv / 9.0));
+                c = mix(c, vec3(0.62, 0.62, 0.40), smoothstep(0.7, 0.9, vnoise(p * 0.04)) * 0.3);
+              } else {
+                c = mix(vec3(0.33, 0.47, 0.18), vec3(0.45, 0.56, 0.25), v);
+                c *= 0.9 + 0.1 * vnoise(p * 0.6);
+              }
+              c *= 0.96 + 0.08 * hc;
+              col = mix(col, c, inP);
+            }
+          }
+        }
         // the pivot circles
         for (int i = 0; i < ${fields.length}; i++) {
           vec4 f = uF[i];
@@ -704,6 +771,86 @@ function buildStraw(H: Hay, h: (x: number, z: number) => number, range: { value:
   return mesh;
 }
 
+/** the patchwork's cattle (grazing in loose herds) and round bales (lying in rows on the stubble) */
+function dotFields(L: Layout, h: (x: number, z: number) => number, cowProto: THREE.Mesh | undefined, baleTex: THREE.Texture, small: boolean) {
+  const P = L.plots,
+    nv = P.iv[1] - P.iv[0] + 1;
+  const a = L.hay.a,
+    U = [Math.cos(a), Math.sin(a)],
+    V = [-U[1], U[0]];
+  const at = (iu: number, iv: number, cu: number, cv: number) => {
+    const u = iu * P.s[0] + cu,
+      v = iv * P.s[1] + cv;
+    return [L.hay.c[0] + u * U[0] + v * V[0], L.hay.c[1] + u * U[1] + v * V[1]];
+  };
+  const cows: THREE.Matrix4[] = [],
+    cowCol: THREE.Color[] = [],
+    rolls: THREE.Matrix4[] = [];
+  const m = new THREE.Matrix4(),
+    q = new THREE.Quaternion(),
+    pos = new THREE.Vector3(),
+    one = new THREE.Vector3(1, 1, 1),
+    up = new THREE.Vector3(0, 1, 0),
+    e = new THREE.Euler();
+  const hues = [0x5a3a26, 0x7a5236, 0x2a2624, 0xe8e2d6, 0x8c6a48];
+  const reach = small ? 700 : 1100;
+  P.t.forEach((t, i) => {
+    const iu = P.iu[0] + Math.floor(i / nv),
+      iv = P.iv[0] + (i % nv);
+    const [cx, cz] = at(iu, iv, 0, 0);
+    if (Math.hypot(cx + 20, cz + 250) > reach) return;
+    if (t === PASTURE || t === 4) {
+      for (let herd = 0; herd < 2; herd++) {
+        const hu = (Math.random() - 0.5) * P.s[0] * 0.6,
+          hv = (Math.random() - 0.5) * P.s[1] * 0.6;
+        const n = 4 + Math.floor(Math.random() * 7);
+        for (let k = 0; k < n; k++) {
+          const [x, z] = at(iu, iv, hu + (Math.random() - 0.5) * 26, hv + (Math.random() - 0.5) * 20);
+          if (t === 4 && Math.hypot(x - L.pond[0], z - L.pond[1]) < L.pond[2] * 1.5) continue;
+          pos.set(x, h(x, z), z);
+          q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
+          cows.push(new THREE.Matrix4().compose(pos, q, one));
+          cowCol.push(new THREE.Color(hues[Math.floor(Math.random() * hues.length)]));
+        }
+      }
+    } else if (t === STUBBLE) {
+      // the baler's rows: bales every so often along a few lines down the field
+      const rows = 3 + Math.floor(Math.random() * 3);
+      for (let r = 0; r < rows; r++) {
+        const cv = -P.s[1] * 0.4 + (r + 0.5) * ((P.s[1] * 0.8) / rows);
+        for (let cu = -P.s[0] * 0.42; cu < P.s[0] * 0.42; cu += 14 + Math.random() * 16) {
+          if (Math.random() < 0.3) continue;
+          const [x, z] = at(iu, iv, cu, cv + (Math.random() - 0.5) * 3);
+          pos.set(x, h(x, z) + 0.78, z);
+          e.set(0, -Math.atan2(U[1], U[0]) + Math.PI / 2 + (Math.random() - 0.5) * 0.5, Math.PI / 2, "YXZ");
+          q.setFromEuler(e);
+          rolls.push(new THREE.Matrix4().compose(pos, q, one));
+        }
+      }
+    }
+  });
+  const out: THREE.Object3D[] = [];
+  if (cowProto && cows.length) {
+    const herd = new THREE.InstancedMesh(cowProto.geometry, cowProto.material, cows.length);
+    cows.forEach((mm, i) => {
+      herd.setMatrixAt(i, mm);
+      herd.setColorAt(i, cowCol[i]);
+    });
+    herd.castShadow = herd.receiveShadow = true;
+    out.push(herd);
+  }
+  if (rolls.length) {
+    const side = new THREE.MeshStandardMaterial({ map: baleTex, roughness: 0.95, envMapIntensity: 0.3 });
+    const end = new THREE.MeshStandardMaterial({ color: 0xcdb47a, roughness: 1 });
+    const g = new THREE.CylinderGeometry(0.8, 0.8, 1.2, 18, 1);
+    const roll = new THREE.InstancedMesh(g, [side, end, end], rolls.length);
+    rolls.forEach((mm, i) => roll.setMatrixAt(i, mm));
+    roll.castShadow = roll.receiveShadow = true;
+    out.push(roll);
+  }
+  m.identity();
+  return out;
+}
 /** the stack of bales by the yard: offsets (along, up, across) from its spot, and a small turn each */
 const YARD = { x: 6.5, z: -0.8, r: -0.4 };
 const YARD_BALES: [number, number, number, number][] = [
@@ -929,7 +1076,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 700, 5200);
+  scene.fog = new THREE.Fog(SKY, 260, 3400);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
@@ -941,9 +1088,9 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(ZENITH) } },
+      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(ZENITH) }, uS: { value: new THREE.Vector3(-150, 92, -175).normalize() } },
       vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-      fragmentShader: `uniform vec3 uH; uniform vec3 uZ; varying vec3 vD; void main(){ float t = pow(smoothstep(0.0, 0.4, vD.y), 0.65); gl_FragColor = vec4(mix(uH, uZ, t), 1.0);
+      fragmentShader: `uniform vec3 uH; uniform vec3 uZ; uniform vec3 uS; varying vec3 vD; void main(){ float t = pow(smoothstep(0.0, 0.5, vD.y), 0.8); vec3 c = mix(uH, uZ, t); float g = max(dot(normalize(vD), uS), 0.0); c += vec3(1.0, 0.9, 0.72) * (pow(g, 5.0) * 0.32 + pow(g, 60.0) * 0.6 + pow(g, 900.0) * 2.0); gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
 }`,
     }),
@@ -952,19 +1099,21 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   scene.add(skyDome);
 
   scene.add(new THREE.HemisphereLight(0xd3e3f3, 0x7a6845, 0.8));
-  // a warm afternoon sun from the left and a little ahead: long shadows toward the camera, the spray lit from behind
-  const sun = new THREE.DirectionalLight(0xffe1b6, 3.3);
+  // a low, warm sun ahead and to the left: the haze glows, shadows run toward the camera, the spray is lit from behind
+  const sun = new THREE.DirectionalLight(0xffe0b0, 3.1);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
   sun.shadow.radius = 3;
   const SB = small ? 70 : 100;
-  Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 500 });
+  Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 1600 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const SUN = new THREE.Vector3(-150, 100, -40);
+  const SUN = new THREE.Vector3(-150, 92, -175).setLength(700);
 
   const clouds = buildClouds();
+  // a clear, hazy sky as in the opening view: the clouds stay off
+  clouds.group.visible = false;
   scene.add(clouds.group);
   const birds = buildBirds();
   scene.add(birds.mesh);
@@ -1060,7 +1209,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       ground.receiveShadow = true;
       scene.add(ground);
       scene.add(buildBlades(layout, h, small ? 60000 : 160000, hay.inHay));
-      scene.add(buildCrop(layout, h, small ? 30000 : 90000, new THREE.Vector2(P0.pos.x, P0.pos.z)));
+      scene.add(buildCrop(layout, h, small ? 30000 : 90000, new THREE.Vector2(PREF.x, PREF.z)));
       scene.add(buildWindrows(hay, h, range, small));
       scene.add(buildStraw(hay, h, range, small ? 12000 : 40000));
 
@@ -1097,6 +1246,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
       const land = gltf.scene;
       look(land);
+      // cattle on the pastures and round bales left on the stubble, out across the patchwork
+      scene.add(...dotFields(layout, h, land.getObjectByName("Cow") as THREE.Mesh | undefined, baleTex, small));
       // scenery stands where Blender put it
       const scenery = land.getObjectByName("Scenery");
       if (scenery) {
@@ -1160,8 +1311,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
           for (let a = 0; a < Math.PI * 2; a += 0.002) {
             const ex = cx + Math.cos(a) * R0,
               ez = cz - Math.sin(a) * R0;
-            const bearing = Math.atan2(ex - P0.pos.x, -(ez - P0.pos.z));
-            const dd = Math.hypot(ex - P0.pos.x, ez - P0.pos.z);
+            const bearing = Math.atan2(ex - PREF.x, -(ez - PREF.z));
+            const dd = Math.hypot(ex - PREF.x, ez - PREF.z);
             const score = Math.abs(bearing + 0.06) * 100 + Math.abs(dd - 20) * 0.3;
             if (dd < 70 && score < best) {
               best = score;
@@ -1334,10 +1485,13 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     }
     bm.instanceMatrix.needsUpdate = true;
   };
+  /** where the old eye-level view stood: the hero pivot and the crop are set out around it */
+  const PREF = new THREE.Vector3(42, 5.5, 12);
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
   const tmp = new THREE.Vector3();
-  const P0 = { pos: new THREE.Vector3(42, 5.5, 12), look: new THREE.Vector3(30, 3.5, -110) };
+  // the opening view: high over the farm, looking into a hazy sun across the patchwork to the yard and the hills
+  const P0 = { pos: new THREE.Vector3(240, 135, 250), look: new THREE.Vector3(-60, -25, -380) };
   const P1 = { pos: new THREE.Vector3(-0.5, 2.4, 27), look: new THREE.Vector3(0, 1.2, 2) };
   let last = 0;
   let frames = 0;
@@ -1377,7 +1531,12 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     skyDome.position.copy(camPos);
 
     // the sun's shadows cover the stretch of land in front of the camera
-    tmp.copy(camLook).sub(camPos).setY(0).normalize().multiplyScalar(45).add(camPos);
+    tmp.copy(camLook).sub(camPos).setY(0).normalize().multiplyScalar(45 + 330 * (1 - a)).add(camPos);
+    const sb = SB + 420 * (1 - a);
+    if (Math.abs(sun.shadow.camera.right - sb) > 0.5) {
+      Object.assign(sun.shadow.camera, { left: -sb, right: sb, top: sb, bottom: -sb });
+      sun.shadow.camera.updateProjectionMatrix();
+    }
     tmp.y = h(tmp.x, tmp.z);
     sun.target.position.copy(tmp);
     sun.position.copy(tmp).add(SUN);
