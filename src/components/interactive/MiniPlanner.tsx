@@ -59,9 +59,9 @@ export function MiniPlanner() {
   const label = "mb-2.5 block text-sm text-ink-900/60";
 
   return (
-    <div data-no-reveal className="border border-ink-900/15 bg-white/40 text-ink-900">
+    <div data-no-reveal className="border border-ink-900/15 text-ink-900">
       {/* choices */}
-      <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-2 md:gap-8">
+      <div className="grid gap-6 bg-sand-50 p-5 sm:p-7 md:grid-cols-2 md:gap-8">
         <div>
           <p className={label}>{ar ? "ماذا تزرع؟" : "What are you growing?"}</p>
           <div className="grid grid-cols-3 border border-ink-900/15">
@@ -115,7 +115,7 @@ export function MiniPlanner() {
       </div>
 
       {/* what we suggest, and a quote for it */}
-      <div className="border-t border-ink-900/15 bg-sand-100 p-5 sm:p-7" aria-live="polite">
+      <div className="border-t border-ink-900/15 p-5 sm:p-7" aria-live="polite">
         <p className={label}>{ar ? "المعدات المقترحة" : "Suggested equipment"}</p>
         {plan.length === 0 ? (
           <p className="text-sm text-ink-900/70">{ar ? "اختر حاجة واحدة على الأقل." : "Pick at least one need."}</p>

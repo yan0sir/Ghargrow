@@ -6,7 +6,7 @@ import { MiniPlanner } from "@/components/interactive/MiniPlanner";
 /** "Not sure what your land needs?" — the mini farm planner, shared by Home and Contact. */
 export function PlannerSection({ lang }: { lang: Locale }) {
   return (
-    <section className="border-t border-ink-900/10 bg-sand-50 text-ink-900">
+    <section className="bg-sand-100 text-ink-900">
       <div className="wrap section-y grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
         <div className="max-w-xl">
           <SplitHeading className="h2">

@@ -384,6 +384,8 @@ function buildBlades(L: Layout, h: (x: number, z: number) => number, n: number, 
   let k = 0;
   for (let tries = 0; tries < n * 6 && k < n; tries++) {
     const r = 0.6 + 90 * Math.pow(Math.random(), 1.7);
+    // thin the middle out to the same density as 12 m away, or the blades pile into a smooth blob there
+    if (r < 12 && Math.random() > Math.pow(r / 12, 1.41)) continue;
     const a = Math.random() * Math.PI * 2;
     const x = -2 + Math.cos(a) * r,
       z = 20 + Math.sin(a) * r;

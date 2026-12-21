@@ -31,6 +31,13 @@ function Pill({ href: to, children, light = false }: { href: string; children: R
   );
 }
 
+/** small line icons for the aftersales cards: support, training, maintenance */
+const SERVICE_ICON = [
+  <svg key="support" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3.5" y="13" width="3.5" height="6" /><rect x="17" y="13" width="3.5" height="6" /><path d="M18.75 19v.5a2 2 0 0 1-2 2H13" /></svg>,
+  <svg key="training" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M2.5 9.5 12 5l9.5 4.5L12 14z" /><path d="M6.5 11.5V16c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5" /><path d="M21.5 9.5V15" /></svg>,
+  <svg key="maintenance" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9l-9.5 9.5a2.1 2.1 0 0 1-3-3l9.5-9.5a4 4 0 0 0-1.9-1.9z" /><path d="M14.5 5.5 17 3l1 3 3 1-2.5 2.5" /></svg>,
+];
+
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
@@ -74,31 +81,30 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* Product categories: accordion beside a turntable stage */}
       <CategoryAccordion />
 
-      {/* Aftersales: label left, heading + lead offset, three tall photo cards split by thin rules */}
+      {/* Aftersales: three plain cards, each with its number, a title, a rule with a small line icon, and the detail */}
       <section className="bg-sand-50">
         <div className="wrap section-y">
-          <div>
-              <SplitHeading className="h2 font-light!">
-                {lang === "ar" ? "نبقى في الحقل بعد البيع" : "We Stay in the Field After the Sale"}
-              </SplitHeading>
-              <p className="mt-6 max-w-[660px] text-[17px] leading-[1.4] text-pretty text-ink-900/70">
-                {lang === "ar"
-                  ? "تدريب على المعدات، وصيانة دورية، وقطع غيار أصلية، ومهندسون جاهزون للاستجابة في كل فروعنا في ليبيا."
-                  : "Operator training, scheduled maintenance, genuine parts and engineers on call from every one of our branches across Libya."}
-              </p>
-          </div>
-          <div className="mt-14 grid border-b border-ink-900/15 md:mt-20 md:grid-cols-3">
+          <SplitHeading className="h2 font-light!">
+            {lang === "ar" ? "نبقى في الحقل بعد البيع" : "We Stay in the Field After the Sale"}
+          </SplitHeading>
+          <p className="mt-6 max-w-[660px] text-[17px] leading-[1.4] text-pretty text-ink-900/70">
+            {lang === "ar"
+              ? "تدريب على المعدات، وصيانة دورية، وقطع غيار أصلية، ومهندسون جاهزون للاستجابة في كل فروعنا في ليبيا."
+              : "Operator training, scheduled maintenance, genuine parts and engineers on call from every one of our branches across Libya."}
+          </p>
+          <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
             {services.map((s, i) => (
-              <Link
-                key={s.id}
-                href={href(`/services#${s.id}`, lang)}
-                className={`group block pb-12 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15 md:ps-7" : ""} ${i < services.length - 1 ? "md:pe-7" : ""}`}
-              >
-                <div className="relative aspect-[426/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(34vw,600px)]">
-                  <Image src={s.image} alt="" fill sizes="(max-width:768px) 90vw, 30vw" className="object-cover transition duration-700 group-hover:scale-105" />
+              <Link key={s.id} href={href(`/services#${s.id}`, lang)} className="group flex flex-col bg-sand-100 transition-colors hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-green-700">
+                <div className="flex min-h-[220px] flex-col justify-between p-7 md:min-h-[280px]">
+                  <span className="text-[34px] leading-none font-medium text-ink-900 tabular-nums">{i + 1}</span>
+                  <p className="mt-10 max-w-[300px] text-[30px] leading-[1.1] font-light tracking-tight text-balance text-ink-900 md:text-[34px]">{s.title[lang]}</p>
                 </div>
-                <p className="mt-8 text-[20px] leading-tight text-ink-900 group-hover:text-green-700">{s.title[lang]}</p>
-                <p className="mt-4 max-w-[400px] text-[17px] leading-[1.4] text-pretty text-ink-900/70">{s.short[lang]}</p>
+                <div className="relative h-px bg-ink-900/20">
+                  <span className="absolute end-7 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-ink-900/25 bg-sand-100 text-ink-900/60 transition-colors group-hover:border-green-700 group-hover:bg-green-100 group-hover:text-green-700">
+                    {SERVICE_ICON[i % SERVICE_ICON.length]}
+                  </span>
+                </div>
+                <p className="max-w-[360px] p-7 pt-9 text-[17px] leading-[1.4] text-pretty text-ink-900/75">{s.short[lang]}</p>
               </Link>
             ))}
           </div>
