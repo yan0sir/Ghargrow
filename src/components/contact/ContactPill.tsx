@@ -44,7 +44,7 @@ export function ContactPill() {
         href={waLink(site.defaultWhatsapp, d.contact.waGeneral)}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center bg-whatsapp px-3.5 py-3 text-ink-900 hover:brightness-95 focus-visible:brightness-95"
+        className="group flex items-center bg-whatsapp px-3.5 py-3 text-sand-50 hover:bg-green-800 focus-visible:bg-green-800"
         aria-label={d.nav.talk}
       >
         <IconWhatsApp className="size-6 shrink-0" />

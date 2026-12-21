@@ -136,7 +136,7 @@ export default async function CareersPage({ params }: PageProps<"/[lang]/careers
                           href={waLink(site.defaultWhatsapp, `${d.cta.apply}: ${j.title[lang]}`)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-12 items-center gap-3 bg-whatsapp px-6 text-ink-900"
+                          className="inline-flex h-12 items-center gap-3 bg-whatsapp px-6 text-sand-50"
                         >
                           <IconWhatsApp /> {d.cta.whatsapp}
                         </a>

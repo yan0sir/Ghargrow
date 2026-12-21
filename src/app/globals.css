@@ -17,7 +17,7 @@
   --ink-900: #14140f;
   --ink-700: #524f4b;
   --ink-400: #67635c; /* ≥4.5:1 on sand-50 and sand-100 (WCAG AA) */
-  --whatsapp: #25d366;
+  --whatsapp: var(--green-700); /* WhatsApp buttons use the brand green */
   --gutter: clamp(16px, 3vw, 40px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

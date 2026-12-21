@@ -109,7 +109,7 @@ export function StickyBuyBar({ name }: { name: string }) {
       <a href={`tel:${branches[0].phone}`} className="grid w-14 place-items-center bg-ink-900 text-white" aria-label={d.cta.call}>
         <IconPhone />
       </a>
-      <a href={waLink(site.defaultWhatsapp, msg)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-whatsapp px-4 text-ink-900">
+      <a href={waLink(site.defaultWhatsapp, msg)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-whatsapp px-4 text-sand-50">
         <IconWhatsApp /> <span className="text-sm font-medium">{d.cta.whatsapp}</span>
       </a>
     </div>

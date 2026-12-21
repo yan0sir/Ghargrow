@@ -55,16 +55,16 @@ export function MiniPlanner() {
     window.open(waLink(site.defaultWhatsapp, msg), "_blank", "noopener");
   };
 
-  const field = "w-full min-w-0 rounded-none border border-sand-50/15 bg-transparent px-4 py-3 text-sand-50 outline-none transition placeholder:text-sand-50/45 focus:border-green-300";
-  const label = "mb-2.5 block text-sm text-sand-50/60";
+  const field = "w-full min-w-0 rounded-none border border-ink-900/15 bg-white/60 px-4 py-3 text-ink-900 outline-none transition placeholder:text-ink-900/45 focus:border-green-700";
+  const label = "mb-2.5 block text-sm text-ink-900/60";
 
   return (
-    <div data-no-reveal className="border border-sand-50/15 text-sand-50">
+    <div data-no-reveal className="border border-ink-900/15 bg-white/40 text-ink-900">
       {/* choices */}
       <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-2 md:gap-8">
         <div>
           <p className={label}>{ar ? "ماذا تزرع؟" : "What are you growing?"}</p>
-          <div className="grid grid-cols-3 border border-sand-50/15">
+          <div className="grid grid-cols-3 border border-ink-900/15">
             {CROPS.map((c) => {
               const on = crop === c.id;
               return (
@@ -73,7 +73,7 @@ export function MiniPlanner() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setCrop(c.id)}
-                  className={`px-2 py-2.5 text-sm transition focus-visible:outline-2 focus-visible:outline-green-300 ${on ? "bg-green-300 font-semibold text-ink-900" : "text-sand-50/75 hover:bg-sand-50/5"}`}
+                  className={`px-2 py-2.5 text-sm transition focus-visible:outline-2 focus-visible:outline-green-700 ${on ? "bg-green-700 font-semibold text-sand-50" : "text-ink-900/75 hover:bg-ink-900/5"}`}
                 >
                   {c[l]}
                 </button>
@@ -85,11 +85,11 @@ export function MiniPlanner() {
         <label className="block">
           <span className={`${label} flex items-baseline justify-between`}>
             <span>{ar ? "مساحة الأرض" : "Land size"}</span>
-            <span className="text-base font-semibold text-green-300 tabular-nums">
+            <span className="text-base font-semibold text-green-700 tabular-nums">
               {ha} {ar ? "هكتار" : "ha"}
             </span>
           </span>
-          <input type="range" min={5} max={1500} step={5} value={ha} onChange={(e) => setHa(Number(e.target.value))} className="mt-3 w-full accent-[#b5d28a]" />
+          <input type="range" min={5} max={1500} step={5} value={ha} onChange={(e) => setHa(Number(e.target.value))} className="mt-3 w-full accent-[#43780e]" />
         </label>
 
         <div className="md:col-span-2">
@@ -103,7 +103,7 @@ export function MiniPlanner() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id]))}
-                  className={`flex items-center gap-1.5 border px-3.5 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-green-300 ${on ? "border-green-300 bg-green-300/15 text-sand-50" : "border-sand-50/15 text-sand-50/70 hover:border-sand-50/45"}`}
+                  className={`flex items-center gap-1.5 border px-3.5 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-green-700 ${on ? "border-green-700 bg-green-100 text-green-800" : "border-ink-900/15 text-ink-900/70 hover:border-ink-900/45"}`}
                 >
                   {on && <Check />}
                   {g[l]}
@@ -115,15 +115,15 @@ export function MiniPlanner() {
       </div>
 
       {/* what we suggest, and a quote for it */}
-      <div className="border-t border-sand-50/15 bg-black/20 p-5 sm:p-7" aria-live="polite">
+      <div className="border-t border-ink-900/15 bg-sand-100 p-5 sm:p-7" aria-live="polite">
         <p className={label}>{ar ? "المعدات المقترحة" : "Suggested equipment"}</p>
         {plan.length === 0 ? (
-          <p className="text-sm text-sand-50/70">{ar ? "اختر حاجة واحدة على الأقل." : "Pick at least one need."}</p>
+          <p className="text-sm text-ink-900/70">{ar ? "اختر حاجة واحدة على الأقل." : "Pick at least one need."}</p>
         ) : (
           <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]">
             {plan.map((x) => (
               <li key={x.slug}>
-                {findProduct(x.slug)!.name} <span className="text-green-300 tabular-nums">× {x.qty}</span>
+                {findProduct(x.slug)!.name} <span className="text-green-700 tabular-nums">× {x.qty}</span>
               </li>
             ))}
           </ul>
@@ -131,7 +131,7 @@ export function MiniPlanner() {
         <form onSubmit={send} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder={ar ? "اسمك" : "Your name"} aria-label={ar ? "اسمك" : "Your name"} autoComplete="name" />
           <input required value={contact} onChange={(e) => setContact(e.target.value)} className={field} placeholder={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} aria-label={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} autoComplete="tel" />
-          <button disabled={plan.length === 0} className="col-span-2 bg-green-300 px-6 py-3 font-semibold whitespace-nowrap sm:col-span-1 text-ink-900 transition hover:bg-sand-50 disabled:opacity-50">
+          <button disabled={plan.length === 0} className="col-span-2 bg-green-700 px-6 py-3 font-semibold whitespace-nowrap text-sand-50 transition hover:bg-green-800 sm:col-span-1 disabled:opacity-50">
             {ar ? "أرسل لي السعر" : "Get my quote"}
           </button>
         </form>

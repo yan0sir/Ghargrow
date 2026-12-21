@@ -9,7 +9,7 @@ const styles: Record<Variant, string> = {
   outline: "border border-ink-900/80 text-ink-900 hover:bg-ink-900 hover:text-white",
   light: "border border-white/70 text-white hover:bg-white hover:text-ink-900",
   ghost: "text-ink-900 px-0! hover:text-green-700",
-  whatsapp: "bg-whatsapp text-ink-900 hover:brightness-95",
+  whatsapp: "bg-whatsapp text-sand-50 hover:bg-green-800",
 };
 
 export const btnClass = (v: Variant = "primary", extra = "") =>

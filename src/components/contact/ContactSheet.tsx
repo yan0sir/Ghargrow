@@ -132,7 +132,7 @@ export function ContactSheet() {
             href={waLink(site.defaultWhatsapp, msg)}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center justify-between bg-whatsapp px-5 py-5 text-ink-900 transition hover:brightness-95"
+            className="group flex items-center justify-between bg-whatsapp px-5 py-5 text-sand-50 transition hover:bg-green-800"
           >
             <span className="flex items-center gap-3">
               <IconWhatsApp className="size-7" />

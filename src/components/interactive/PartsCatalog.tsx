@@ -96,7 +96,7 @@ export function PartsCatalog() {
             href={waLink(site.defaultWhatsapp, d.parts.photoMsg)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-14 items-center gap-3 bg-whatsapp px-8 text-ink-900 hover:brightness-95"
+            className="inline-flex h-14 items-center gap-3 bg-whatsapp px-8 text-sand-50 hover:bg-green-800"
           >
             <IconWhatsApp /> {d.cta.askWhatsapp}
           </a>
