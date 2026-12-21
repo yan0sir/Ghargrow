@@ -9,9 +9,8 @@ import { waLink } from "@/lib/whatsapp";
 import { planFarm } from "./Quiz";
 
 /*
- * Homepage farm planner, in a two-panel card: crop tiles, a land-size slider and goal pills on the left;
- * the live recommendation on the right (size of the setup, a scale bar, the equipment list)
- * with a short form that sends the plan to our team on WhatsApp.
+ * Homepage farm planner, kept to one screen: crop, land size and needs on top; the suggested equipment
+ * underneath with a one-line form that sends the plan to our team on WhatsApp.
  */
 const GOALS = [
   { id: "irrigate", en: "Irrigate", ar: "الري" },
@@ -44,11 +43,6 @@ export function MiniPlanner() {
   const [contact, setContact] = useState("");
   const plan = useMemo(() => planFarm({ goals, crop, ha, water: "none" }), [goals, crop, ha]);
 
-  // size of the setup, from the land size
-  const tier = ha <= 50 ? { en: "Starter", ar: "أساسي", den: "A compact setup for a small farm.", dar: "تجهيز مدمج لمزرعة صغيرة." }
-    : ha <= 400 ? { en: "Working farm", ar: "مزرعة عاملة", den: "A full set of machines for a mid-size farm.", dar: "مجموعة معدات كاملة لمزرعة متوسطة." }
-    : { en: "Large scale", ar: "نطاق واسع", den: "Several pivots and machines for a large operation.", dar: "عدة محاور ومعدات لمشروع كبير." };
-  const scale = Math.round(8 + (Math.log(ha / 5) / Math.log(300)) * 92);
   const cropName = CROPS.find((c) => c.id === crop)![l];
 
   const send = (e: React.FormEvent) => {
@@ -61,105 +55,86 @@ export function MiniPlanner() {
     window.open(waLink(site.defaultWhatsapp, msg), "_blank", "noopener");
   };
 
-  const field = "w-full min-w-0 rounded-none border border-sand-50/15 bg-sand-50/[0.04] px-5 py-3.5 text-sand-50 outline-none transition placeholder:text-sand-50/45 focus:border-green-300";
+  const field = "w-full min-w-0 rounded-none border border-sand-50/15 bg-transparent px-4 py-3 text-sand-50 outline-none transition placeholder:text-sand-50/45 focus:border-green-300";
+  const label = "mb-2.5 block text-sm text-sand-50/60";
 
   return (
-    <div data-no-reveal className="rounded-none border border-sand-50/15 bg-sand-50/[0.04] p-5 text-sand-50 sm:p-8">
-      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-        {/* choices */}
-        <div className="space-y-8">
-          <div>
-            <p className="mb-3 text-sm font-semibold">{ar ? "ماذا تزرع؟" : "What are you growing?"}</p>
-            <div className="grid grid-cols-3 gap-2">
-              {CROPS.map((c) => {
-                const on = crop === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setCrop(c.id)}
-                    className={`rounded-none border p-4 text-start text-sm transition ${on ? "border-green-300 bg-green-300/15 text-sand-50" : "border-sand-50/15 text-sand-50/70 hover:border-sand-50/45"}`}
-                  >
-                    {c[l]}
-                  </button>
-                );
-              })}
-            </div>
+    <div data-no-reveal className="border border-sand-50/15 text-sand-50">
+      {/* choices */}
+      <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-2 md:gap-8">
+        <div>
+          <p className={label}>{ar ? "ماذا تزرع؟" : "What are you growing?"}</p>
+          <div className="grid grid-cols-3 border border-sand-50/15">
+            {CROPS.map((c) => {
+              const on = crop === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setCrop(c.id)}
+                  className={`px-2 py-2.5 text-sm transition focus-visible:outline-2 focus-visible:outline-green-300 ${on ? "bg-green-300 font-semibold text-ink-900" : "text-sand-50/75 hover:bg-sand-50/5"}`}
+                >
+                  {c[l]}
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          <label className="block">
-            <span className="mb-2 flex items-baseline justify-between text-sm">
-              <span className="text-sand-50/65">{ar ? "مساحة الأرض" : "Land size"}</span>
-              <span className="font-semibold text-green-300">
-                {ha} {ar ? "هكتار" : "ha"}
-              </span>
+        <label className="block">
+          <span className={`${label} flex items-baseline justify-between`}>
+            <span>{ar ? "مساحة الأرض" : "Land size"}</span>
+            <span className="text-base font-semibold text-green-300 tabular-nums">
+              {ha} {ar ? "هكتار" : "ha"}
             </span>
-            <input type="range" min={5} max={1500} step={5} value={ha} onChange={(e) => setHa(Number(e.target.value))} className="w-full accent-[#b5d28a]" />
-          </label>
+          </span>
+          <input type="range" min={5} max={1500} step={5} value={ha} onChange={(e) => setHa(Number(e.target.value))} className="mt-3 w-full accent-[#b5d28a]" />
+        </label>
 
-          <div>
-            <p className="mb-3 text-sm font-semibold">{ar ? "ماذا تحتاج؟" : "What do you need?"}</p>
-            <div className="flex flex-wrap gap-2">
-              {GOALS.map((g) => {
-                const on = goals.includes(g.id);
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id]))}
-                    className={`flex items-center gap-2 rounded-none border px-4 py-2.5 text-sm transition ${on ? "border-green-300 bg-green-300 text-ink-900" : "border-sand-50/15 text-sand-50/85 hover:border-sand-50/50"}`}
-                  >
-                    {on && <Check />}
-                    {g[l]}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="md:col-span-2">
+          <p className={label}>{ar ? "ماذا تحتاج؟" : "What do you need?"}</p>
+          <div className="flex flex-wrap gap-2">
+            {GOALS.map((g) => {
+              const on = goals.includes(g.id);
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id]))}
+                  className={`flex items-center gap-1.5 border px-3.5 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-green-300 ${on ? "border-green-300 bg-green-300/15 text-sand-50" : "border-sand-50/15 text-sand-50/70 hover:border-sand-50/45"}`}
+                >
+                  {on && <Check />}
+                  {g[l]}
+                </button>
+              );
+            })}
           </div>
         </div>
+      </div>
 
-        {/* recommendation */}
-        <div data-tone="dark" className="flex flex-col gap-4 rounded-none border border-sand-50/10 bg-black/20 p-6 text-sand-50">
-          <p className="text-sm text-sand-50/55">{ar ? "المقترح" : "Recommended"}</p>
-          <div aria-live="polite">
-            <p className="text-5xl font-semibold tracking-tight text-green-300">{tier[l]}</p>
-            <p className="mt-2 text-sand-50/70">{ar ? tier.dar : tier.den}</p>
-          </div>
-          <div>
-            <div className="mb-2 flex justify-between text-xs text-sand-50/50">
-              <span>{ar ? "حجم التجهيز" : "Setup size"}</span>
-              <span>
-                {plan.length} {ar ? "بنود" : plan.length === 1 ? "item" : "items"}
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-sand-50/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-green-300 to-[#e4f0b8] transition-[width] duration-500" style={{ width: `${Math.min(100, scale)}%` }} />
-            </div>
-          </div>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-sand-50/70">
-            {plan.length === 0 ? (
-              <li>{ar ? "اختر هدفاً واحداً على الأقل." : "Pick at least one goal."}</li>
-            ) : (
-              plan.map((x) => (
-                <li key={x.slug}>
-                  · {findProduct(x.slug)!.name} × {x.qty}
-                </li>
-              ))
-            )}
+      {/* what we suggest, and a quote for it */}
+      <div className="border-t border-sand-50/15 bg-black/20 p-5 sm:p-7" aria-live="polite">
+        <p className={label}>{ar ? "المعدات المقترحة" : "Suggested equipment"}</p>
+        {plan.length === 0 ? (
+          <p className="text-sm text-sand-50/70">{ar ? "اختر حاجة واحدة على الأقل." : "Pick at least one need."}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]">
+            {plan.map((x) => (
+              <li key={x.slug}>
+                {findProduct(x.slug)!.name} <span className="text-green-300 tabular-nums">× {x.qty}</span>
+              </li>
+            ))}
           </ul>
-          <div className="mt-auto border-t border-sand-50/10 pt-4">
-            <p className="text-sm font-semibold">{ar ? "احصل على سعر دقيق لهذه الخطة" : "Get an exact price for this plan"}</p>
-            <form onSubmit={send} className="mt-5 grid gap-2 sm:grid-cols-2">
-              <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder={ar ? "اسمك" : "Your name"} aria-label={ar ? "اسمك" : "Your name"} autoComplete="name" />
-              <input required value={contact} onChange={(e) => setContact(e.target.value)} className={field} placeholder={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} aria-label={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} autoComplete="tel" />
-              <button disabled={plan.length === 0} className="rounded-none bg-green-300 px-6 py-3.5 font-semibold text-ink-900 transition hover:scale-[1.02] disabled:opacity-50 sm:col-span-2">
-                {ar ? "أرسل لي السعر" : "Get my quote"}
-              </button>
-            </form>
-          </div>
-        </div>
+        )}
+        <form onSubmit={send} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <input required value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder={ar ? "اسمك" : "Your name"} aria-label={ar ? "اسمك" : "Your name"} autoComplete="name" />
+          <input required value={contact} onChange={(e) => setContact(e.target.value)} className={field} placeholder={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} aria-label={ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"} autoComplete="tel" />
+          <button disabled={plan.length === 0} className="col-span-2 bg-green-300 px-6 py-3 font-semibold whitespace-nowrap sm:col-span-1 text-ink-900 transition hover:bg-sand-50 disabled:opacity-50">
+            {ar ? "أرسل لي السعر" : "Get my quote"}
+          </button>
+        </form>
       </div>
     </div>
   );
