@@ -21,6 +21,26 @@ FIELDS = [
     (-440, -560, 230, 3),
 ]
 ROAD = [(4, 120), (-50, 45), (-135, 0), (-140, -140), (-20, -260), (85, -330), (170, -430), (260, -900), (300, -1400)]
+# round every bend (Chaikin corner cutting), then drop the points a straight run doesn't need
+def _chaikin(pts, n):
+    for _ in range(n):
+        out = [pts[0]]
+        for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+            out += [(0.75 * ax + 0.25 * bx, 0.75 * az + 0.25 * bz), (0.25 * ax + 0.75 * bx, 0.25 * az + 0.75 * bz)]
+        out.append(pts[-1])
+        pts = out
+    return pts
+def _rdp(pts, eps):
+    if len(pts) < 3:
+        return pts
+    (ax, az), (bx, bz) = pts[0], pts[-1]
+    L = math.hypot(bx - ax, bz - az) or 1e-9
+    d = [abs((bx - ax) * (az - pz) - (ax - px) * (bz - az)) / L for px, pz in pts[1:-1]]
+    i = max(range(len(d)), key=d.__getitem__)
+    if d[i] < eps:
+        return [pts[0], pts[-1]]
+    return _rdp(pts[:i + 2], eps)[:-1] + _rdp(pts[i + 1:], eps)
+ROAD = [(round(x, 2), round(z, 2)) for x, z in _rdp(_chaikin(ROAD, 4), 0.35)]
 # the hay field in front of the camera: an oriented rectangle (centre, angle, half sizes); cut, raked into windrows, baled
 HAY = {"c": (-20, -81), "a": -1.4208, "h": (72, 50)}
 HU = (math.cos(HAY["a"]), math.sin(HAY["a"]))

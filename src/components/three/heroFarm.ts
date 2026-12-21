@@ -863,6 +863,10 @@ function dotFields(L: Layout, h: (x: number, z: number) => number, cowProto: THR
   m.identity();
   return out;
 }
+/** where the extra products stand by the yard (x, z, turn) */
+const ALFALFA = { x: -5.0, z: 13.4, r: 0.25 };
+const SULPHUR = { x: 0.9, z: 15.6, r: -0.2 };
+const GRAB = { x: 9.0, z: 7.0, r: -0.9 };
 /** the stack of bales by the yard: offsets (along, up, across) from its spot, and a small turn each */
 const YARD = { x: 6.5, z: -0.8, r: -0.4 };
 const YARD_BALES: [number, number, number, number][] = [
@@ -1168,6 +1172,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
   // the road the tractor drives: cumulative lengths of its first three legs
   let roadLen: number[] = [];
+  let roadEnd = 1;
   const props = new THREE.Group();
   scene.add(props);
 
@@ -1368,6 +1373,44 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         part("Bales").visible = false; // drawn with the field's bales instead
         props.add(set);
       });
+      // more of the range by the yard: alfalfa seed and sulphur bentonite in sacks on pallets, a GrabPack bale grab
+      const pallet = (x: number, z: number, turn: number) => {
+        const g = new THREE.Group();
+        const wood = new THREE.MeshStandardMaterial({ color: 0x9a7b55, roughness: 0.95 });
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.14, 1.0), wood);
+        deck.position.y = 0.07;
+        deck.castShadow = deck.receiveShadow = true;
+        g.add(deck);
+        g.position.set(x, h(x, z), z);
+        g.rotation.y = turn;
+        props.add(g);
+        return g;
+      };
+      for (const [url, at] of [
+        ["/models/alfalfa.glb", ALFALFA],
+        ["/models/sulphur.glb", SULPHUR],
+      ] as const)
+        files.load(url, (_, sack) => {
+          const g = pallet(at.x, at.z, at.r);
+          for (let l = 0; l < 3; l++)
+            for (let i = 0; i < 2; i++) {
+              const c = sack.clone();
+              // lying flat, two to a layer, each layer turned a little
+              c.rotation.set(-Math.PI / 2, 0, (l % 2 ? 0.04 : -0.03) + i * 0.02);
+              c.position.set(-0.28 + i * 0.56, 0.24 + l * 0.2, 0.4 - (l % 2) * 0.03);
+              g.add(c);
+            }
+          // one stood up against the stack, its face to the camera
+          const front = sack.clone();
+          front.position.set(0.1, 0.14, 0.62);
+          front.rotation.set(-0.12, 0.2, 0);
+          g.add(front);
+        });
+      files.load("/models/grabpack.glb", (_, grab) => {
+        grab.position.set(GRAB.x, h(GRAB.x, GRAB.z), GRAB.z);
+        grab.rotation.y = GRAB.r;
+        props.add(grab);
+      });
 
       // a stack of 24 at the near corner of the hay field, with the bale wagon that built it
       const stack = hay.world(-hay.end - 5, -layout.hay.h[1] + 12, new THREE.Vector3());
@@ -1386,6 +1429,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       }
       files.load("/models/autostack.glb", (_, set) => {
         const at = hay.world(-hay.end - 4, -layout.hay.h[1] - 5, new THREE.Vector3());
+        wagonAt.set(at.x, 0, at.z);
         set.position.set(at.x, h(at.x, at.z), at.z);
         set.rotation.y = -layout.hay.a + 0.3;
         scene.add(set);
@@ -1394,7 +1438,16 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       tractor.group.position.set(-7.2, h(-7.2, 2.5), 2.5);
       const R = layout.road;
       roadLen = [0];
-      for (let i = 0; i < 3; i++) roadLen.push(roadLen[i] + Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]));
+      for (let i = 0; i < R.length - 1; i++) roadLen.push(roadLen[i] + Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]));
+      // the tractor and trailer run from the yard gate to the bend beyond the hay field, then round again
+      let best = 1e9;
+      R.forEach(([x, z], i) => {
+        const d = Math.hypot(x + 140, z + 140);
+        if (d < best) {
+          best = d;
+          roadEnd = roadLen[i];
+        }
+      });
       loaded = true;
     })
     .catch(() => {});
@@ -1405,6 +1458,12 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     { id: "bales", pos: new THREE.Vector3(YARD.x, 1.6, YARD.z), label: [2.6, 0.8] },
     { id: "seeds", pos: new THREE.Vector3(-1.6, 1.15, 9.5), label: [0, 1.6] },
     { id: "parts", pos: new THREE.Vector3(3.4, 1.2, 12.2), label: [0, 1.4] },
+    { id: "alfalfa", pos: new THREE.Vector3(ALFALFA.x, 1.0, ALFALFA.z), label: [0, 1.0] },
+    { id: "sulphur", pos: new THREE.Vector3(SULPHUR.x, 1.0, SULPHUR.z), label: [0, 1.0] },
+    { id: "grabpack", pos: new THREE.Vector3(GRAB.x, 3.2, GRAB.z), label: [0, 1.2] },
+    { id: "baler", pos: new THREE.Vector3() },
+    { id: "rake", pos: new THREE.Vector3() },
+    { id: "autostack", pos: new THREE.Vector3() },
   ];
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 7000);
@@ -1456,7 +1515,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   const onRoad = (s: number, g: THREE.Object3D) => {
     const R = L!.road;
     let i = 0;
-    while (i < 2 && s > roadLen[i + 1]) i++;
+    while (i < R.length - 2 && s > roadLen[i + 1]) i++;
     const t = (s - roadLen[i]) / (roadLen[i + 1] - roadLen[i]);
     const dx = R[i + 1][0] - R[i][0],
       dz = R[i + 1][1] - R[i][1];
@@ -1549,6 +1608,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   /** where the old eye-level view stood: the hero pivot and the crop are set out around it */
   const PREF = new THREE.Vector3(42, 5.5, 12);
   const turbineRotors: THREE.Object3D[] = [];
+  const wagonAt = new THREE.Vector3(1e5, 0, 1e5);
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
   const tmp = new THREE.Vector3();
@@ -1642,7 +1702,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         anchors[1].pos.set(x, h(x, z) + 3.6, z);
       }
       // tractor and trailer up the road to the yard, then back round
-      const total = roadLen[3];
+      const total = roadEnd;
       const s = (t * 5.5 + 60) % total;
       onRoad(s, roadRig.group);
       roadRig.wheels.forEach((w) => (w.rotation.z = -s / 0.85));
@@ -1655,7 +1715,14 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       onCircle(fx, fz, 160, ca + 0.035, grainCart.group);
       grainCart.wheels.forEach((w) => (w.rotation.z = -t * 2));
       if (H && bales) hayWork(H, bales, t);
-      for (const an of anchors) if (an.id !== "irrigation") an.pos.y = h(an.pos.x, an.pos.z) + (an.id === "tractors" ? 3.6 : an.id === "bales" ? 1.6 : 1.2);
+      // the machines working the hay field carry their own names
+      balerImp.getWorldPosition(tmp);
+      anchors[ANCHOR.baler].pos.set(tmp.x, 0, tmp.z);
+      rakeImp.getWorldPosition(tmp);
+      anchors[ANCHOR.rake].pos.set(tmp.x, 0, tmp.z);
+      anchors[ANCHOR.autostack].pos.copy(wagonAt);
+      const lift: Record<string, number> = { tractors: 3.6, bales: 1.6, grabpack: 3.2, baler: 3.4, rake: 2.2, autostack: 3.6, alfalfa: 1.0, sulphur: 1.0 };
+      for (const an of anchors) if (an.id !== "irrigation") an.pos.y = h(an.pos.x, an.pos.z) + (lift[an.id] ?? 1.2);
     }
     files.blink(t);
     turbineRotors.forEach((r, i) => (r.rotation.z -= dt * (0.9 + 0.1 * i)));
@@ -1700,6 +1767,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     });
   };
 
+  const ANCHOR = Object.fromEntries(anchors.map((a, i) => [a.id, i])) as Record<string, number>;
   const dispose = () => {
     gone = true;
     for (const m of [tractor, roadRig, combine, grainCart, rake, baler]) m.dispose();

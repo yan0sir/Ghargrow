@@ -5,7 +5,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { useSite } from "@/components/providers/SiteProvider";
 import { Btn } from "@/components/ui/Btn";
 import { ContactButton } from "@/components/contact/ContactButton";
-import { categories } from "@/content/catalog";
+import { categories, products, type CategorySlug } from "@/content/catalog";
 import { href } from "@/lib/i18n";
 import { mountFarm } from "@/components/three/heroFarm";
 
@@ -19,13 +19,20 @@ import { mountFarm } from "@/components/three/heroFarm";
 const K0 = 0.4;
 const K1 = 0.95;
 
-const SPOTS = [
+const SPOTS: { id: string; cat: CategorySlug | null; product?: string }[] = [
   { id: "tractors", cat: "tractors-machinery" },
   { id: "irrigation", cat: "irrigation" },
   { id: "bales", cat: "bale-handling" },
   { id: "seeds", cat: "seeds-fertilizers" },
   { id: "parts", cat: null },
-] as const;
+  // single products on show: their own names, linking to their own pages
+  { id: "alfalfa", cat: "seeds-fertilizers", product: "alfalfa-seeds" },
+  { id: "sulphur", cat: "seeds-fertilizers", product: "sulphur-bentonite-90" },
+  { id: "grabpack", cat: "bale-handling", product: "arcusin-grabpack" },
+  { id: "baler", cat: "tractors-machinery", product: "claas-quadrant-5200-evo" },
+  { id: "rake", cat: "tractors-machinery", product: "claas-liner-2800" },
+  { id: "autostack", cat: "bale-handling", product: "arcusin-autostack-xp" },
+];
 
 export function HeroReveal() {
   const { d, lang, lite } = useSite();
@@ -167,8 +174,9 @@ export function HeroReveal() {
         <div ref={spotsRef} className="pointer-events-none absolute inset-0 z-20 [&>a]:pointer-events-auto">
           {SPOTS.map((s) => {
             const cat = s.cat ? categories.find((c) => c.slug === s.cat)! : null;
-            const label = cat ? cat.title[lang] : d.nav.parts;
-            const to = cat ? `/products/${cat.slug}` : "/spare-parts";
+            const item = s.product ? products.find((p) => p.slug === s.product) : undefined;
+            const label = item ? item.name : cat ? cat.title[lang] : d.nav.parts;
+            const to = item ? `/products/${item.category}/${item.slug}` : cat ? `/products/${cat.slug}` : "/spare-parts";
             return (
               <a
                 key={s.id}

@@ -179,11 +179,8 @@ export function FarmStory() {
             progress = clamp((s.progress - REVEAL) / (1 - REVEAL - EXIT));
             const x = clamp((s.progress - (1 - EXIT)) / EXIT);
             exitX = x;
-            // after the sweep the empty stage (title fading) turns the next section's sand colour; nothing moves
-            const tint = ease(clamp((x - 0.75) / 0.25));
-            const from = [0xf1, 0xf5, 0xf8],
-              to = [0xf1, 0xee, 0xe9];
-            stageEl.style.backgroundColor = fly < 1 ? "transparent" : `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * tint)).join(",")})`;
+            // the stage is the site's sand (#f1eee9) throughout, the same as the sections round it
+            stageEl.style.backgroundColor = fly < 1 ? "transparent" : "#f1eee9";
             content.forEach((c) => (c.style.opacity = x > 0 ? String(1 - clamp((x - 0.55) / 0.4)) : ""));
           },
         });
