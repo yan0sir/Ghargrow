@@ -541,88 +541,6 @@ function buildClouds() {
 }
 
 /* ───────── the leafy crop under the hero pivot, in rings, nodding in the wind ───────── */
-function buildCrop(L: Layout, h: (x: number, z: number) => number, n: number, from: THREE.Vector2) {
-  const pos: number[] = [],
-    col: number[] = [],
-    fl: number[] = [];
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2 + Math.random() * 0.5;
-    const len = 0.2 + Math.random() * 0.12,
-      w = 0.1 + Math.random() * 0.05,
-      y0 = 0.14 + Math.random() * 0.26,
-      up = 0.15 + Math.random() * 0.55;
-    const dx = Math.cos(a),
-      dz = Math.sin(a);
-    const b = [dx * 0.03, y0, dz * 0.03];
-    const tip = [b[0] + dx * len * Math.cos(up), y0 + len * Math.sin(up), b[2] + dz * len * Math.cos(up)];
-    const mid = [(b[0] + tip[0]) / 2, (b[1] + tip[1]) / 2 + 0.02, (b[2] + tip[2]) / 2];
-    const sx = -dz * w * 0.5,
-      sz = dx * w * 0.5;
-    const l = [mid[0] + sx, mid[1], mid[2] + sz],
-      r = [mid[0] - sx, mid[1], mid[2] - sz];
-    pos.push(...b, ...l, ...tip, ...b, ...tip, ...r);
-    const c0 = 0.55,
-      c1 = 0.95,
-      c2 = 1.15;
-    col.push(c0, c0, c0, c1, c1, c1, c2, c2, c2, c0, c0, c0, c2, c2, c2, c1, c1, c1);
-    fl.push(0, 0.5, 1, 0, 1, 0.5);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  geo.setAttribute("aFl", new THREE.Float32BufferAttribute(fl, 1));
-  geo.setAttribute("normal", new THREE.Float32BufferAttribute(Array(pos.length / 3).fill([0, 1, 0]).flat(), 3));
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = time;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime; attribute float aFl;").replace(
-      "#include <project_vertex>",
-      `vec4 wp = instanceMatrix * vec4(transformed, 1.0);
-      vec3 rt = instanceMatrix[3].xyz;
-      float gust = 0.5 + 0.5 * sin(dot(rt.xz, vec2(${(WIND.x * 0.09).toFixed(4)}, ${(-WIND.y * 0.09).toFixed(4)})) - uTime * 1.7);
-      float nod = (0.03 + 0.07 * gust * gust) * aFl + 0.025 * aFl * sin(uTime * 4.1 + rt.x * 3.1 + rt.z * 2.3);
-      wp.xz += vec2(${WIND.x.toFixed(3)}, ${(-WIND.y).toFixed(3)}) * nod;
-      wp.y -= nod * 0.3;
-      vec4 mvPosition = modelViewMatrix * wp;
-      gl_Position = projectionMatrix * mvPosition;`,
-    );
-  };
-  const mesh = new THREE.InstancedMesh(geo, mat, n);
-  const [fx, fz, fr] = L.fields[0];
-  const m = new THREE.Matrix4(),
-    q = new THREE.Quaternion(),
-    s = new THREE.Vector3(),
-    p = new THREE.Vector3(),
-    c = new THREE.Color(),
-    up = new THREE.Vector3(0, 1, 0);
-  let k = 0;
-  for (let tries = 0; tries < n * 8 && k < n; tries++) {
-    // spread out from the camera's opening spot, thinning with distance
-    const dist = 2 + 150 * Math.pow(Math.random(), 1.7);
-    const bearing = -0.9 + Math.random() * 2.3;
-    let x = from.x + Math.sin(bearing) * dist,
-      z = from.y - Math.cos(bearing) * dist;
-    const d = Math.hypot(x - fx, z - fz);
-    if (d > fr - 1.5 || d < 10) continue;
-    // onto the nearest row ring
-    const rr = Math.round(d / 0.76) * 0.76 + (Math.random() - 0.5) * 0.06;
-    x = fx + ((x - fx) / d) * rr;
-    z = fz + ((z - fz) / d) * rr;
-    p.set(x, h(x, z), z);
-    q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
-    const far = Math.max(0, dist - 30) / 45;
-    s.set(1.05 + far * 0.7, 0.9 + Math.random() * 0.35 + far * 0.2, 1.05 + far * 0.7);
-    m.compose(p, q, s);
-    mesh.setMatrixAt(k, m);
-    c.setHSL(0.25 + Math.random() * 0.04, 0.55 + Math.random() * 0.15, 0.2 + Math.random() * 0.07);
-    mesh.setColorAt(k, c);
-    k++;
-  }
-  mesh.count = k;
-  mesh.receiveShadow = true;
-  mesh.frustumCulled = false;
-  return mesh;
-}
 
 /* ───────── the hay field: windrows, the straw sticking out of them, and the bales ───────── */
 type Hay = ReturnType<typeof hayFrame>;
@@ -864,8 +782,8 @@ function dotFields(L: Layout, h: (x: number, z: number) => number, cowProto: THR
   return out;
 }
 /** where the extra products stand by the yard (x, z, turn) */
-const ALFALFA = { x: -5.0, z: 13.4, r: 0.25 };
-const SULPHUR = { x: 0.9, z: 15.6, r: -0.2 };
+const COMBINE = { x: -17, z: -16, r: -0.5 };
+const MARKANT = { x: -1.5, z: -3, r: 0.3 };
 const GRAB = { x: 9.0, z: 7.0, r: -0.9 };
 /** the stack of bales by the yard: offsets (along, up, across) from its spot, and a small turn each */
 const YARD = { x: 6.5, z: -0.8, r: -0.4 };
@@ -1228,7 +1146,6 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       ground.receiveShadow = true;
       scene.add(ground);
       scene.add(buildBlades(layout, h, small ? 60000 : 160000, hay.inHay));
-      scene.add(buildCrop(layout, h, small ? 30000 : 90000, new THREE.Vector2(PREF.x, PREF.z)));
       scene.add(buildWindrows(hay, h, range, small));
       scene.add(buildStraw(hay, h, range, small ? 12000 : 40000));
 
@@ -1265,21 +1182,6 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
       const land = gltf.scene;
       look(land);
-      // wind turbines along the wooded ridge, their rotors turning slowly
-      const towerProto = land.getObjectByName("Turbine"),
-        rotorProto = land.getObjectByName("TurbineRotor");
-      if (towerProto && rotorProto)
-        for (const [x, z, y] of layout.turbines) {
-          const t = towerProto.clone();
-          t.position.set(x, y, z);
-          t.rotation.y = 0.45;
-          const r = rotorProto.clone();
-          r.position.set(0, 81.2, 3.7);
-          r.rotation.z = Math.random() * 6;
-          t.add(r);
-          scene.add(t);
-          turbineRotors.push(r);
-        }
       // cattle on the pastures and round bales left on the stubble, out across the patchwork
       scene.add(...dotFields(layout, h, land.getObjectByName("Cow") as THREE.Mesh | undefined, baleTex, small));
       // scenery stands where Blender put it
@@ -1337,25 +1239,10 @@ export function mountFarm(canvas: HTMLCanvasElement) {
           if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
         });
         scene.add(root);
-        // the hero pivot's last tower starts in the left of the opening view, near the edge of its circle
-        let a0 = fi * 1.7;
-        if (fi === 0) {
-          let best = 1e9;
-          const R0 = nSpans * SPAN;
-          for (let a = 0; a < Math.PI * 2; a += 0.002) {
-            const ex = cx + Math.cos(a) * R0,
-              ez = cz - Math.sin(a) * R0;
-            const bearing = Math.atan2(ex - PREF.x, -(ez - PREF.z));
-            const dd = Math.hypot(ex - PREF.x, ez - PREF.z);
-            const score = Math.abs(bearing + 0.06) * 100 + Math.abs(dd - 20) * 0.3;
-            if (dd < 70 && score < best) {
-              best = score;
-              a0 = a;
-            }
-          }
-        }
-        // the hero pivot walks away from the camera at a real end-tower pace (about 4 m a minute)
-        const w = fi === 1 ? 0 : fi === 0 ? -0.0004 : (fi % 2 ? -1 : 1) * 0.0011;
+        // the hero pivot starts with its arm reaching across the field toward the hay, in the opening view
+        const a0 = fi === 0 ? 3.55 : fi * 1.7;
+        // every pivot turns round its whole circle, slowly but at a pace you can see (the hero one in about three minutes)
+        const w = fi === 0 ? -0.035 : (fi % 2 ? -1 : 1) * 0.022;
         pivots.push({ cx, cz, ch, arm, spans, a0, w });
       });
 
@@ -1373,38 +1260,15 @@ export function mountFarm(canvas: HTMLCanvasElement) {
         part("Bales").visible = false; // drawn with the field's bales instead
         props.add(set);
       });
-      // more of the range by the yard: alfalfa seed and sulphur bentonite in sacks on pallets, a GrabPack bale grab
-      const pallet = (x: number, z: number, turn: number) => {
-        const g = new THREE.Group();
-        const wood = new THREE.MeshStandardMaterial({ color: 0x9a7b55, roughness: 0.95 });
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.14, 1.0), wood);
-        deck.position.y = 0.07;
-        deck.castShadow = deck.receiveShadow = true;
-        g.add(deck);
-        g.position.set(x, h(x, z), z);
-        g.rotation.y = turn;
-        props.add(g);
-        return g;
-      };
+      // more machines by the yard: a DOMINATOR combine, a MARKANT baler and a GrabPack bale grab
       for (const [url, at] of [
-        ["/models/alfalfa.glb", ALFALFA],
-        ["/models/sulphur.glb", SULPHUR],
+        ["/models/dominator-low.glb", COMBINE],
+        ["/models/markant.glb", MARKANT],
       ] as const)
-        files.load(url, (_, sack) => {
-          const g = pallet(at.x, at.z, at.r);
-          for (let l = 0; l < 3; l++)
-            for (let i = 0; i < 2; i++) {
-              const c = sack.clone();
-              // lying flat, two to a layer, each layer turned a little
-              c.rotation.set(-Math.PI / 2, 0, (l % 2 ? 0.04 : -0.03) + i * 0.02);
-              c.position.set(-0.28 + i * 0.56, 0.24 + l * 0.2, 0.4 - (l % 2) * 0.03);
-              g.add(c);
-            }
-          // one stood up against the stack, its face to the camera
-          const front = sack.clone();
-          front.position.set(0.1, 0.14, 0.62);
-          front.rotation.set(-0.12, 0.2, 0);
-          g.add(front);
+        files.load(url, (_, m) => {
+          m.position.set(at.x, h(at.x, at.z), at.z);
+          m.rotation.y = at.r;
+          props.add(m);
         });
       files.load("/models/grabpack.glb", (_, grab) => {
         grab.position.set(GRAB.x, h(GRAB.x, GRAB.z), GRAB.z);
@@ -1458,8 +1322,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     { id: "bales", pos: new THREE.Vector3(YARD.x, 1.6, YARD.z), label: [2.6, 0.8] },
     { id: "seeds", pos: new THREE.Vector3(-1.6, 1.15, 9.5), label: [0, 1.6] },
     { id: "parts", pos: new THREE.Vector3(3.4, 1.2, 12.2), label: [0, 1.4] },
-    { id: "alfalfa", pos: new THREE.Vector3(ALFALFA.x, 1.0, ALFALFA.z), label: [0, 1.0] },
-    { id: "sulphur", pos: new THREE.Vector3(SULPHUR.x, 1.0, SULPHUR.z), label: [0, 1.0] },
+    { id: "combine", pos: new THREE.Vector3(COMBINE.x, 4, COMBINE.z), label: [0, 3.5] },
+    { id: "markant", pos: new THREE.Vector3(MARKANT.x, 2, MARKANT.z), label: [0, 1.8] },
     { id: "grabpack", pos: new THREE.Vector3(GRAB.x, 3.2, GRAB.z), label: [0, 1.2] },
     { id: "baler", pos: new THREE.Vector3() },
     { id: "rake", pos: new THREE.Vector3() },
@@ -1605,9 +1469,6 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     }
     bm.instanceMatrix.needsUpdate = true;
   };
-  /** where the old eye-level view stood: the hero pivot and the crop are set out around it */
-  const PREF = new THREE.Vector3(42, 5.5, 12);
-  const turbineRotors: THREE.Object3D[] = [];
   const wagonAt = new THREE.Vector3(1e5, 0, 1e5);
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
@@ -1677,7 +1538,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       // pivots walk round; each span hangs between towers that ride the ground
       for (const pv of pivots) {
         // scrolling walks the hero pivot on, so it stands in the background of the landed view
-        const ang = pv.a0 + pv.w * t - (pv === pivots[0] ? smooth(0.4, 0.9, k) * 0.3 : 0);
+        const ang = (pv.a0 + pv.w * t) % (Math.PI * 2);
         pv.arm.rotation.y = ang;
         const c = Math.cos(ang),
           s = Math.sin(ang);
@@ -1695,8 +1556,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       if (p0) {
         const ang = p0.arm.rotation.y;
         armU.value = ang;
-        // the overhang's tip: the part of the pivot that reaches into the landed view
-        const r = p0.spans.length * SPAN + OVERHANG - 2;
+        // the point on the arm nearest the landed view's background; off to the side while the arm is round the far side
+        const r = THREE.MathUtils.clamp((40 - p0.cx) * Math.cos(ang) - (-70 - p0.cz) * Math.sin(ang), 8, p0.spans.length * SPAN + OVERHANG - 2);
         const x = p0.cx + Math.cos(ang) * r,
           z = p0.cz - Math.sin(ang) * r;
         anchors[1].pos.set(x, h(x, z) + 3.6, z);
@@ -1721,11 +1582,11 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       rakeImp.getWorldPosition(tmp);
       anchors[ANCHOR.rake].pos.set(tmp.x, 0, tmp.z);
       anchors[ANCHOR.autostack].pos.copy(wagonAt);
-      const lift: Record<string, number> = { tractors: 3.6, bales: 1.6, grabpack: 3.2, baler: 3.4, rake: 2.2, autostack: 3.6, alfalfa: 1.0, sulphur: 1.0 };
+      const lift: Record<string, number> = { tractors: 3.6, bales: 1.6, grabpack: 3.2, baler: 3.4, rake: 2.2, autostack: 3.6, combine: 4.2, markant: 2.2 };
       for (const an of anchors) if (an.id !== "irrigation") an.pos.y = h(an.pos.x, an.pos.z) + (lift[an.id] ?? 1.2);
     }
     files.blink(t);
-    turbineRotors.forEach((r, i) => (r.rotation.z -= dt * (0.9 + 0.1 * i)));
+
 
     renderer.render(scene, camera);
     // where the sun stands on screen; the glare fades as the camera comes down to the yard

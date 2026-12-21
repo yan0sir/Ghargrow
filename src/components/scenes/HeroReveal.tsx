@@ -26,8 +26,8 @@ const SPOTS: { id: string; cat: CategorySlug | null; product?: string }[] = [
   { id: "seeds", cat: "seeds-fertilizers" },
   { id: "parts", cat: null },
   // single products on show: their own names, linking to their own pages
-  { id: "alfalfa", cat: "seeds-fertilizers", product: "alfalfa-seeds" },
-  { id: "sulphur", cat: "seeds-fertilizers", product: "sulphur-bentonite-90" },
+  { id: "combine", cat: "tractors-machinery", product: "claas-dominator-260" },
+  { id: "markant", cat: "tractors-machinery", product: "claas-markant-650" },
   { id: "grabpack", cat: "bale-handling", product: "arcusin-grabpack" },
   { id: "baler", cat: "tractors-machinery", product: "claas-quadrant-5200-evo" },
   { id: "rake", cat: "tractors-machinery", product: "claas-liner-2800" },
