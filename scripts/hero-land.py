@@ -536,6 +536,29 @@ for i in range(48):
     pond.face([pc[0], ring[(i + 1) % 48], ring[i]], 0, (1, 1, 1))
 pond.done(scen)
 
+# ── wind turbines on the ridge: a tower (with its nacelle) and a rotor that turns, placed in the browser ──
+M_TURB = mat("H_turbine", srgb("eef0ee"), rough=0.5)
+tw = B("Turbine", [M_TURB])
+tw.rod((0, -1, 0), (0, 80, 0), 2.1, 0, (1, 1, 1), seg=14, r2=1.2)
+tw.box((0, 81.2, -0.6), (2.6, 2.8, 8.0), 0, 0, (1, 1, 1))
+tw.done()
+rot_ = B("TurbineRotor", [M_TURB])
+rot_.blob((0, 0, 0), (1.2, 1.2, 1.6), 0, (1, 1, 1), sub=1, rough=0.0)
+for k in range(3):
+    a = k * 2 * math.pi / 3
+    d = (math.cos(a), math.sin(a))
+    n = (-d[1], d[0])
+    pts = []
+    for i, (r, w) in enumerate(((1.0, 1.3), (8, 2.1), (20, 1.6), (34, 1.0), (45, 0.4))):
+        pts.append((rot_.v((d[0] * r - n[0] * w * 0.25, d[1] * r - n[1] * w * 0.25, 0.25)), rot_.v((d[0] * r + n[0] * w * 0.75, d[1] * r + n[1] * w * 0.75, 0.0))))
+    for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+        rot_.face([a0, b0, b1, a1], 0, (1, 1, 1))
+rot_.done()
+TURBINES = [(-860, -1480), (-470, -1620), (-90, -1760), (300, -1660), (690, -1560)]
+lay = json.load(open(OUT_JSON))
+lay["turbines"] = [[x, z, round(H(x, z), 2)] for x, z in TURBINES]
+json.dump(lay, open(OUT_JSON, "w"), separators=(",", ":"))
+
 # ── a grazing cow, instanced over the pastures in the browser ──
 cow = B("Cow", [M_COW])
 cow.box((0, 1.05, 0), (2.1, 0.95, 0.8), 0, 0, (1, 1, 1))

@@ -19,8 +19,8 @@ import { models } from "./glb";
 
 /** horizon haze and zenith: a clear summer afternoon */
 /** a hazy, sunlit sky: pale at the horizon, a soft blue overhead */
-const SKY = 0xe2e2d8;
-const ZENITH = 0x8fb2cf;
+const SKY = 0xd9dcd4;
+const ZENITH = 0x9fb6c6;
 
 export type FarmAnchor = { id: string; pos: THREE.Vector3; label?: [number, number] };
 
@@ -34,6 +34,7 @@ type Layout = {
   /** the patchwork: a grid of rectangular fields squared to the hay field (cell 0,0); t = type per cell, -1 none */
   plots: { s: [number, number]; iu: [number, number]; iv: [number, number]; t: number[] };
   pond: [number, number, number];
+  turbines: [number, number, number][];
 };
 /** patchwork field types */
 const PLOUGHED = 0,
@@ -62,6 +63,7 @@ const LOOK: Record<string, { c: number; m?: number; r?: number }> = {
   H_steel: { c: 0x8d949a, m: 0.5, r: 0.5 },
   H_water: { c: 0x7e9ba3, m: 0.2, r: 0.06 },
   H_cow: { c: 0xffffff, r: 0.85 },
+  H_turbine: { c: 0xeef0ee, r: 0.5 },
 };
 
 const SPAN = 46.4;
@@ -204,8 +206,15 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
         vec2 p = vWp.xz;
         float nA = vnoise(p * 0.004) * 0.6 + vnoise(p * 0.021) * 0.3 + vnoise(p * 0.13) * 0.1;
         // grassland between the circles, out to the hills
-        vec3 col = mix(vec3(0.34, 0.47, 0.17), vec3(0.47, 0.56, 0.24), nA);
-        col = mix(col, vec3(0.28, 0.40, 0.14), smoothstep(0.62, 0.9, vnoise(p * 0.05)) * 0.45);
+        vec3 col = mix(vec3(0.29, 0.35, 0.19), vec3(0.38, 0.43, 0.25), nA);
+        col = mix(col, vec3(0.24, 0.30, 0.16), smoothstep(0.62, 0.9, vnoise(p * 0.05)) * 0.45);
+        // grain: fine speckle that fades out where it gets smaller than a pixel
+        float grainFade = 1.0 - smoothstep(0.25, 1.2, fwidth(p.x) * 2.7);
+        float grain = (vnoise(p * 2.7) - 0.5) * grainFade;
+        // the far ridge is wooded: a dark, lumpy canopy
+        float ridge = smoothstep(-1150.0, -1450.0, p.y + (vnoise(p * 0.004) - 0.5) * 260.0);
+        vec3 forest = mix(vec3(0.10, 0.13, 0.09), vec3(0.17, 0.21, 0.13), vnoise(p * 0.09) * 0.6 + vnoise(p * 0.4) * 0.4);
+        col = mix(col, forest, ridge);
         // the grassy paddock round the yard where the camera lands
         float pd = length(p - vec2(-5.0, 18.0)) + (vnoise(p * 0.05) - 0.5) * 34.0;
         vec3 grass = mix(vec3(0.30, 0.42, 0.15), vec3(0.42, 0.50, 0.22), vnoise(p * 0.07));
@@ -222,18 +231,20 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
             if (ty > -0.5) {
               float cu = (fract(fu) - 0.5) * uPG.x, cv = (fract(fv) - 0.5) * uPG.y;
               float e = min(uPG.x * 0.5 - abs(cu), uPG.y * 0.5 - abs(cv)) + (vnoise(p * 0.08) - 0.5) * 1.6;
-              float inP = smoothstep(2.6, 3.6, e);
+              float inP = smoothstep(2.6, 3.6, e) * (1.0 - ridge);
               float hc = hash2(ic);
               float v = vnoise(p * 0.02 + ic * 3.1) * 0.65 + vnoise(p * 0.11) * 0.35;
               vec3 c;
               if (ty < ${PLOUGHED}.5) {
-                c = mix(vec3(0.40, 0.31, 0.22), vec3(0.50, 0.40, 0.29), v);
+                c = mix(vec3(0.30, 0.23, 0.17), vec3(0.42, 0.33, 0.24), v);
+                c *= 1.0 + grain * 0.6;
                 float fwd = fwidth(cv) * 18.0;
                 c *= 1.0 - 0.18 * (0.5 + 0.5 * cos(cv * 18.0)) * (1.0 - smoothstep(0.4, 1.4, fwd));
                 c *= 0.95 + 0.05 * step(0.5, fract(cv / 6.0));
                 c = mix(c, c * 0.86, 1.0 - smoothstep(8.0, 11.0, e));
               } else if (ty < ${WHEAT}.5) {
-                c = mix(vec3(0.78, 0.64, 0.36), vec3(0.88, 0.75, 0.47), v);
+                c = mix(vec3(0.74, 0.63, 0.40), vec3(0.86, 0.76, 0.52), v);
+                c *= 1.0 + grain * 0.5;
                 float tm = mod(cv, 24.0);
                 float tw = fwidth(cv) * 2.0;
                 c *= 1.0 - 0.22 * (1.0 - smoothstep(0.25, 0.25 + tw, min(abs(tm - 1.0), abs(tm - 2.9))));
@@ -241,11 +252,12 @@ function groundMaterial(L: Layout, cut: { value: number }, hayS: { value: THREE.
                 float wave = sin(dot(p, vec2(${(WIND.x * 0.06).toFixed(4)}, ${(-WIND.y * 0.06).toFixed(4)})) - uTime * 1.4 + vnoise(p * 0.01) * 6.0);
                 c *= 1.0 + 0.07 * wave;
               } else if (ty < ${STUBBLE}.5) {
-                c = mix(vec3(0.72, 0.64, 0.45), vec3(0.80, 0.72, 0.52), v);
+                c = mix(vec3(0.74, 0.64, 0.44), vec3(0.84, 0.74, 0.53), v);
+                c *= 1.0 + grain * 0.3;
                 c *= 0.92 + 0.08 * step(0.5, fract(cv / 9.0));
                 c = mix(c, vec3(0.62, 0.62, 0.40), smoothstep(0.7, 0.9, vnoise(p * 0.04)) * 0.3);
               } else {
-                c = mix(vec3(0.33, 0.47, 0.18), vec3(0.45, 0.56, 0.25), v);
+                c = mix(vec3(0.28, 0.35, 0.18), vec3(0.37, 0.43, 0.24), v);
                 c *= 0.9 + 0.1 * vnoise(p * 0.6);
               }
               c *= 0.96 + 0.08 * hc;
@@ -1072,11 +1084,11 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 260, 3400);
+  scene.fog = new THREE.Fog(SKY, 320, 4600);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
@@ -1088,7 +1100,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(ZENITH) }, uS: { value: new THREE.Vector3(-150, 92, -175).normalize() } },
+      uniforms: { uH: { value: new THREE.Color(SKY) }, uZ: { value: new THREE.Color(ZENITH) }, uS: { value: new THREE.Vector3(-0.62 * Math.cos(0.1), Math.sin(0.1), -0.78 * Math.cos(0.1)).normalize() } },
       vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
       fragmentShader: `uniform vec3 uH; uniform vec3 uZ; uniform vec3 uS; varying vec3 vD; void main(){ float t = pow(smoothstep(0.0, 0.5, vD.y), 0.8); vec3 c = mix(uH, uZ, t); float g = max(dot(normalize(vD), uS), 0.0); c += vec3(1.0, 0.9, 0.72) * (pow(g, 5.0) * 0.32 + pow(g, 60.0) * 0.6 + pow(g, 900.0) * 2.0); gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
@@ -1098,7 +1110,7 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   skyDome.renderOrder = -10;
   scene.add(skyDome);
 
-  scene.add(new THREE.HemisphereLight(0xd3e3f3, 0x7a6845, 0.8));
+  scene.add(new THREE.HemisphereLight(0xdfe3e0, 0x6f6450, 1.0));
   // a low, warm sun ahead and to the left: the haze glows, shadows run toward the camera, the spray is lit from behind
   const sun = new THREE.DirectionalLight(0xffe0b0, 3.1);
   sun.castShadow = true;
@@ -1109,7 +1121,9 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const SUN = new THREE.Vector3(-150, 92, -175).setLength(700);
+  // the sun the eye sees sits low over the far ridge, ahead and a little left; the light falls a bit higher so the land still reads
+  const SUNVIS = new THREE.Vector3(-0.62 * Math.cos(0.1), Math.sin(0.1), -0.78 * Math.cos(0.1)).normalize();
+  const SUN = new THREE.Vector3(-0.62 * Math.cos(0.38), Math.sin(0.38), -0.78 * Math.cos(0.38)).setLength(700);
 
   const clouds = buildClouds();
   // a clear, hazy sky as in the opening view: the clouds stay off
@@ -1246,6 +1260,21 @@ export function mountFarm(canvas: HTMLCanvasElement) {
 
       const land = gltf.scene;
       look(land);
+      // wind turbines along the wooded ridge, their rotors turning slowly
+      const towerProto = land.getObjectByName("Turbine"),
+        rotorProto = land.getObjectByName("TurbineRotor");
+      if (towerProto && rotorProto)
+        for (const [x, z, y] of layout.turbines) {
+          const t = towerProto.clone();
+          t.position.set(x, y, z);
+          t.rotation.y = 0.45;
+          const r = rotorProto.clone();
+          r.position.set(0, 81.2, 3.7);
+          r.rotation.z = Math.random() * 6;
+          t.add(r);
+          scene.add(t);
+          turbineRotors.push(r);
+        }
       // cattle on the pastures and round bales left on the stubble, out across the patchwork
       scene.add(...dotFields(layout, h, land.getObjectByName("Cow") as THREE.Mesh | undefined, baleTex, small));
       // scenery stands where Blender put it
@@ -1379,6 +1408,38 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   ];
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 7000);
+  // the sun beaming through the haze: a glow, a soft halo and faint rays laid over the picture round where the sun stands
+  const glare = {
+    scene: new THREE.Scene(),
+    cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+    u: { uSun: { value: new THREE.Vector2(0.3, 0.9) }, uAsp: { value: 1 }, uStr: { value: 1 }, uT: time },
+  };
+  glare.scene.add(
+    new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        uniforms: glare.u,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+        vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader: `uniform vec2 uSun; uniform float uAsp; uniform float uStr; uniform float uT; varying vec2 vUv;
+        void main(){
+          vec2 d = (vUv - uSun) * vec2(uAsp, 1.0);
+          float r = length(d);
+          float a = atan(d.y, d.x);
+          float core = exp(-r * r * 90.0) * 1.1;
+          float halo = exp(-r * 3.6) * 0.26 + exp(-r * 10.0) * 0.3;
+          float rays = pow(0.5 + 0.5 * sin(a * 13.0 + sin(a * 4.0 + uT * 0.07) * 2.5), 5.0) * exp(-r * 2.6) * 0.15;
+          float wash = smoothstep(0.6, 1.0, vUv.y) * 0.12;
+          vec3 c = vec3(1.0, 0.9, 0.74) * (core + halo + rays) + vec3(0.95, 0.93, 0.88) * wash;
+          gl_FragColor = vec4(c * uStr, 1.0);
+        }`,
+      }),
+    ),
+  );
   const size = () => {
     const w = canvas.clientWidth,
       hh = canvas.clientHeight;
@@ -1487,11 +1548,12 @@ export function mountFarm(canvas: HTMLCanvasElement) {
   };
   /** where the old eye-level view stood: the hero pivot and the crop are set out around it */
   const PREF = new THREE.Vector3(42, 5.5, 12);
+  const turbineRotors: THREE.Object3D[] = [];
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
   const tmp = new THREE.Vector3();
   // the opening view: high over the farm, looking into a hazy sun across the patchwork to the yard and the hills
-  const P0 = { pos: new THREE.Vector3(240, 135, 250), look: new THREE.Vector3(-60, -25, -380) };
+  const P0 = { pos: new THREE.Vector3(210, 110, 200), look: new THREE.Vector3(-80, -120, -400) };
   const P1 = { pos: new THREE.Vector3(-0.5, 2.4, 27), look: new THREE.Vector3(0, 1.2, 2) };
   let last = 0;
   let frames = 0;
@@ -1526,6 +1588,8 @@ export function mountFarm(canvas: HTMLCanvasElement) {
     camPos.z += back;
     camPos.y += back * 0.12 + h(camPos.x, camPos.z);
     camLook.y += h(camLook.x, camLook.z) * (1 - a);
+    // on tall screens the opening view tilts up so the sun and the ridge stay in frame above the copy
+    if (cw < ch) camLook.y += 95 * (1 - a);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     skyDome.position.copy(camPos);
@@ -1594,8 +1658,17 @@ export function mountFarm(canvas: HTMLCanvasElement) {
       for (const an of anchors) if (an.id !== "irrigation") an.pos.y = h(an.pos.x, an.pos.z) + (an.id === "tractors" ? 3.6 : an.id === "bales" ? 1.6 : 1.2);
     }
     files.blink(t);
+    turbineRotors.forEach((r, i) => (r.rotation.z -= dt * (0.9 + 0.1 * i)));
 
     renderer.render(scene, camera);
+    // where the sun stands on screen; the glare fades as the camera comes down to the yard
+    tmp.copy(camera.position).addScaledVector(SUNVIS, 2000).project(camera);
+    glare.u.uSun.value.set(tmp.x * 0.5 + 0.5, tmp.y * 0.5 + 0.5);
+    glare.u.uAsp.value = cw / ch;
+    glare.u.uStr.value = (tmp.z < 1 ? 1 : 0) * (1 - 0.65 * a);
+    renderer.autoClear = false;
+    renderer.render(glare.scene, glare.cam);
+    renderer.autoClear = true;
     // every few frames, note the colours along the header's line (40px down) so the header can match them
     if (++frames % 12 === 0) {
       const gl = renderer.getContext();
