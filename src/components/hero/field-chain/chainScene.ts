@@ -15,10 +15,10 @@ const LANE = 4.75; // half the width of the strip the machines work; the crop st
 const PIVOT_Z = 6.5; // the pivot's last tower, with its overhang on this side and the spans running away on the other
 const SPANS = 4;
 const PIVOT_X = 33;
-const MOW_X = 14, // each tractor's rear axle
-  RAKE_X = -1,
-  BALE_X = -17,
-  STACK_X = -35;
+const MOW_X = 9, // each tractor's rear axle
+  RAKE_X = -15,
+  BALE_X = -41,
+  STACK_X = -69;
 const CUT_F = MOW_X + 4.9, // where the front mower and the two rear wings cut
   CUT_R = MOW_X - 2.6;
 const LINER_X = RAKE_X - 4.26;
@@ -38,7 +38,7 @@ const SHOTS: Shot[] = [
   { t: [LINER_X + 2.5, 0.4, 0], az: 0.94, el: 0.48, d: 41 },
   { t: [MARK_X + 1.6, 0.8, 0], az: 0.96, el: 0.42, d: 38 },
   { t: [AUTO_X + 4, 1, -0.6], az: 0.98, el: 0.42, d: 41 },
-  { t: [2, 0, 0], az: 0.68, el: 0.46, d: 104 },
+  { t: [-14, 0, 0], az: 0.68, el: 0.46, d: 142 },
 ];
 /** the last stop: every machine in view */
 export const LAST_STOP = SHOTS.length - 1;
@@ -280,7 +280,7 @@ export function mountChain(canvas: HTMLCanvasElement) {
   scene.add(
     // standing alfalfa: sprouts ahead of the pivot, tall by the time the mower reaches it
     flow(alfalfa(9, 4), Math.round(PATCH_X * PATCH_Z * (small ? 2.6 : 3.6)), PATCH_X, PATCH_Z, land, `
-      float grow = 1.0 - smoothstep(${f1(CUT_F + 3)}, ${f1(PIVOT_X + 0.5)}, X + (R - 0.5) * 2.0);
+      float grow = 1.0 - smoothstep(${f1(PIVOT_X - 11)}, ${f1(PIVOT_X + 0.5)}, X + (R - 0.5) * 2.0);
       float keep = smoothstep(0.0, 0.3, E - fract(R * 13.7) * 0.75);
       hS = mix(0.07, 0.6 + 0.2 * R, grow) * keep; wS = mix(0.24, 1.15, grow) * keep;
       if (R > 0.35 + grow) { hS = 0.0; wS = 0.0; }
@@ -317,7 +317,7 @@ export function mountChain(canvas: HTMLCanvasElement) {
       float lift = 1.0 - smoothstep(${f1(PICK_X)}, ${f1(PICK_X + 0.8)}, X - uO.z);
       off.y += lift * 0.35; show *= 1.0 - smoothstep(0.5, 1.0, lift);
       hS = show; wS = 1.05 * show;
-      col = mix(vec3(0.36, 0.49, 0.18), vec3(0.55, 0.59, 0.27), clamp((${f1(CUT_F)} - X) / 38.0 + (h2 - 0.5) * 0.5, 0.0, 1.0)) * (0.72 + 0.45 * u);`);
+      col = mix(vec3(0.36, 0.49, 0.18), vec3(0.55, 0.59, 0.27), clamp((${f1(CUT_F)} - X) / 56.0 + (h2 - 0.5) * 0.5, 0.0, 1.0)) * (0.72 + 0.45 * u);`);
   scene.add(stubble, hay);
 
   /* the machines */
@@ -555,7 +555,7 @@ export function mountChain(canvas: HTMLCanvasElement) {
       tgt.set(mix(A.t[0], B.t[0]), mix(A.t[1], B.t[1]), mix(A.t[2], B.t[2]));
       tgt.x -= wide * 9 * whole;
       if (!flip) tgt.x -= wide * 7 * clamp(1 - f); // the pivot stands clear of the headline
-      if (flip) tgt.x -= 2 + 14 * whole * (1 - 0.7 * wide);
+      if (flip) tgt.x -= 2 + 23 * whole * (1 - 0.7 * wide);
       const turnAz = mix(A.az, B.az) - 0.3 * wide * whole + Math.sin(T * 0.13) * 0.02;
       const az = flip ? Math.PI - turnAz : turnAz,
         el = mix(A.el, B.el) - 0.05 * wide * whole;
