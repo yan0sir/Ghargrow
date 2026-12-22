@@ -5,7 +5,7 @@ import { hasLocale, href } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
 import { brands } from "@/content/catalog";
 import { services, posts } from "@/content/more";
-import { HeroReveal } from "@/components/scenes/HeroReveal";
+import { FieldChainHero } from "@/components/hero/field-chain/FieldChainHero"; // the earlier hero is kept in components/hero/aerial-farm
 import { CategoryAccordion } from "@/components/scenes/CategoryAccordion";
 import { FarmStory } from "@/components/farm/FarmStory";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
@@ -45,7 +45,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <HeroReveal />
+      <FieldChainHero />
 
       {/* Partners */}
       <section className="border-b border-ink-900/10 bg-sand-50">

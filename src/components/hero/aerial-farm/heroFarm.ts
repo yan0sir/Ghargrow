@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildAxion, buildCombine, buildTractorCart } from "@/components/farm/models";
-import { models } from "./glb";
+import { models } from "@/components/three/glb";
 
 /*
  * The live farm behind the home hero. The land is built in Blender (scripts/hero-land.py): a terrain heightmap

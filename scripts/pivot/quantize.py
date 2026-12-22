@@ -47,23 +47,25 @@ for im in g.get("images", []):
 box = {}
 uvt = {}
 for mi, m in enumerate(g["meshes"]):
+    # one box per mesh: its primitives share the node that un-quantises them
+    allp = np.concatenate([read(p["attributes"]["POSITION"]) for p in m["primitives"]])
+    c = (allp.min(0) + allp.max(0)) / 2
+    s = float(np.abs(allp - c).max()) or 1.0
+    box[mi] = (c, s)
     for p in m["primitives"]:
         at = p["attributes"]
-        pos, nor, uv = read(at["POSITION"]), read(at["NORMAL"]), read(at["TEXCOORD_0"])
+        pos, nor, uv = read(at["POSITION"]), read(at["NORMAL"]), read(at["TEXCOORD_0"]) if "TEXCOORD_0" in at else None
         idx = read(p["indices"]).ravel()
-        c = (pos.min(0) + pos.max(0)) / 2
-        s = float(np.abs(pos - c).max()) or 1.0
         q = np.zeros((len(pos), 4), np.int16)
         q[:, :3] = np.round((pos - c) / s * 32767)
         nn = np.zeros((len(pos), 4), np.int8)
         nn[:, :3] = np.round(nor * 127)
-        box[mi] = (c, s)
         new = {
             "POSITION": acc(bufferView=view(q.tobytes(), 8, 34962), componentType=5122, normalized=True, count=len(q), type="VEC3", min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist()),
             "NORMAL": acc(bufferView=view(nn.tobytes(), 4, 34962), componentType=5120, normalized=True, count=len(q), type="VEC3"),
         }
         mat = g["materials"][p["material"]]
-        if "baseColorTexture" in mat.get("pbrMetallicRoughness", {}):
+        if uv is not None and "baseColorTexture" in mat.get("pbrMetallicRoughness", {}):
             uvt[(mi, id(p))] = uv
             new["TEXCOORD_0"] = acc(bufferView=view(uv.astype(np.float32).tobytes(), 8, 34962), componentType=5126, count=len(q), type="VEC2")
         small = len(pos) < 65536
@@ -71,11 +73,15 @@ for mi, m in enumerate(g["meshes"]):
         p["indices"] = acc(bufferView=view(new_i.tobytes(), None, 34963), componentType=5123 if small else 5125, count=len(idx), type="SCALAR")
         p["attributes"] = new
 
-# mesh nodes have identity transforms in this file: put the un-quantising transform on them
-for nd in g["nodes"]:
+# put the un-quantising transform on the mesh nodes; a node with a transform or children of its own keeps it and
+# holds the mesh in a new child
+for nd in list(g["nodes"]):
     if "mesh" in nd:
-        assert not any(k in nd for k in ("translation", "rotation", "scale", "matrix", "children")), nd
         c, s = box[nd["mesh"]]
+        if any(k in nd for k in ("translation", "rotation", "scale", "matrix", "children")):
+            g["nodes"].append({"name": nd.get("name", "") + "_mesh", "mesh": nd.pop("mesh")})
+            nd.setdefault("children", []).append(len(g["nodes"]) - 1)
+            nd = g["nodes"][-1]
         nd["translation"], nd["scale"] = [float(x) for x in c], [s] * 3
 g["bufferViews"], g["accessors"] = views, accs
 while len(out) % 4:

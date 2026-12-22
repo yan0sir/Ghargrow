@@ -7,7 +7,7 @@ import { Btn } from "@/components/ui/Btn";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { categories, products, type CategorySlug } from "@/content/catalog";
 import { href } from "@/lib/i18n";
-import { mountFarm } from "@/components/three/heroFarm";
+import { mountFarm } from "./heroFarm";
 
 /**
  * Home hero — the 3D farm from the 3D page fills the screen from the first frame, with the

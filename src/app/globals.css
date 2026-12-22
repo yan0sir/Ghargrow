@@ -296,6 +296,10 @@ html:not(.lite) .lite-only {
 [data-tone-item][data-on="dark"] .logo-on-dark {
   display: block;
 }
+/* over the home hero's green field the green mark would vanish, so the logo is all white there */
+[data-on-land] [data-tone-item][data-on="dark"] .logo-on-dark {
+  filter: brightness(0) invert(1);
+}
 
 /* phones: once scrolled, the logo gets a solid sand bar so the page never runs under it */
 @media (max-width: 1023px) {
