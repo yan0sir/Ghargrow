@@ -59,7 +59,7 @@ export function MiniPlanner() {
   const label = "mb-2.5 block text-sm text-ink-900/60";
 
   return (
-    <div data-no-reveal className="border border-ink-900/15 text-ink-900">
+    <div data-no-reveal className="bg-sand-100 text-ink-900">
       {/* choices */}
       <div className="grid gap-6 bg-sand-50 p-5 sm:p-7 md:grid-cols-2 md:gap-8">
         <div>

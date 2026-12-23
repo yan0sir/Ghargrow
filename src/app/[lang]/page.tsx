@@ -31,12 +31,8 @@ function Pill({ href: to, children, light = false }: { href: string; children: R
   );
 }
 
-/** small line icons for the aftersales cards: support, training, maintenance */
-const SERVICE_ICON = [
-  <svg key="support" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3.5" y="13" width="3.5" height="6" /><rect x="17" y="13" width="3.5" height="6" /><path d="M18.75 19v.5a2 2 0 0 1-2 2H13" /></svg>,
-  <svg key="training" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M2.5 9.5 12 5l9.5 4.5L12 14z" /><path d="M6.5 11.5V16c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5" /><path d="M21.5 9.5V15" /></svg>,
-  <svg key="maintenance" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9l-9.5 9.5a2.1 2.1 0 0 1-3-3l9.5-9.5a4 4 0 0 0-1.9-1.9z" /><path d="M14.5 5.5 17 3l1 3 3 1-2.5 2.5" /></svg>,
-];
+/** which part of a service photo the card keeps in view */
+const CARD_FOCUS: Record<string, string> = { "after-sales": "object-[50%_38%]" };
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -81,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* Product categories: accordion beside a turntable stage */}
       <CategoryAccordion />
 
-      {/* Aftersales: three plain cards, each with its number, a title, a rule with a small line icon, and the detail */}
+      {/* Aftersales: three cards, each with a photo of the work, its number, a title and the detail */}
       <section className="bg-sand-50">
         <div className="wrap section-y">
           <SplitHeading className="h2 font-light!">
@@ -95,16 +91,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
             {services.map((s, i) => (
               <Link key={s.id} href={href(`/services#${s.id}`, lang)} className="group flex flex-col bg-sand-100 transition-colors hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-green-700">
-                <div className="flex min-h-[220px] flex-col justify-between p-7 md:min-h-[280px]">
-                  <span className="text-[34px] leading-none font-medium text-ink-900 tabular-nums">{i + 1}</span>
-                  <p className="mt-10 max-w-[300px] text-[30px] leading-[1.1] font-light tracking-tight text-balance text-ink-900 md:text-[34px]">{s.title[lang]}</p>
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <Image src={s.image} alt="" fill sizes="(max-width:768px) 92vw, 31vw" className={`object-cover transition-transform duration-700 group-hover:scale-[1.04] ${CARD_FOCUS[s.id] ?? ""}`} />
                 </div>
-                <div className="relative h-px bg-ink-900/20">
-                  <span className="absolute end-7 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-ink-900/25 bg-sand-100 text-ink-900/60 transition-colors group-hover:border-green-700 group-hover:bg-green-100 group-hover:text-green-700">
-                    {SERVICE_ICON[i % SERVICE_ICON.length]}
-                  </span>
+                <div className="flex flex-1 flex-col p-7">
+                  <span className="text-[24px] leading-none font-medium text-ink-900 tabular-nums">{i + 1}</span>
+                  <p className="mt-6 max-w-[300px] text-[30px] leading-[1.1] font-light tracking-tight text-balance text-ink-900 md:text-[34px]">{s.title[lang]}</p>
+                  <p className="mt-4 max-w-[360px] text-[17px] leading-[1.4] text-pretty text-ink-900/75">{s.short[lang]}</p>
                 </div>
-                <p className="max-w-[360px] p-7 pt-9 text-[17px] leading-[1.4] text-pretty text-ink-900/75">{s.short[lang]}</p>
               </Link>
             ))}
           </div>

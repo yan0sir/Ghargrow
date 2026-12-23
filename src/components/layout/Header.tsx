@@ -42,6 +42,8 @@ export function Header() {
         if (!r.width) return;
         const t = toneAt(r.left + r.width / 2, r.top + r.height / 2, ignore);
         if (t) el.dataset.on = t;
+        // on a plain brand-green section the logo's green mark would vanish, so it goes all white
+        el.toggleAttribute("data-on-green", document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).some((x) => x.closest("[data-green]")));
       });
     };
     const onScroll = () => {

@@ -49,6 +49,7 @@ const PINS: Record<string, [number, number, number]> = {
   m3: [LINER_X + 3, 3.4, 0],
   m4: [MARK_X + 3.2, 3.6, -1],
   m5: [AUTO_X + 1, 4, -1.8],
+  id5: [AUTO_X - 1.4, 3.5, AUTO_Z],
   in1: [PIVOT_X + 7, 0.2, 5],
   out1: [PIVOT_X - 13, 0.7, 2],
   in2: [CUT_F + 3, 0.7, 3.4],
@@ -178,10 +179,10 @@ function baleTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#b9ab62";
+  g.fillStyle = "#c9a45c";
   g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 900; i++) {
-    g.strokeStyle = Math.random() < 0.5 ? "rgba(224,212,142,.45)" : "rgba(104,104,48,.4)";
+    g.strokeStyle = Math.random() < 0.5 ? "rgba(238,200,128,.5)" : "rgba(140,92,34,.38)";
     g.lineWidth = 0.6 + Math.random();
     const x = Math.random() * 128,
       y = Math.random() * 128;
@@ -190,7 +191,7 @@ function baleTexture() {
     g.lineTo(x + (Math.random() - 0.5) * 10, y + 6 + Math.random() * 16);
     g.stroke();
   }
-  g.fillStyle = "rgba(236,226,190,.85)";
+  g.fillStyle = "rgba(196,92,44,.8)"; // the orange twine
   for (const y of [38, 88]) g.fillRect(0, y, 128, 2.5);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;

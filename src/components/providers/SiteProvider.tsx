@@ -64,7 +64,7 @@ export function SiteProvider({ lang, children }: { lang: Locale; children: React
   // Smooth scroll (off in lighter mode)
   useEffect(() => {
     if (lite) return;
-    const l = new Lenis({ duration: 1.15, smoothWheel: true });
+    const l = new Lenis({ lerp: 0.075, wheelMultiplier: 0.95, smoothWheel: true, anchors: true }); // glides to a stop after each turn of the wheel
     lenis.current = l;
     l.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => l.raf(time * 1000);

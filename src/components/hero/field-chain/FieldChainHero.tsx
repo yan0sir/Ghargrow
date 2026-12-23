@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useSite } from "@/components/providers/SiteProvider";
@@ -88,7 +89,7 @@ const smooth = (a: number, b: number, v: number) => {
 };
 
 export function FieldChainHero() {
-  const { d, lang, lite } = useSite();
+  const { d, lang, lite, lenis } = useSite();
   const root = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   /** where the scroll is on the chain: 0 the whole block, 1–5 the machines */
@@ -129,7 +130,7 @@ export function FieldChainHero() {
       const dt = Math.min(100, now - before);
       before = now;
       if (!visible) return;
-      sp += (pos.current - sp) * (1 - Math.pow(0.86, dt / 16.7));
+      sp += (pos.current - sp) * (1 - Math.pow(0.91, dt / 16.7));
       if (Math.abs(pos.current - sp) < 0.0004) sp = pos.current;
       const desktop = window.innerWidth >= 768;
       const dir = document.documentElement.dir === "rtl" ? -1 : 1;
@@ -138,7 +139,7 @@ export function FieldChainHero() {
       // the scene keeps clear of the words: to the end side on desktop, above them on phones
       const cx = desktop ? 0.5 + dir * 0.13 : 0.5;
       const cy = desktop ? 0.45 : 0.25 + 0.11 * clamp(sp);
-      const f = Math.floor(sp) + smooth(0.12, 0.88, sp - Math.floor(sp));
+      const f = Math.floor(sp) + smooth(0.04, 0.96, sp - Math.floor(sp));
       const pts = chain.update(f, still ? 0 : now / 1000, cx, cy, dir < 0);
       if (chain.ready()) canvas.dataset.ready = "1";
       steps.forEach((n, i) => {
@@ -199,7 +200,9 @@ export function FieldChainHero() {
         tl.to(q("[data-copy]"), { autoAlpha: 0, y: -40, duration: 0.45 }, 0).to({}, { duration: LEN - 0.45 });
         jump.current = (i) => {
           const st = tl.scrollTrigger!;
-          window.scrollTo({ top: st.start + ((i * ((LEN - 1.35) / N)) / LEN) * (st.end - st.start), behavior: "smooth" });
+          const top = st.start + ((i * ((LEN - 1.35) / N)) / LEN) * (st.end - st.start);
+          if (lenis.current) lenis.current.scrollTo(top, { duration: 1.8, force: true });
+          else window.scrollTo({ top, behavior: "smooth" });
         };
         document.documentElement.toggleAttribute("data-on-land", window.scrollY < tl.scrollTrigger!.end); // the logo goes all white
         const next = root.current!.nextElementSibling as HTMLElement | null;
@@ -210,7 +213,7 @@ export function FieldChainHero() {
         };
       });
     },
-    { scope: root, dependencies: [lite] },
+    { scope: root, dependencies: [lite, lenis] },
   );
 
   return (
@@ -306,6 +309,17 @@ export function FieldChainHero() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* the bale stacker's name plate */}
+            <div className="pointer-events-none absolute inset-0 z-10">
+              <div data-pin="id5" className="invisible absolute top-0 left-0 opacity-0">
+                <span className="absolute bottom-0 left-0 h-7 w-px bg-sand-50 shadow-[0_0_4px_rgb(20_34_10/.7)] md:h-10" />
+                <div data-label dir="ltr" className="absolute bottom-7 left-0 flex w-max -translate-x-1/2 items-center gap-2.5 bg-sand-50 py-1 ps-2 pe-3 whitespace-nowrap text-ink-900 md:bottom-10">
+                  <Image src="/media/logo/arcusin.png" alt="Arcusin" width={948} height={384} className="h-8 w-auto max-w-none shrink-0 md:h-10" />
+                  <span className="border-s border-ink-900/20 ps-2.5 text-[13px] font-medium md:text-[14px]">AutoStack XP</span>
+                </div>
+              </div>
             </div>
 
             {/* the five jobs in order; press one to go to it */}

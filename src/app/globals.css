@@ -296,7 +296,8 @@ html:not(.lite) .lite-only {
 [data-tone-item][data-on="dark"] .logo-on-dark {
   display: block;
 }
-/* over the home hero's green field the green mark would vanish, so the logo is all white there */
+/* over the home hero's green field, or a brand-green section, the green mark would vanish, so the logo is all white there */
+[data-tone-item][data-on-green][data-on="dark"] .logo-on-dark,
 [data-on-land] [data-tone-item][data-on="dark"] .logo-on-dark {
   filter: brightness(0) invert(1);
 }

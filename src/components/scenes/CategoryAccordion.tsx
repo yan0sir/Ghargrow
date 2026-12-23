@@ -7,15 +7,13 @@ import { categories, products } from "@/content/catalog";
 import { href } from "@/lib/i18n";
 import { IconArrow } from "@/components/ui/Icons";
 
-/** the turntable that stands for each category (rendered in Blender, public/tt) */
+/** the product that stands for each category, turning in its own surroundings (scripts/claas/field_turn.py, public/tt/field) */
 const LEAD: Record<string, string> = {
   "tractors-machinery": "claas-axion-820",
   irrigation: "western-center-pivot",
   "bale-handling": "arcusin-autostack-xp",
   "seeds-fertilizers": "alfalfa-seeds",
 };
-/** per-video zoom so every lead machine reads at the tractor's size (the AutoStack turntable is framed looser) */
-const ZOOM: Record<string, number> = { "arcusin-autostack-xp": 1.3 };
 const STEP = 0.8; // scroll per category, in screen heights
 
 /**
@@ -158,15 +156,14 @@ export function CategoryAccordion() {
                         ref={(e) => {
                           vids.current[i] = e;
                         }}
-                        src={`/tt/${slug}.mp4`}
-                        poster={`/tt/${slug}.webp`}
+                        src={`/tt/field/${slug}.mp4`}
+                        poster={`/tt/field/${slug}.webp`}
                         muted
                         loop
                         playsInline
                         preload={i === 0 ? "auto" : "metadata"}
                         aria-label={c.title[lang]}
-                        className="absolute inset-[14%] size-[72%] object-contain"
-                        style={ZOOM[slug] ? { transform: `scale(${ZOOM[slug]})` } : undefined}
+                        className="absolute inset-0 size-full object-cover"
                       />
                     </div>
                   );
@@ -176,13 +173,14 @@ export function CategoryAccordion() {
               {["-start-[6px] -top-[6px]", "-end-[6px] -top-[6px]", "-start-[6px] -bottom-[6px]", "-end-[6px] -bottom-[6px]"].map((p) => (
                 <span key={p} aria-hidden className={`absolute z-20 size-3 bg-green-700 ${p}`} />
               ))}
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-2/5 bg-linear-to-t from-ink-900/80 to-transparent" />
               {/* what's in it */}
-              <ul key={on} className="absolute inset-x-4 bottom-3 z-20 flex animate-[fade_.45s_ease] flex-wrap justify-center gap-x-4 gap-y-0.5 font-mono text-[11px] text-ink-700 md:inset-x-8 md:bottom-6 md:text-[13px]">
+              <ul key={on} className="absolute inset-x-4 bottom-3 z-20 flex animate-[fade_.45s_ease] flex-wrap justify-center gap-x-4 gap-y-0.5 font-mono text-[11px] text-sand-50 md:inset-x-8 md:bottom-6 md:text-[13px]">
                 {products
                   .filter((p) => p.category === categories[on].slug)
                   .map((p) => (
                     <li key={p.slug}>
-                      <Link href={href(`/products/${p.category}/${p.slug}`, lang)} className="hover:text-green-700">
+                      <Link href={href(`/products/${p.category}/${p.slug}`, lang)} className="underline-offset-4 hover:underline">
                         {p.name}
                       </Link>
                     </li>

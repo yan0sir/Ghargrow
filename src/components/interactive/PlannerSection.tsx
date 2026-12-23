@@ -6,15 +6,15 @@ import { MiniPlanner } from "@/components/interactive/MiniPlanner";
 /** "Not sure what your land needs?" — the mini farm planner, shared by Home and Contact. */
 export function PlannerSection({ lang }: { lang: Locale }) {
   return (
-    <section className="bg-sand-100 text-ink-900">
+    <section data-tone="dark" data-green className="bg-green-700 text-sand-50">
       <div className="wrap section-y grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
         <div className="max-w-xl">
-          <SplitHeading className="h2">
+          <SplitHeading className="h2 text-sand-50!">
             {lang === "ar" ? "لست متأكداً مما تحتاجه أرضك؟" : "Not Sure What Your Land Needs?"}
           </SplitHeading>
-          <p className="mt-5 text-[17px] leading-[1.45] text-pretty text-ink-700">
+          <p className="mt-5 text-[17px] leading-[1.45] text-pretty text-sand-50/90">
             {lang === "ar" ? "اختر محصولك ومساحتك واحتياجاتك، وشاهد المعدات المقترحة فوراً. " : "Pick your crop, land size and needs, and see the equipment you need right away. "}
-            <Link href={href("/find-your-machine", lang)} className="text-green-700 underline underline-offset-4 hover:text-ink-900">
+            <Link href={href("/find-your-machine", lang)} className="text-sand-50 underline underline-offset-4 hover:no-underline">
               {lang === "ar" ? "المخطط الكامل" : "Open the full planner"}
             </Link>
           </p>
