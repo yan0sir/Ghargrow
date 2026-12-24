@@ -157,7 +157,6 @@ const en = {
   },
   quiz: {
     title: "Find your machine",
-    lead: "Four quick questions. We'll suggest the right equipment and the branch nearest to you.",
     step: "Step",
     of: "of",
     result: "Our recommendation",
@@ -356,7 +355,6 @@ const ar: Dict = {
   },
   quiz: {
     title: "اعثر على معدتك",
-    lead: "أربعة أسئلة سريعة. سنقترح المعدات المناسبة وأقرب فرع إليك.",
     step: "الخطوة",
     of: "من",
     result: "توصيتنا",

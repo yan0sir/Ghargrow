@@ -134,7 +134,7 @@ export function planFarm(a: Answers): Line[] {
 }
 
 export function Quiz() {
-  const { lang } = useSite();
+  const { lang, lenis } = useSite();
   const t = T[lang as Lang];
   const { add } = useCart();
   const [step, setStep] = useState(0);
@@ -147,20 +147,25 @@ export function Quiz() {
 
   useEffect(() => {
     if (!panel.current) return;
+    // each step starts at the top, also on a phone where the last one may have been scrolled
+    if (window.scrollY > 0) {
+      if (lenis.current) lenis.current.scrollTo(0, { immediate: true });
+      else window.scrollTo(0, 0);
+    }
     gsap.fromTo(panel.current.querySelectorAll("[data-in]"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.6 });
-  }, [step]);
+  }, [step, lenis]);
 
   const plan = useMemo(() => (done ? planFarm(a) : []), [done, a]);
 
   const next = () => setTimeout(() => setStep((s) => s + 1), 160);
   const opt = (on: boolean) =>
-    `group flex min-h-20 items-center justify-between border px-6 py-5 text-start text-xl transition ${
+    `group flex min-h-14 items-center justify-between gap-3 border px-5 py-3 text-start text-lg md:min-h-16 transition ${
       on ? "border-green-300 bg-green-300 text-ink-900" : "border-white/25 text-white hover:border-white hover:bg-white/5"
     }`;
   const branch = branches.find((b) => b.id === a.region) ?? branches[0];
 
   return (
-    <div ref={panel} className="min-h-[70svh]">
+    <div ref={panel}>
       {!done ? (
         <div>
           <div className="flex items-center justify-between">
@@ -176,14 +181,14 @@ export function Quiz() {
           <div className="mt-4 h-px w-full bg-white/15">
             <div className="h-px bg-green-300 transition-all duration-700" style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
           </div>
-          <p data-in className="display mt-12 max-w-4xl text-white!">
+          <p data-in className="display mt-6 max-w-5xl md:mt-8 text-white!">
             {t.q[step]}
           </p>
 
           {step === 0 && (
             <>
-              <p data-in className="mt-4 text-white/60">{t.multi}</p>
-              <div className="mt-10 grid gap-3 sm:grid-cols-2">
+              <p data-in className="mt-2 text-white/60">{t.multi}</p>
+              <div className="mt-6 grid gap-2 sm:grid-cols-2 md:gap-3 lg:grid-cols-3">
                 {GOALS.map((o) => {
                   const on = a.goals.includes(o.id);
                   return (
@@ -204,7 +209,7 @@ export function Quiz() {
                 data-in
                 disabled={!a.goals.length}
                 onClick={() => setStep(1)}
-                className="mt-8 inline-flex h-14 items-center gap-3 bg-green-300 px-8 text-ink-900 transition hover:bg-white disabled:opacity-40"
+                className="mt-6 inline-flex h-12 items-center gap-3 bg-green-300 px-8 text-ink-900 transition hover:bg-white disabled:opacity-40"
               >
                 {t.next} <IconArrow className="size-5" />
               </button>
@@ -212,7 +217,7 @@ export function Quiz() {
           )}
 
           {step === 1 && (
-            <div className="mt-12 grid gap-3 sm:grid-cols-2">
+            <div className="mt-8 grid gap-2 sm:grid-cols-2 md:gap-3">
               {CROPS.map((o) => (
                 <button data-in key={o.id} onClick={() => (setA((x) => ({ ...x, crop: o.id })), next())} className={opt(a.crop === o.id)}>
                   {o[lang as Lang]}
@@ -223,7 +228,7 @@ export function Quiz() {
           )}
 
           {step === 2 && (
-            <div data-in className="mt-12 max-w-2xl">
+            <div data-in className="mt-8 max-w-2xl">
               <div className="flex items-end gap-4">
                 <input
                   type="number"
@@ -243,18 +248,18 @@ export function Quiz() {
                 step={5}
                 value={Math.min(2000, a.ha)}
                 onChange={(e) => setA((x) => ({ ...x, ha: Number(e.target.value) }))}
-                className="mt-8 w-full accent-[#a9d36b]"
+                className="mt-6 w-full accent-[#a9d36b]"
                 aria-label={t.ha}
               />
               <p className="mt-3 text-sm text-white/55">{t.haHint}</p>
-              <button onClick={() => setStep(3)} className="mt-10 inline-flex h-14 items-center gap-3 bg-green-300 px-8 text-ink-900 transition hover:bg-white">
+              <button onClick={() => setStep(3)} className="mt-6 inline-flex h-12 items-center gap-3 bg-green-300 px-8 text-ink-900 transition hover:bg-white">
                 {t.next} <IconArrow className="size-5" />
               </button>
             </div>
           )}
 
           {step === 3 && (
-            <div className="mt-12 grid gap-3 sm:grid-cols-2">
+            <div className="mt-8 grid gap-2 sm:grid-cols-2 md:gap-3">
               {WATER.map((o) => (
                 <button data-in key={o.id} onClick={() => (setA((x) => ({ ...x, water: o.id })), next())} className={opt(a.water === o.id)}>
                   {o[lang as Lang]}
@@ -265,7 +270,7 @@ export function Quiz() {
           )}
 
           {step === 4 && (
-            <div className="mt-12 grid gap-3 sm:grid-cols-2">
+            <div className="mt-8 grid gap-2 sm:grid-cols-2 md:gap-3">
               {REGIONS.map((o) => (
                 <button data-in key={o.id} onClick={() => (setA((x) => ({ ...x, region: o.id })), next())} className={opt(a.region === o.id)}>
                   {o[lang as Lang]}
@@ -277,28 +282,68 @@ export function Quiz() {
         </div>
       ) : (
         <div>
-          <p data-in className="display mt-4 text-white!">{t.title}</p>
-          <p data-in className="lead mt-6 max-w-2xl text-white/75">{t.lead}</p>
-          <p data-in className="mt-3 text-[15px] text-green-300">
-            {a.ha} {t.ha} · {a.goals.map((id) => GOALS.find((g) => g.id === id)?.[lang as Lang]).join(" · ")}
-          </p>
+          {/* title and what to do next side by side, so the buttons never sit under a long list */}
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <div>
+              <p data-in className="display text-white!">{t.title}</p>
+              <p data-in className="mt-3 max-w-2xl text-[15px] leading-snug text-white/75">{t.lead}</p>
+            </div>
+            <div data-in className="shrink-0">
+              <p className="text-[15px] text-white/70">
+                {t.nearest}: <span className="text-white">{branch.city[lang]}</span>
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {plan.length > 0 && (
+                  <button
+                    onClick={() => {
+                      plan.forEach((l) => add(l.slug, qty[l.slug] ?? l.qty, `${a.ha} ${t.ha}`));
+                      setAdded(true);
+                    }}
+                    className="inline-flex h-12 items-center gap-2 bg-green-300 px-6 text-ink-900 transition hover:bg-white"
+                  >
+                    {added ? `✓ ${t.added}` : t.addAll}
+                  </button>
+                )}
+                <a href={`tel:${branch.phone}`} className="inline-flex h-12 items-center gap-3 bg-white px-6 text-ink-900 hover:bg-green-300">
+                  <IconPhone /> {t.call}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div data-in className="mt-5 flex items-baseline justify-between gap-4 text-[15px]">
+            <p className="text-green-300">
+              {a.ha} {t.ha} · {a.goals.map((id) => GOALS.find((g) => g.id === id)?.[lang as Lang]).join(" · ")}
+            </p>
+            <button
+              onClick={() => {
+                setA({ goals: [], ha: 50 });
+                setQty({});
+                setAdded(false);
+                setStep(0);
+              }}
+              className="shrink-0 text-white/70 hover:text-white"
+            >
+              ↺ {t.restart}
+            </button>
+          </div>
 
           {plan.length === 0 ? (
-            <p data-in className="mt-10 text-white/70">{t.nothing}</p>
+            <p data-in className="mt-6 text-white/70">{t.nothing}</p>
           ) : (
-            <ul data-in className="mt-10 divide-y divide-white/10 border-y border-white/10">
+            <ul data-in className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {plan.map((l) => {
                 const p = findProduct(l.slug)!;
                 return (
-                  <li key={l.slug} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center">
-                    <Link href={href(productHref(p), lang)} className="relative size-20 shrink-0 overflow-hidden bg-white/5">
-                      <Image src={p.card ?? p.image} alt="" fill sizes="80px" className="object-cover" />
+                  <li key={l.slug} className="flex items-center gap-3 border border-white/15 p-1.5 sm:p-2.5">
+                    <Link href={href(productHref(p), lang)} className="relative size-14 shrink-0 overflow-hidden bg-white/5">
+                      <Image src={p.card ?? p.image} alt="" fill sizes="56px" className="object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xl text-white">{p.name}</p>
-                      <p className="mt-1 text-[15px] text-white/60">{l.why[lang as Lang]}</p>
+                      <p className="leading-tight text-white">{p.name}</p>
+                      <p className="mt-0.5 hidden text-[13px] leading-snug text-white/65 sm:block">{l.why[lang as Lang]}</p>
                     </div>
-                    <div className="text-white">
+                    <div className="shrink-0 text-white">
                       <Stepper dark value={qty[l.slug] ?? l.qty} onChange={(n) => setQty((q) => ({ ...q, [l.slug]: n }))} label={p.name} />
                     </div>
                   </li>
@@ -306,41 +351,7 @@ export function Quiz() {
               })}
             </ul>
           )}
-          <p data-in className="mt-4 text-sm text-white/50">{t.estimate}</p>
-
-          <div data-in className="mt-10 flex flex-col gap-6 border-t border-white/15 pt-8 md:flex-row md:items-center md:justify-between">
-            <div>
-              
-              <p className="h2 mt-2 text-white!">{branch.city[lang]}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {plan.length > 0 && (
-                <button
-                  onClick={() => {
-                    plan.forEach((l) => add(l.slug, qty[l.slug] ?? l.qty, `${a.ha} ${t.ha}`));
-                    setAdded(true);
-                  }}
-                  className="inline-flex h-12 items-center gap-2 bg-green-300 px-6 text-ink-900 transition hover:bg-white"
-                >
-                  {added ? `✓ ${t.added}` : t.addAll}
-                </button>
-              )}
-              <a href={`tel:${branch.phone}`} className="inline-flex h-12 items-center gap-3 bg-white px-6 text-ink-900 hover:bg-green-300">
-                <IconPhone /> {t.call}
-              </a>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              setA({ goals: [], ha: 50 });
-              setQty({});
-              setAdded(false);
-              setStep(0);
-            }}
-            className="eyebrow mt-10 text-white/60 hover:text-white"
-          >
-            ↺ {t.restart}
-          </button>
+          <p data-in className="mt-3 text-[13px] text-white/60">{t.estimate}</p>
         </div>
       )}
     </div>

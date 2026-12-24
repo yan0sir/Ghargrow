@@ -16,14 +16,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/find-your-
 export default async function QuizPage({ params }: PageProps<"/[lang]/find-your-machine">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const d = getDict(lang);
   return (
     <section data-tone="dark" className="min-h-svh bg-green-900 text-white">
-      <div className="wrap pt-32 pb-24 md:pt-40">
-        <p className="lead mt-3 max-w-xl text-white/70">{d.quiz.lead}</p>
-        <div className="mt-14">
-          <Quiz />
-        </div>
+      <div className="wrap pt-24 pb-8 md:pt-28">
+        <Quiz />
       </div>
     </section>
   );
