@@ -7,7 +7,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { useSite } from "@/components/providers/SiteProvider";
 import { Btn } from "@/components/ui/Btn";
 import { ContactButton } from "@/components/contact/ContactButton";
-import { products } from "@/content/catalog";
+import { brands, products } from "@/content/catalog";
 import { href } from "@/lib/i18n";
 import { IconArrow } from "@/components/ui/Icons";
 import { LAST_STOP, mountChain } from "./chainScene";
@@ -311,15 +311,23 @@ export function FieldChainHero() {
               })}
             </div>
 
-            {/* the bale stacker's name plate */}
+            {/* each machine's name plate, at its own stop */}
             <div className="pointer-events-none absolute inset-0 z-10">
-              <div data-pin="id5" className="invisible absolute top-0 left-0 opacity-0">
-                <span className="absolute bottom-0 left-0 h-7 w-px bg-sand-50 shadow-[0_0_4px_rgb(20_34_10/.7)] md:h-10" />
-                <div data-label dir="ltr" className="absolute bottom-7 left-0 flex w-max -translate-x-1/2 items-center gap-2.5 bg-sand-50 py-1 ps-2 pe-3 whitespace-nowrap text-ink-900 md:bottom-10">
-                  <Image src="/media/logo/arcusin.png" alt="Arcusin" width={948} height={384} className="h-8 w-auto max-w-none shrink-0 md:h-10" />
-                  <span className="border-s border-ink-900/20 ps-2.5 text-[13px] font-medium md:text-[14px]">AutoStack XP</span>
-                </div>
-              </div>
+              {STEPS.map((s, i) => {
+                const p = products.find((x) => x.slug === s.product)!;
+                const brand = brands[p.brand];
+                // the CLAAS and Western logos are long and cut to their edges, Arcusin's has room round it
+                const logo = p.brand === "arcusin" ? "h-8 md:h-10" : "h-3 md:h-4";
+                return (
+                  <div key={s.product} data-pin={`id${i + 1}`} className="invisible absolute top-0 left-0 opacity-0">
+                    <span className="absolute bottom-0 left-0 h-7 w-px bg-sand-50 shadow-[0_0_4px_rgb(20_34_10/.7)] md:h-10" />
+                    <div data-label dir="ltr" className="absolute bottom-7 left-0 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 bg-sand-50 px-3 whitespace-nowrap text-ink-900 md:bottom-10 md:h-12">
+                      <Image src={brand.logo!} alt={brand.name} width={600} height={120} className={`w-auto max-w-none shrink-0 ${logo}`} />
+                      <span className="border-s border-ink-900/20 ps-2.5 text-[13px] font-medium md:text-[14px]">{p.name.replace(`${brand.name.split(" ")[0]} `, "")}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* the five jobs in order; press one to go to it */}

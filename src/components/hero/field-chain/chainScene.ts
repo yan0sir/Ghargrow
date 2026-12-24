@@ -42,13 +42,17 @@ const SHOTS: Shot[] = [
 ];
 /** the last stop: every machine in view */
 export const LAST_STOP = SHOTS.length - 1;
-/** the points the page pins its labels to: over each machine, then what goes in and what comes out */
+/** the points the page pins its labels to: over each machine in the last view, its name plate at its own stop, then what goes in and what comes out */
 const PINS: Record<string, [number, number, number]> = {
   m1: [PIVOT_X, 4.6, PIVOT_Z],
   m2: [MOW_X + 0.6, 3.7, 0],
   m3: [LINER_X + 3, 3.4, 0],
   m4: [MARK_X + 3.2, 3.6, -1],
   m5: [AUTO_X + 1, 4, -1.8],
+  id1: [PIVOT_X, 4.6, PIVOT_Z],
+  id2: [MOW_X - 4.6, 1.7, -0.4],
+  id3: [LINER_X, 2.2, -0.5],
+  id4: [MARK_X - 1.6, 2, MARK_Z],
   id5: [AUTO_X - 1.4, 3.5, AUTO_Z],
   in1: [PIVOT_X + 7, 0.2, 5],
   out1: [PIVOT_X - 13, 0.7, 2],
