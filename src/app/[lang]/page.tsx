@@ -81,7 +81,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="bg-sand-50">
         <div className="wrap section-y">
           <SplitHeading className="h2 font-light!">
-            {lang === "ar" ? "نبقى في الحقل بعد البيع" : "We Stay in the Field After the Sale"}
+            {lang === "ar" ? "نبقى في الحقل" : "We Stay in the Field"}
           </SplitHeading>
           <p className="mt-6 max-w-[660px] text-[17px] leading-[1.4] text-pretty text-ink-900/70">
             {lang === "ar"
@@ -90,14 +90,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </p>
           <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
             {services.map((s, i) => (
-              <Link key={s.id} href={href(`/services#${s.id}`, lang)} className="group flex flex-col bg-sand-100 transition-colors hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-green-700">
+              <Link key={s.id} href={href(`/services#${s.id}`, lang)} className="group flex flex-col bg-sand-100 text-ink-900 transition-colors duration-300 hover:bg-green-700 hover:text-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image src={s.image} alt="" fill sizes="(max-width:768px) 92vw, 31vw" className={`object-cover transition-transform duration-700 group-hover:scale-[1.04] ${CARD_FOCUS[s.id] ?? ""}`} />
                 </div>
                 <div className="flex flex-1 flex-col p-7">
-                  <span className="text-[24px] leading-none font-medium text-ink-900 tabular-nums">{i + 1}</span>
-                  <p className="mt-6 max-w-[300px] text-[30px] leading-[1.1] font-light tracking-tight text-balance text-ink-900 md:text-[34px]">{s.title[lang]}</p>
-                  <p className="mt-4 max-w-[360px] text-[17px] leading-[1.4] text-pretty text-ink-900/75">{s.short[lang]}</p>
+                  <span className="text-[24px] leading-none font-medium tabular-nums">{i + 1}</span>
+                  <p className="mt-6 max-w-[300px] text-[30px] leading-[1.1] font-light tracking-tight text-balance md:text-[34px]">{s.title[lang]}</p>
+                  <p className="mt-4 max-w-[360px] text-[17px] leading-[1.4] text-pretty opacity-80 group-hover:opacity-100">{s.short[lang]}</p>
                 </div>
               </Link>
             ))}

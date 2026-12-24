@@ -87,9 +87,10 @@ export function CategoryAccordion() {
   );
 
   // categories before the open one wait above the stage and later ones below, so scrolling down brings the next one
-  // up from below and scrolling back up brings it down from above (only the one leaving and the one arriving move)
+  // up from below and scrolling back up brings it down from above (only the one leaving and the one arriving move,
+  // edge to edge, so nothing shows between them)
   const slot = (i: number) =>
-    `${i === on ? "translate-y-0 z-10" : i < on ? "-translate-y-[120%] z-0" : "translate-y-[120%] z-0"} ${i === on || i === prev ? "" : "transition-none!"}`;
+    `${i === on ? "translate-y-0 z-10" : i < on ? "-translate-y-[99.7%] z-0" : "translate-y-[99.7%] z-0"} ${i === on || i === prev ? "" : "transition-none!"}`;
 
   return (
     <section ref={root} className="relative bg-sand-50" style={{ height: `calc(100svh + ${(n - 1) * STEP * 100}svh)` }}>
@@ -146,7 +147,7 @@ export function CategoryAccordion() {
               <h2 className="h2">{d.products.title}</h2>
               {allProducts}
             </div>
-            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-white md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
+            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-[#56743a] md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
               <div className="absolute inset-0 overflow-hidden">
                 {categories.map((c, i) => {
                   const slug = LEAD[c.slug];

@@ -31,10 +31,10 @@ export function TextReveal() {
         // already on screen at load: leave it alone so nothing flashes
         if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
         const heading = /^H\d$/.test(el.tagName);
-        const split = SplitText.create(el, { type: "lines", mask: "lines", aria: "none", autoSplit: true,
+        const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "split-line-inner", aria: "none", autoSplit: true,
           onSplit: (self) => {
             const t = gsap.from(self.lines, {
-              yPercent: 105,
+              yPercent: 130,
               opacity: heading ? 1 : 0,
               duration: heading ? 1.1 : 0.9,
               stagger: 0.07,

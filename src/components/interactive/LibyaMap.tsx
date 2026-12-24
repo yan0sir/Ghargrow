@@ -149,10 +149,10 @@ export function LibyaMap() {
               onMouseEnter={() => setActive(b)}
               onFocus={() => setActive(b)}
               className={`flex min-h-[150px] flex-col justify-between p-6 md:min-h-[220px] transition-colors duration-300 md:p-7 ${b.hq ? "sm:col-span-2" : ""} ${
-                on ? "bg-green-900 text-sand-50" : "bg-sand-50 text-ink-900"
+                on ? "bg-green-700 text-sand-50" : "bg-sand-50 text-ink-900"
               }`}
             >
-              <p className={`text-[15px] ${on ? "text-sand-50/70" : "text-ink-900/60"}`}>
+              <p className={`text-[15px] ${on ? "text-sand-50/90" : "text-ink-900/60"}`}>
                 {b.hq ? (lang === "ar" ? "المقر الرئيسي" : "Headquarters") : lang === "ar" ? "فرع" : "Branch"}
               </p>
               <div>

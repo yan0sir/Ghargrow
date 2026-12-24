@@ -72,7 +72,7 @@ export function SplitHeading({
           autoSplit: true,
           onSplit: (self) =>
             gsap.from(self.lines, {
-              yPercent: 110,
+              yPercent: 130,
               duration: 1.2,
               stagger: 0.09,
               delay,

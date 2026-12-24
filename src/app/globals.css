@@ -205,10 +205,11 @@ html[lang="ar"] .eyebrow {
   will-change: transform;
 }
 
-/* SplitText line masks: room for descenders / Arabic marks */
-.split-line-inner-mask {
-  padding-block: 0.08em 0.16em;
-  margin-block: -0.08em -0.16em;
+/* SplitText line masks: room for descenders / Arabic marks, without moving the layout
+   (SplitText makes up the mask's own class name, so it is found by the line inside it) */
+:has(> .split-line-inner) {
+  overflow: visible !important;
+  clip-path: inset(-0.12em -0.1em -0.2em);
 }
 
 /* Button text roll */
