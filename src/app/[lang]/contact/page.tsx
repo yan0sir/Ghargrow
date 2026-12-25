@@ -74,8 +74,9 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
           <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
             <ContactForm />
           </div>
-          {/* under the title on a wide screen; after the form on a phone */}
-          <div className="max-w-[500px] self-end border-t border-sand-50/30 pt-6 lg:col-span-6 lg:row-start-2">
+          {/* under the title on a wide screen, its button level with the form's (the form's padding and border);
+              after the form on a phone */}
+          <div className="max-w-[500px] self-end border-t border-sand-50/30 pt-6 lg:col-span-6 lg:pb-[33px] lg:row-start-2">
             <p className="mb-4 text-[17px] leading-[1.45]">{t.planP}</p>
             <Btn href={href("/find-your-machine", lang)} variant="light">
               {t.planCta}
@@ -95,8 +96,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
             {t.ways.map((w, i) => (
               <li key={w.t}>
                 <a href={wayHref[i]} {...(i === 0 ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group block">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-sand-200">
-                    <Image src={w.img} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                  <div className="relative aspect-[8/5] overflow-hidden bg-sand-200">
+                    <Image src={w.img} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" />
                   </div>
                   <h3 className="h3 mt-5">{w.t}</h3>
                   <p className="mt-2 max-w-[36ch] text-[16px] leading-relaxed text-ink-700">{w.d}</p>
