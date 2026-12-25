@@ -132,7 +132,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 href={href(`/news/${p.slug}`, lang)}
                 className={`group block pb-12 md:pb-14 ${i ? "mt-10 md:mt-0 md:border-s md:border-ink-900/15 md:ps-7" : ""} ${i < 2 ? "md:pe-7" : ""}`}
               >
-                <div className="relative aspect-[426/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(34vw,600px)]">
+                <div className="relative aspect-[852/479] overflow-hidden rounded-none md:aspect-auto md:h-[min(17vw,300px)]">
                   <Image src={p.cover} alt="" fill sizes="(max-width:768px) 90vw, 30vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 </div>
                 <p className="mt-8 font-mono text-[12px] tracking-[0.12em] text-ink-900/50">{p.date}</p>
