@@ -64,7 +64,7 @@ export function ContactForm() {
           </label>
           <label className="block">
             <span className={label}>{d.contact.branch}</span>
-            <select name="branch" className={`${input()} [&>option]:text-ink-900`}>
+            <select name="branch" className={`${input()} select select-light`}>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.city[lang]}

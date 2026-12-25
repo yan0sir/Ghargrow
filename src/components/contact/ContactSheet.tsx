@@ -166,7 +166,7 @@ export function ContactSheet() {
                 />
                 <label className="block">
                   <span className="mb-1 block text-sm text-ink-700">{d.contact.branch}</span>
-                  <select name="branch" className="h-12 w-full border border-ink-900/45 bg-white px-3 text-ink-900 focus:border-green-700">
+                  <select name="branch" className="select h-12 w-full rounded-none border border-ink-900/45 bg-white px-3 text-ink-900 focus:border-green-700">
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.city[lang]}

@@ -380,3 +380,72 @@ html:not(.lite) .lite-only {
     transform: translateY(8px);
   }
 }
+
+/* ── Dropdowns: our own arrow, clear of the edge, and a list in the theme's colours ──
+   Browsers without base-select (Safari, Firefox) keep their own list; phones may show their own picker. */
+.select {
+  appearance: none;
+  padding-inline-end: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314140f' stroke-width='2'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  background-size: 16px;
+  cursor: pointer;
+}
+.select-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1eee9' stroke-width='2'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+}
+[dir="rtl"] .select {
+  background-position: left 18px center;
+}
+.select option {
+  background: var(--sand-50);
+  color: var(--ink-900);
+}
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+  .select {
+    align-items: center;
+  }
+  .select::picker-icon {
+    display: none;
+  }
+  .select::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid rgb(20 20 15 / 0.15);
+    border-radius: 0;
+    background: var(--sand-50);
+    box-shadow: 0 16px 40px rgb(20 34 10 / 0.28);
+  }
+  .select option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 14px;
+    background: transparent;
+    font-size: 16px;
+    outline: none;
+    cursor: pointer;
+  }
+  .select option:hover,
+  .select option:focus-visible {
+    background: var(--green-100);
+    color: var(--green-800);
+  }
+  .select option:checked {
+    background: var(--green-700);
+    color: var(--sand-50);
+  }
+  .select option:checked:focus-visible {
+    background: var(--green-800);
+  }
+  .select option::checkmark {
+    order: 1;
+    content: "✓";
+  }
+}
