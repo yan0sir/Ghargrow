@@ -20,13 +20,12 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
 }
 
 /*
- * Contact, laid out like a careers page: dark-green hero with a strip of photos, three ways to reach us as
- * photo cards, the branches as a list of rows, then the inquiry form beside a photo and the branch map.
+ * Contact: the inquiry form comes first, beside the title; then a strip of photos, three ways to reach us as
+ * photo cards, and the branches as a list of rows with the map.
  */
 const C = {
   en: {
     heroP: "Ask about a machine, a spare part or your whole farm. Our sales team and engineers reply from Benghazi, Sabha and Jalu.",
-    toForm: "Send an inquiry",
     waysTitle: "Ways to reach us",
     waysP: "Pick whatever suits you. Most farmers start on WhatsApp.",
     ways: [
@@ -39,12 +38,10 @@ const C = {
     branch: "Branch",
     call: "Call",
     whatsapp: "WhatsApp",
-    formTitle: "Leave your details",
     formP: "Tell us what you grow and how big your farm is. We'll call you back, usually the same day.",
   },
   ar: {
     heroP: "اسأل عن آلة أو قطعة غيار أو مزرعتك كاملة. يرد فريق المبيعات والمهندسون من بنغازي وسبها وجالو.",
-    toForm: "أرسل استفساراً",
     waysTitle: "طرق التواصل معنا",
     waysP: "اختر ما يناسبك. معظم المزارعين يبدؤون عبر واتساب.",
     ways: [
@@ -57,12 +54,11 @@ const C = {
     branch: "فرع",
     call: "اتصل",
     whatsapp: "واتساب",
-    formTitle: "اترك بياناتك",
     formP: "أخبرنا بما تزرعه وبمساحة مزرعتك، وسنتصل بك، غالباً في اليوم نفسه.",
   },
 };
 
-const STRIP = ["team-field", "expo-team", "pivot-wheel", "agronomist", "bale-stack"];
+const STRIP = ["team-field", "expo-team", "pivot-wheel", "team-duo", "bale-stack"];
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
@@ -73,18 +69,30 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
   return (
     <>
-      {/* Hero: title, a strip of photos, then the intro on the end column */}
+      {/* The form opens the page, beside the title */}
+      <section id="form" data-tone="dark" data-green className="bg-green-700 text-sand-50">
+        <div className="wrap grid gap-8 pt-28 pb-14 md:pt-32 md:pb-20 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">
+            <h1 className="display-xl max-w-[12ch] text-balance text-sand-50!">{d.contact.title}</h1>
+            <p className="lead mt-5 max-w-[440px] text-sand-50/90 md:mt-8">{t.formP}</p>
+          </div>
+          <div className="lg:col-span-6">
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+
+      {/* A strip of photos, then the intro on the end column */}
       <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
-        <div className="wrap pt-32 pb-16 md:pt-40 md:pb-24">
-          <h1 className="display-xl max-w-[16ch] text-balance">{d.contact.title}</h1>
-          <div className="mt-12 grid grid-cols-3 gap-2 md:mt-16 md:grid-cols-5 md:gap-3">
+        <div className="wrap pt-16 pb-16 md:pt-24 md:pb-24">
+          <div className="grid grid-cols-3 gap-2 md:grid-cols-5 md:gap-3">
             {STRIP.map((s, i) => (
               <div key={s} className={`relative aspect-[3/4] overflow-hidden ${i > 2 ? "hidden md:block" : ""}`}>
-                <Image src={`/media/img/${s}.webp`} alt="" fill priority={i < 3} sizes="(max-width:768px) 33vw, 20vw" className="object-cover" />
+                <Image src={`/media/img/${s}.webp`} alt="" fill sizes="(max-width:768px) 33vw, 20vw" className="object-cover" />
               </div>
             ))}
           </div>
-          <HeroIntro label={d.nav.contact} text={t.heroP} link={{ href: "#form", label: t.toForm }} />
+          <HeroIntro label={d.nav.contact} text={t.heroP} link={{ href: "#branches", label: t.ways[1].cta }} />
         </div>
       </section>
 
@@ -142,22 +150,6 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
           </ul>
           <div className="mt-16 md:mt-24">
             <LibyaMap />
-          </div>
-        </div>
-      </section>
-
-      {/* The form beside a photo */}
-      <section id="form" data-tone="dark" className="scroll-mt-16 bg-green-900 text-sand-50">
-        <div className="wrap section-y grid gap-12 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-6">
-            <h2 className="h2 text-sand-50!">{t.formTitle}</h2>
-            <p className="lead mt-6 max-w-[480px] text-sand-50/80">{t.formP}</p>
-            <div className="mt-10">
-              <ContactForm />
-            </div>
-          </div>
-          <div className="relative hidden aspect-[4/5] overflow-hidden md:col-span-5 md:col-start-8 md:block">
-            <Image src="/media/img/team-duo.webp" alt="" fill sizes="40vw" className="object-cover" />
           </div>
         </div>
       </section>

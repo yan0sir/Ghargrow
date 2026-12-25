@@ -46,7 +46,7 @@ export function ContactForm() {
 
   return (
     <div className="rounded-none border border-sand-50/20 bg-ink-900/35 p-6 text-sand-50 backdrop-blur-xl md:p-8">
-      <p className="text-[22px] leading-tight font-medium">{d.contact.formIntro}</p>
+      <h2 className="text-[22px] leading-tight font-medium">{lang === "ar" ? "اترك بياناتك" : "Leave your details"}</h2>
       {state === "sent" ? (
         <div className="mt-6 border border-green-300/40 bg-green-300/10 p-6">
           <p className="text-[18px]">{d.contact.sent}</p>
