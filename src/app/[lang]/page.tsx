@@ -61,11 +61,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* Proven machinery: heading stays at the top while the copy and a strip of photos scroll sideways */}
+      {/* Proven machinery: heading stays at the top while the copy and the pivot photo move sideways */}
       <ProvenGallery
         title={lang === "ar" ? "آلات مجرّبة،\nودعم محلي" : "Proven Machinery,\nLocal Support"}
         title2={lang === "ar" ? "نسلّم ونركّب ونصون، بفرقنا نحن." : "Delivered, set up and serviced by our own teams."}
-        photos={galleryPhotos()}
+        photo={galleryPhotos()[9] ?? "/media/gallery/10.webp"}
         body={d.about.story}
         cta={d.cta.learnMore}
         ctaHref={href("/about", lang)}
