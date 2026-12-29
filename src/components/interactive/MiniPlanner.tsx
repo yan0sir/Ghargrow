@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import { useSite } from "@/components/providers/SiteProvider";
 import { findProduct } from "@/content/catalog";
 import { useCart } from "@/components/cart/Cart";
@@ -11,7 +10,7 @@ import { planFarm } from "./Quiz";
 
 /*
  * Homepage farm planner: a dark green panel beside the section's title, sized so both fit one screen. The three
- * questions on top, the machines they lead to under them as small pictures with how many are needed, then a one-line
+ * questions on top, the machines they lead to under them by name with how many are needed, then a one-line
  * form that sends the plan to our team on WhatsApp.
  */
 const GOALS = [
@@ -129,24 +128,19 @@ export function MiniPlanner() {
       {/* the machines they lead to, and a price for them */}
       <div className="border-t border-sand-50/15 p-5 sm:p-7 lg:py-6">
         <p className={label}>{ar ? "المعدات المقترحة" : "Suggested equipment"}</p>
-        <div aria-live="polite" className="md:min-h-[164px]">
+        <div aria-live="polite" className="md:min-h-[140px]">
           {plan.length === 0 ? (
             <p className="max-w-[420px] text-[20px] leading-[1.2] font-light text-balance">
               {ar ? "اختر حاجة واحدة على الأقل لتظهر المعدات هنا." : "Pick at least one need and your equipment appears here."}
             </p>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3 md:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 md:grid-cols-4">
               {plan.map((x) => (
-                <li key={x.slug} className="planner-in flex min-w-0 items-center gap-2.5">
-                  <div className="relative size-12 shrink-0 overflow-hidden bg-sand-50">
-                    <Image src={`/tt/${x.slug}.webp`} alt="" fill sizes="64px" className="scale-[1.3] object-contain mix-blend-multiply" />
-                  </div>
-                  <div className="min-w-0 text-[13px] leading-[1.25]">
-                    <p>{findProduct(x.slug)!.name}</p>
-                    <p className="text-sand-50/75 tabular-nums">
-                      × {x.qty.toLocaleString("en")} {BAGS.has(x.slug) ? (ar ? "كيس" : x.qty === 1 ? "bag" : "bags") : ""}
-                    </p>
-                  </div>
+                <li key={x.slug} className="planner-in min-w-0 text-[15px] leading-[1.3]">
+                  <p>{findProduct(x.slug)!.name}</p>
+                  <p className="text-[14px] text-sand-50/75 tabular-nums">
+                    × {x.qty.toLocaleString("en")} {BAGS.has(x.slug) ? (ar ? "كيس" : x.qty === 1 ? "bag" : "bags") : ""}
+                  </p>
                 </li>
               ))}
             </ul>

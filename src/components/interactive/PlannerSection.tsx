@@ -7,7 +7,7 @@ import { MiniPlanner } from "@/components/interactive/MiniPlanner";
 export function PlannerSection({ lang }: { lang: Locale }) {
   return (
     <section data-tone="dark" data-green className="bg-green-700 text-sand-50">
-      <div className="wrap grid gap-8 py-14 lg:min-h-svh lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:content-center lg:items-center lg:gap-14 lg:pt-20 lg:pb-6">
+      <div className="wrap grid gap-8 py-14 lg:min-h-svh lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:content-center lg:items-center lg:[@media(max-height:760px)]:content-start lg:gap-14 lg:pt-20 lg:pb-6 lg:[@media(max-height:760px)]:pt-[74px]">
         <div className="max-w-xl">
           <SplitHeading className="h2 text-balance text-sand-50!">
             {lang === "ar" ? "لست متأكداً مما تحتاجه أرضك؟" : "Not Sure What Your Land Needs?"}
