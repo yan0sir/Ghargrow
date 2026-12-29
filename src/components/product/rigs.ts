@@ -384,6 +384,18 @@ const pivotRig = () =>
     ch: { swivel: 1, panel: 2, water: 3, motor: 4 },
   });
 
+/** the center pivot cut to one span, for small views where three would shrink to a thin line */
+export const shortPivotRig = () =>
+  irrigator({
+    url: "/models/cp600.glb",
+    spans: 1,
+    scale: 0.24,
+    shots: [[[56, 8.1, 19.6], [30.5, 1.5, 0]]],
+    narrow: [[[63.7, 8.7, 13.3], [30.8, -0.9, 0]]],
+    anchors: [[0, 4, 0]],
+    ch: {},
+  });
+
 /** Western Small Field: one light span on 127 mm pipe */
 const smallPivotRig = () =>
   irrigator({

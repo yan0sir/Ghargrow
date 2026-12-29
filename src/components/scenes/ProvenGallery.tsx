@@ -6,11 +6,10 @@ import { Btn } from "@/components/ui/Btn";
 import { ScrollTrigger } from "@/lib/gsap";
 
 /**
- * "Proven Machinery, Local Support": the heading sits at the top and stays put; below it the copy with one
- * photo of a pivot at the end side. As the page scrolls (the stage is sticky meanwhile):
- *   1. the copy slides off to the start side and the photo follows it across
- *   2. once the photo reaches the start edge it grows into a large frame, the first heading fades
- *      away and a second heading appears beside the frame, level with it
+ * "Proven Machinery, Local Support": the heading and the copy on one half of the screen, a photo of a pivot filling
+ * the other half from top to bottom. As the page scrolls (the stage is sticky meanwhile):
+ *   1. the copy slides off to the start side and the photo follows it, over the heading
+ *   2. once the photo reaches the start edge it settles into a large frame and a second heading appears beside the frame, level with it
  *   3. the 3D journey that follows (FarmStory) overlaps this last screen: the photo fades into a line drawing of
  *      its pivot, which then shrinks and turns until it sits on the 3D pivot, and the 3D takes over
  * Phones get the same sequence: the copy fills the screen width, the final frame spans the screen and the
@@ -178,28 +177,28 @@ export function ProvenGallery({
         ref={stage}
         className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-[13svh] pb-[11svh] md:pt-[15svh]"
       >
-        <h2 ref={head1} className="wrap w-full h2 whitespace-pre-line text-black!">
+        <h2 ref={head1} className="wrap w-full h2 md:mx-0 md:w-1/2 md:pe-4 whitespace-pre-line text-black!">
           {title}
         </h2>
 
-        <div ref={track} data-pg-track className="absolute start-0 bottom-[11svh] flex w-max items-end will-change-transform">
+        <div ref={track} data-pg-track className="absolute start-0 bottom-[11svh] flex w-max md:bottom-0 items-end will-change-transform">
           {/* copy: first in the strip, so it leaves first */}
-          <div ref={copy} className="w-screen shrink-0 px-[var(--gutter)] md:w-[calc(min(400px,28vw)+var(--gutter))] md:pe-0">
+          <div ref={copy} className="w-screen shrink-0 px-[var(--gutter)] md:w-[calc(min(400px,28vw)+var(--gutter))] md:pe-0 md:pb-[11svh]">
             <p className="max-w-[400px] text-[clamp(15px,1.25vw,18px)] leading-[1.35] text-pretty text-[#524f4b]">{body}</p>
             <Btn href={ctaHref} variant="primary" className="mt-7">
               {cta}
             </Btn>
           </div>
 
-          {/* gap that leaves the photo against the end gutter (its width is its height × 1.45) */}
+          {/* gap that leaves the photo on exactly the end half of the screen */}
           <div
             aria-hidden
             data-pg-gap
-            className="hidden shrink-0 md:block md:w-[max(40px,calc(100vw-min(400px,28vw)-2*var(--gutter)-min(66.7svh,43.5vw)))]"
+            className="hidden shrink-0 md:block md:w-[calc(50vw-min(400px,28vw)-var(--gutter))]"
           />
 
           <ul className="flex items-end pe-[var(--gutter)]">
-            <li className="relative aspect-[1.45] h-[26svh] shrink-0 overflow-hidden bg-sand-200 will-change-[width,height,transform] md:h-[min(46svh,30vw)]">
+            <li data-green className="relative h-[50svh] w-[calc(100vw-2*var(--gutter))] shrink-0 overflow-hidden bg-sand-200 will-change-[width,height,transform] md:h-svh md:w-[50vw]">
               <Image src={photo} alt="Western centre pivot watering a green alfalfa field from above" fill unoptimized loading="eager" fetchPriority="low" sizes="(max-width:768px) 90vw, 55vw" className="object-cover" />
             </li>
           </ul>

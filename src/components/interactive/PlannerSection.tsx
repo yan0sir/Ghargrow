@@ -13,7 +13,7 @@ export function PlannerSection({ lang }: { lang: Locale }) {
             {lang === "ar" ? "لست متأكداً مما تحتاجه أرضك؟" : "Not Sure What Your Land Needs?"}
           </SplitHeading>
           <p className="mt-4 max-w-[460px] text-[17px] leading-[1.45] text-pretty text-sand-50/90">
-            {lang === "ar" ? "اختر محصولك ومساحتك واحتياجاتك، وشاهد المعدات المقترحة فوراً. " : "Pick your crop, land size and needs, and see the equipment you need right away. "}
+            {lang === "ar" ? "أجب عن ثلاثة أسئلة سريعة وشاهد المعدات التي تحتاجها بنماذج ثلاثية الأبعاد. " : "Answer three quick questions and see the equipment you need in 3D. "}
             <Link href={href("/find-your-machine", lang)} className="text-sand-50 underline underline-offset-4 hover:no-underline">
               {lang === "ar" ? "المخطط الكامل" : "Open the full planner"}
             </Link>
