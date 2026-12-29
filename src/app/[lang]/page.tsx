@@ -76,14 +76,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <CategoryAccordion />
 
       {/* Aftersales: the three services pass sideways behind a tractor */}
-      <FieldDrive
-        title={lang === "ar" ? "نبقى في الحقل" : "We Stay in the Field"}
-        lead={
-          lang === "ar"
-            ? "تدريب على المعدات، وصيانة دورية، وقطع غيار أصلية، ومهندسون جاهزون للاستجابة في كل فروعنا في ليبيا."
-            : "Operator training, scheduled maintenance, genuine parts and engineers on call from every one of our branches across Libya."
-        }
-      />
+      <FieldDrive />
 
       <PlannerSection lang={lang} />
 

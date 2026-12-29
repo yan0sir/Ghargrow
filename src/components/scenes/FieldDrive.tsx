@@ -4,13 +4,12 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSite } from "@/components/providers/SiteProvider";
-import { SplitHeading } from "@/components/motion/Reveal";
 import { services } from "@/content/more";
 import { ScrollTrigger } from "@/lib/gsap";
 import { href } from "@/lib/i18n";
 
 /**
- * "We Stay in the Field": a tractor holds the middle of the screen while the services pass behind it sideways.
+ * The services scene: a tractor holds the middle of the screen while the services pass behind it sideways.
  * The page scrolls down, the stage is sticky. The services stand on the inside of a large drum, so each one comes
  * in at an angle, faces the reader square on, and turns away as it leaves. The wheels turn with the distance covered.
  * Arabic runs the other way, with a render of the tractor's other side so its lettering still reads.
@@ -33,7 +32,7 @@ const N = services.length;
 const TRAVEL = REST * N + DRIVE * (N - 1);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export function FieldDrive({ title, lead }: { title: string; lead: string }) {
+export function FieldDrive() {
   const { lang, lite, lenis } = useSite();
   const root = useRef<HTMLElement>(null);
   const rtl = lang === "ar";
@@ -105,22 +104,17 @@ export function FieldDrive({ title, lead }: { title: string; lead: string }) {
   };
 
   return (
-    <section ref={root} data-drive className="relative bg-sand-50" style={{ "--travel": `${100 + TRAVEL * 100}svh` } as React.CSSProperties}>
+    <section ref={root} data-drive aria-label={rtl ? "خدماتنا" : "Our services"} className="relative bg-sand-50" style={{ "--travel": `${100 + TRAVEL * 100}svh` } as React.CSSProperties}>
       <div data-drive-stage data-no-reveal className="sticky top-0 h-svh overflow-clip">
-        <div className="wrap pt-[13svh] md:grid md:grid-cols-12 md:items-end md:gap-8">
-          <SplitHeading className="h2 font-light! md:col-span-6">{title}</SplitHeading>
-          <p className="mt-3 max-w-[520px] text-[15px] leading-[1.4] text-pretty text-ink-900/70 md:col-span-5 md:col-start-8 md:mt-0 md:text-[17px]">{lead}</p>
-        </div>
-
         <ul data-drive-list className="absolute inset-0">
           {services.map((s, i) => (
-            <li key={s.id} data-drive-card className="absolute inset-x-0 top-[31svh] mx-auto w-[84vw] will-change-transform md:top-[29svh] md:w-[min(76vw,132svh)]">
+            <li key={s.id} data-drive-card className="absolute inset-x-0 top-[14svh] mx-auto w-[84vw] will-change-transform md:top-[15svh] md:w-[min(80vw,146svh)]">
               <Link
                 href={href(`/services#${s.id}`, lang)}
                 onFocus={(e) => reach(i, e.currentTarget)}
                 className={`group flex flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-green-700 md:gap-[3vw] ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
               >
-                <div data-drive-photo className="relative h-[23svh] shrink-0 max-md:[@media(max-height:720px)]:h-[18svh] md:order-2 md:h-[36svh] md:w-[48%]">
+                <div data-drive-photo className="relative h-[32svh] shrink-0 max-md:[@media(max-height:720px)]:h-[27svh] md:order-2 md:h-[45svh] md:w-[48%]">
                   <div className="absolute inset-0 overflow-hidden">
                     <Image src={s.image} alt="" fill loading="eager" fetchPriority="low" sizes="(max-width:768px) 84vw, 40vw" className="object-cover object-[50%_38%] transition-transform duration-700 group-hover:scale-[1.04]" />
                   </div>
@@ -138,7 +132,7 @@ export function FieldDrive({ title, lead }: { title: string; lead: string }) {
         </ul>
 
         {/* the tractor: wheels that turn, under a body with openings where they show */}
-        <div data-drive-tractor dir="ltr" aria-hidden className="pointer-events-none absolute bottom-[7svh] left-1/2 w-[min(62vw,38svh)] max-md:[@media(max-height:720px)]:bottom-[4svh] max-md:[@media(max-height:720px)]:w-[29svh] -translate-x-1/2 md:w-[min(34vw,50svh)]">
+        <div data-drive-tractor dir="ltr" aria-hidden className="pointer-events-none absolute bottom-[7svh] left-1/2 w-[min(74vw,44svh)] max-md:[@media(max-height:720px)]:bottom-[4svh] max-md:[@media(max-height:720px)]:w-[34svh] -translate-x-1/2 md:w-[min(38vw,58svh)]">
           <div className="absolute inset-x-[4%] -bottom-[3%] h-[7%] rounded-[50%] bg-ink-900/45 blur-md" />
           <div data-drive-body className="relative">
             {(["rear", "front"] as const).map((w) => (

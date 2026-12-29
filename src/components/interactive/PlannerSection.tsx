@@ -7,12 +7,12 @@ import { MiniPlanner } from "@/components/interactive/MiniPlanner";
 export function PlannerSection({ lang }: { lang: Locale }) {
   return (
     <section data-tone="dark" data-green className="bg-green-700 text-sand-50">
-      <div className="wrap section-y grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
-        <div className="max-w-xl">
-          <SplitHeading className="h2 text-sand-50!">
+      <div className="wrap py-16 md:py-20">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <SplitHeading className="h2 text-balance text-sand-50! lg:col-span-8">
             {lang === "ar" ? "لست متأكداً مما تحتاجه أرضك؟" : "Not Sure What Your Land Needs?"}
           </SplitHeading>
-          <p className="mt-5 text-[17px] leading-[1.45] text-pretty text-sand-50/90">
+          <p className="max-w-[460px] text-[17px] leading-[1.45] text-pretty text-sand-50/90 lg:col-span-4">
             {lang === "ar" ? "اختر محصولك ومساحتك واحتياجاتك، وشاهد المعدات المقترحة فوراً. " : "Pick your crop, land size and needs, and see the equipment you need right away. "}
             <Link href={href("/find-your-machine", lang)} className="text-sand-50 underline underline-offset-4 hover:no-underline">
               {lang === "ar" ? "المخطط الكامل" : "Open the full planner"}

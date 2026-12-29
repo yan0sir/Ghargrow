@@ -450,7 +450,7 @@ html:not(.lite) .lite-only {
   }
 }
 
-/* ── "We Stay in the Field": services pass behind a tractor (FieldDrive.tsx) ── */
+/* ── Services pass behind a tractor (FieldDrive.tsx) ── */
 [data-drive] {
   height: var(--travel);
 }
@@ -478,7 +478,7 @@ html:not(.lite) .lite-only {
 [data-drive][data-still] [data-drive-stage] {
   position: relative;
   height: auto;
-  padding-bottom: 5rem;
+  padding-block: 5rem;
 }
 [data-drive][data-still] [data-drive-list] {
   position: static;
@@ -486,7 +486,7 @@ html:not(.lite) .lite-only {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 2.5rem 1.5rem;
-  margin-block: 3rem;
+  margin-bottom: 3rem;
   padding-inline: var(--gutter);
 }
 [data-drive][data-still] [data-drive-card] {
@@ -511,4 +511,51 @@ html:not(.lite) .lite-only {
 [data-drive][data-still] [data-drive-tractor] {
   position: relative;
   bottom: auto;
+}
+
+/* ── Land size slider on the dark planner panel (MiniPlanner.tsx) ── */
+.land-range {
+  --track: linear-gradient(to right, var(--sand-50) var(--fill), rgb(241 238 233 / 0.28) var(--fill));
+  width: 100%;
+  height: 44px;
+  appearance: none;
+  background: var(--track) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+[dir="rtl"] .land-range {
+  --track: linear-gradient(to left, var(--sand-50) var(--fill), rgb(241 238 233 / 0.28) var(--fill));
+}
+.land-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 30px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--sand-50);
+  transition: transform 0.2s;
+}
+.land-range::-moz-range-thumb {
+  width: 16px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: var(--sand-50);
+}
+.land-range:active::-webkit-slider-thumb {
+  transform: scaleY(1.15);
+}
+.land-range:focus-visible {
+  outline: 2px solid var(--sand-50);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planner-in {
+    animation: planner-in 0.35s ease-out;
+  }
+}
+@keyframes planner-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
