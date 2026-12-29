@@ -449,3 +449,66 @@ html:not(.lite) .lite-only {
     content: "✓";
   }
 }
+
+/* ── "We Stay in the Field": services pass behind a tractor (FieldDrive.tsx) ── */
+[data-drive] {
+  height: var(--travel);
+}
+[data-drive-list] {
+  perspective: 95vw;
+  perspective-origin: 50% 38%;
+}
+/* a faint reflection on the floor, where the browser can draw one */
+[data-drive-photo] {
+  -webkit-box-reflect: below 14px linear-gradient(transparent 55%, rgb(0 0 0 / 0.16));
+}
+@media (max-width: 767px) {
+  /* the title sits right under the photo here */
+  [data-drive-photo] {
+    -webkit-box-reflect: initial;
+  }
+}
+[data-drive-body] {
+  -webkit-box-reflect: below -4px linear-gradient(transparent 72%, rgb(0 0 0 / 0.16));
+}
+/* lite mode and reduced motion: plain cards */
+[data-drive][data-still] {
+  height: auto;
+}
+[data-drive][data-still] [data-drive-stage] {
+  position: relative;
+  height: auto;
+  padding-bottom: 5rem;
+}
+[data-drive][data-still] [data-drive-list] {
+  position: static;
+  perspective: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 2.5rem 1.5rem;
+  margin-block: 3rem;
+  padding-inline: var(--gutter);
+}
+[data-drive][data-still] [data-drive-card] {
+  position: static;
+  width: auto;
+  margin: 0;
+}
+[data-drive][data-still] [data-drive-card] > a {
+  flex-direction: column;
+  gap: 1.25rem;
+}
+[data-drive][data-still] [data-drive-photo] {
+  order: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  -webkit-box-reflect: unset;
+}
+[data-drive][data-still] [data-drive-card] p:first-child {
+  font-size: 34px;
+}
+[data-drive][data-still] [data-drive-tractor] {
+  position: relative;
+  bottom: auto;
+}

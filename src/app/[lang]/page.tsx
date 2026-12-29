@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { hasLocale, href } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
 import { brands } from "@/content/catalog";
-import { services, posts } from "@/content/more";
+import { posts } from "@/content/more";
 import { FieldChainHero } from "@/components/hero/field-chain/FieldChainHero"; // the earlier hero is kept in components/hero/aerial-farm
 import { CategoryAccordion } from "@/components/scenes/CategoryAccordion";
+import { FieldDrive } from "@/components/scenes/FieldDrive";
 import { FarmStory } from "@/components/farm/FarmStory";
 import { LibyaMap } from "@/components/interactive/LibyaMap";
 import { SplitHeading } from "@/components/motion/Reveal";
@@ -30,9 +31,6 @@ function Pill({ href: to, children, light = false }: { href: string; children: R
     </Link>
   );
 }
-
-/** which part of a service photo the card keeps in view */
-const CARD_FOCUS: Record<string, string> = { "after-sales": "object-[50%_38%]" };
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -77,33 +75,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* Product categories: accordion beside a turntable stage */}
       <CategoryAccordion />
 
-      {/* Aftersales: three cards, each with a photo of the work, its number, a title and the detail */}
-      <section className="bg-sand-50">
-        <div className="wrap section-y">
-          <SplitHeading className="h2 font-light!">
-            {lang === "ar" ? "نبقى في الحقل" : "We Stay in the Field"}
-          </SplitHeading>
-          <p className="mt-6 max-w-[660px] text-[17px] leading-[1.4] text-pretty text-ink-900/70">
-            {lang === "ar"
-              ? "تدريب على المعدات، وصيانة دورية، وقطع غيار أصلية، ومهندسون جاهزون للاستجابة في كل فروعنا في ليبيا."
-              : "Operator training, scheduled maintenance, genuine parts and engineers on call from every one of our branches across Libya."}
-          </p>
-          <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
-            {services.map((s, i) => (
-              <Link key={s.id} href={href(`/services#${s.id}`, lang)} className="group flex flex-col bg-sand-100 text-ink-900 transition-colors duration-300 hover:bg-green-700 hover:text-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={s.image} alt="" fill sizes="(max-width:768px) 92vw, 31vw" className={`object-cover transition-transform duration-700 group-hover:scale-[1.04] ${CARD_FOCUS[s.id] ?? ""}`} />
-                </div>
-                <div className="flex flex-1 flex-col p-7">
-                  <span className="text-[24px] leading-none font-medium tabular-nums">{i + 1}</span>
-                  <p className="mt-6 max-w-[300px] text-[30px] leading-[1.1] font-light tracking-tight text-balance md:text-[34px]">{s.title[lang]}</p>
-                  <p className="mt-4 max-w-[360px] text-[17px] leading-[1.4] text-pretty opacity-80 group-hover:opacity-100">{s.short[lang]}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Aftersales: the three services pass sideways behind a tractor */}
+      <FieldDrive
+        title={lang === "ar" ? "نبقى في الحقل" : "We Stay in the Field"}
+        lead={
+          lang === "ar"
+            ? "تدريب على المعدات، وصيانة دورية، وقطع غيار أصلية، ومهندسون جاهزون للاستجابة في كل فروعنا في ليبيا."
+            : "Operator training, scheduled maintenance, genuine parts and engineers on call from every one of our branches across Libya."
+        }
+      />
 
       <PlannerSection lang={lang} />
 
