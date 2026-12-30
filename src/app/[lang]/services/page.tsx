@@ -7,8 +7,8 @@ import { getDict } from "@/content/dict";
 import { services } from "@/content/more";
 import { branches } from "@/content/site";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
-import { FieldPhoto } from "@/components/ui/FieldPhoto";
 import { HeroIntro } from "@/components/ui/HeroIntro";
+import { LeafWave } from "@/components/ui/LeafWave";
 import { IconArrow } from "@/components/ui/Icons";
 
 export function generateStaticParams() {
@@ -59,7 +59,8 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   return (
     <>
       {/* Hero: title, intro block, then a wide photo running off the end edge */}
-      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
+      <section className="relative isolate border-b border-ink-900/10 bg-sand-50 text-ink-900">
+        <LeafWave />
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl max-w-[16ch] text-balance">{d.services.title}</h1>
           <HeroIntro label={d.nav.services} text={d.services.lead} />
@@ -71,30 +72,31 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         </div>
       </section>
 
-      {/* Statement over a field photo */}
-      <section data-tone="dark" className="relative isolate text-sand-50">
-        <FieldPhoto src="/media/img/aerial-baler-2.webp" position="50% 38%" />
+      {/* Statement */}
+      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+        <LeafWave />
         <div className="wrap section-y grid md:grid-cols-12">
-          <p className="h2 text-balance text-sand-50! md:col-span-8 md:col-start-5">{t.statement}</p>
+          <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
         </div>
       </section>
 
-      {/* One block per service, photo side alternating; every second one on solid logo green */}
+      {/* One block per service, photo side alternating */}
       {services.map((s, i) => (
-        <section key={s.id} id={s.id} data-tone={i % 2 ? "dark" : undefined} className={`scroll-mt-20 ${i % 2 ? "bg-green-700 text-white" : "bg-sand-50"}`}>
+        <section key={s.id} id={s.id} className="relative isolate scroll-mt-20 border-t border-ink-900/10 bg-sand-50">
+          <LeafWave />
           <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
             <div className={`md:col-span-6 ${i % 2 ? "md:order-2 md:col-start-7" : ""}`}>
-              <h2 className={`h2 ${i % 2 ? "text-white!" : ""}`}>{s.title[lang]}</h2>
-              <p className={`lead mt-6 max-w-[520px] ${i % 2 ? "text-white" : "text-ink-700"}`}>{s.body[lang]}</p>
-              <ul className={`mt-8 max-w-[520px] divide-y border-y ${i % 2 ? "divide-white/30 border-white/30" : "divide-ink-900/10 border-ink-900/10"}`}>
+              <h2 className="h2">{s.title[lang]}</h2>
+              <p className="lead mt-6 max-w-[520px] text-ink-700">{s.body[lang]}</p>
+              <ul className="mt-8 max-w-[520px] divide-y divide-ink-900/10 border-y border-ink-900/10">
                 {s.points.map((pt, k) => (
                   <li key={k} className="flex items-center gap-4 py-3.5 text-[16px]">
-                    <span aria-hidden className={`size-2 shrink-0 ${i % 2 ? "bg-white" : "bg-green-700"}`} />
+                    <span aria-hidden className="size-2 shrink-0 bg-green-700" />
                     {pt[lang]}
                   </li>
                 ))}
               </ul>
-              <ContactButton variant={i % 2 ? "light" : "primary"} className="mt-8" topic={{ label: s.title[lang], kind: "service" }}>
+              <ContactButton className="mt-8" topic={{ label: s.title[lang], kind: "service" }}>
                 {d.cta.inquire}
               </ContactButton>
             </div>
@@ -124,21 +126,21 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
       </section>
 
       {/* Branches as rows beside a photo */}
-      <section data-tone="dark" className="relative isolate text-sand-50">
-        <FieldPhoto src="/media/img/pivot-circles.webp" />
+      <section className="relative isolate bg-sand-50">
+        <LeafWave />
         <div className="wrap section-y">
-          <h2 className="h2 text-sand-50! md:ms-[25%]">{t.branchesT}</h2>
+          <h2 className="h2 md:ms-[25%]">{t.branchesT}</h2>
           <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">
             <div className="relative aspect-[3/4] overflow-hidden md:col-span-3">
               <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
             </div>
-            <ul className="divide-y divide-white/30 self-start border-y border-white/30 md:col-span-9">
+            <ul className="divide-y divide-ink-900/15 self-start border-y border-ink-900/15 md:col-span-9">
               {branches.map((b) => (
                 <li key={b.id}>
                   <Link href={href("/contact", lang)} className="group grid grid-cols-[1fr_auto] items-center gap-4 py-5 md:grid-cols-3">
-                    <span className="h3 text-white!">{b.city[lang]}</span>
-                    <span className="hidden text-white/85 md:block">{b.hq ? t.hq : t.branch}</span>
-                    <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-white underline-offset-4 group-hover:underline">
+                    <span className="h3">{b.city[lang]}</span>
+                    <span className="hidden text-ink-700 md:block">{b.hq ? t.hq : t.branch}</span>
+                    <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-ink-900 group-hover:text-green-700">
                       {t.visit}
                       <IconArrow className="size-3.5 rtl:rotate-180" />
                     </span>

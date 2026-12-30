@@ -8,8 +8,8 @@ import { brands } from "@/content/catalog";
 import { branches, site } from "@/content/site";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { IconArrow } from "@/components/ui/Icons";
-import { FieldPhoto } from "@/components/ui/FieldPhoto";
 import { HeroIntro } from "@/components/ui/HeroIntro";
+import { LeafWave } from "@/components/ui/LeafWave";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -77,7 +77,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <>
       {/* Hero: title, the story on the end column, then a wide photo running off the end edge */}
-      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
+      <section className="relative isolate border-b border-ink-900/10 bg-sand-50 text-ink-900">
+        <LeafWave />
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl">{t.hero}</h1>
           <HeroIntro label={d.nav.about} text={d.about.story} />
@@ -89,16 +90,17 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </section>
 
-      {/* Statement over a field photo */}
-      <section data-tone="dark" className="relative isolate text-sand-50">
-        <FieldPhoto src="/media/img/aerial-field.webp" position="50% 75%" />
+      {/* Statement on light green */}
+      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+        <LeafWave />
         <div className="wrap section-y grid md:grid-cols-12">
-          <p className="h2 text-balance text-sand-50! md:col-span-8 md:col-start-5">{t.statement}</p>
+          <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
         </div>
       </section>
 
       {/* How we work, with a photo, then the partner brands */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+        <LeafWave />
         <div className="wrap section-y">
           <div className="grid items-center gap-12 md:grid-cols-12">
             <p className="h2 text-balance md:col-span-6">{t.how}</p>
@@ -125,23 +127,23 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </section>
 
-      {/* Our people: the branches as rows beside a photo, over an aerial of pivots */}
-      <section data-tone="dark" className="relative isolate text-sand-50">
-        <FieldPhoto src="/media/img/pivot-circles.webp" />
+      {/* Our people: the branches as rows beside a photo */}
+      <section className="relative isolate bg-sand-50">
+        <LeafWave />
         <div className="wrap section-y">
-          <h2 className="h2 text-sand-50! md:ms-[25%]">{t.peopleTitle}</h2>
+          <h2 className="h2 md:ms-[25%]">{t.peopleTitle}</h2>
           <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">
             <div className="relative aspect-[3/4] overflow-hidden md:col-span-3">
               <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
             </div>
             <div className="md:col-span-9">
-              <ul className="divide-y divide-white/30 border-y border-white/30">
+              <ul className="divide-y divide-ink-900/15 border-y border-ink-900/15">
                 {branches.map((b) => (
                   <li key={b.id}>
                     <Link href={href("/contact", lang)} className="group grid grid-cols-[1fr_auto] items-center gap-4 py-5 md:grid-cols-3">
-                      <span className="h3 text-white!">{b.city[lang]}</span>
-                      <span className="hidden text-white/85 md:block">{b.hq ? t.hq : t.branch}</span>
-                      <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-white underline-offset-4 group-hover:underline">
+                      <span className="h3">{b.city[lang]}</span>
+                      <span className="hidden text-ink-700 md:block">{b.hq ? t.hq : t.branch}</span>
+                      <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-ink-900 group-hover:text-green-700">
                         {t.visit}
                         <IconArrow className="size-3.5 rtl:rotate-180" />
                       </span>
@@ -149,7 +151,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                   </li>
                 ))}
               </ul>
-              <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex items-center gap-2 text-[14px] font-medium text-white underline-offset-4 hover:underline">
+              <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex items-center gap-2 text-[14px] font-medium hover:text-green-700">
                 {t.linkedin}
                 <IconArrow className="size-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
               </a>
@@ -178,7 +180,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Careers */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+        <LeafWave />
         <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
           <div className="relative aspect-[4/5] overflow-hidden md:col-span-5">
             <Image src="/media/img/team-line.webp" alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
