@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { MachineExplorer } from "./MachineExplorer";
 import { RIG_BY_SLUG } from "./rigKinds";
 import { FeatureRail } from "./FeatureRail";
+import { RemoteApp } from "./RemoteApp";
 import { SpecRecord } from "./SpecRecord";
 
 /*
@@ -132,6 +133,9 @@ export function ProductStory({ p, lang, d, related }: { p: Product; lang: Locale
 
       {/* 3. Scroll-driven 3D explorer of the machine (its own model, see rigs.ts) */}
       {rig && <MachineExplorer lang={lang} kind={rig} name={p.brand === "claas" ? `CLAAS ${p.name}` : p.name} />}
+
+      {/* the phone app that goes with the panel */}
+      {rig === "icontrol" && <RemoteApp lang={lang} color={OLIVE} />}
 
       {/* 4. Features: pinned; scrolling slides the heading and the photo cards to the left */}
       <FeatureRail
