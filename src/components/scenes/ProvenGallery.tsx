@@ -9,7 +9,8 @@ import { ScrollTrigger } from "@/lib/gsap";
  * "Proven Machinery, Local Support": the heading and the copy on one half of the screen, a photo of a pivot filling
  * the other half from top to bottom. As the page scrolls (the stage is sticky meanwhile):
  *   1. the copy slides off to the start side and the photo follows it, over the heading
- *   2. once the photo reaches the start edge it settles into a large frame and a second heading appears beside the frame, level with it
+ *   2. the photo goes all the way to the screen's start edge, then shrinks away from the edges into a frame (never
+ *      wider than it was) and a second heading appears beside the frame, level with it
  *   3. the 3D journey that follows (FarmStory) overlaps this last screen: the photo fades into a line drawing of
  *      its pivot, which then shrinks and turns until it sits on the 3D pivot, and the 3D takes over
  * Phones get the same sequence: the copy fills the screen width, the final frame spans the screen and the
@@ -60,14 +61,14 @@ export function ProvenGallery({
       grow = 0,
       shrink = 0,
       raf = 0;
-    const box = { w0: 0, h0: 0, w1: 0, h1: 0, dy: 0 };
+    const box = { w0: 0, h0: 0, w1: 0, h1: 0, dy: 0, inset: 0 };
 
     const reset = () => {
       strip.style.transform = "";
       text.style.opacity = "";
       h1.style.opacity = h1.style.transform = "";
       h2.style.opacity = h2.style.transform = h2.style.top = "";
-      last.style.width = last.style.height = last.style.transform = last.style.opacity = "";
+      last.style.width = last.style.height = last.style.transform = last.style.opacity = last.style.visibility = "";
       section.style.removeProperty("--pg-close");
     };
 
@@ -87,15 +88,17 @@ export function ProvenGallery({
       const rtl = document.documentElement.dir === "rtl";
       const gutter = parseFloat(getComputedStyle(text).paddingInlineStart) || 24;
       const r = last.getBoundingClientRect();
-      // 1: until the photo's start edge reaches the gutter
-      slide = Math.max(0, rtl ? vw - gutter - r.right : r.left - gutter);
-      // 2: it grows into a large frame, vertically centred on the screen
+      // 1: until the photo touches the start edge of the screen (phones: the gutter, where its frame already is)
+      const edge = phone ? gutter : 0;
+      slide = Math.max(0, rtl ? vw - edge - r.right : r.left - edge);
+      // 2: it shrinks into a frame, vertically centred on the screen; the frame starts at the gutter
+      box.inset = gutter - edge;
       box.w0 = r.width;
       box.h0 = r.height;
       // phones: the frame spans the screen, a little above centre, with the second heading under it
       box.w1 = phone ? Math.round(vw - 2 * gutter) : 0;
       box.h1 = phone ? Math.round(Math.min(vh * 0.5, box.w1 * 1.2)) : Math.round(vh * 0.7);
-      if (!phone) box.w1 = Math.round(Math.min(vw * 0.54, box.h1 * 1.55));
+      if (!phone) box.w1 = Math.round(Math.min(r.width * 0.92, box.h1 * 1.55));
       const centre = phone ? vh * 0.4 : vh / 2;
       // it grows upwards from the strip's bottom line; this lifts it so it ends centred where it should
       const bottom = r.bottom - stage.current!.getBoundingClientRect().top;
@@ -127,7 +130,7 @@ export function ProvenGallery({
       const shift = Math.min(slide, Math.max(0, y));
       strip.style.transform = `translate3d(${rtl ? shift : -shift}px, 0, 0)`;
       text.style.opacity = String(Math.max(0, 1 - Math.max(0, shift - text.offsetWidth * 0.35) / (text.offsetWidth * 0.9)));
-      // phase 2: the photo grows, heading one gives way to heading two
+      // phase 2: the photo pulls in from the edges, heading one gives way to heading two
       const q = ease(clamp((y - slide) / (grow * 0.75)));
       // phase 3: when the 3D journey below takes over (data-handoff, set by FarmStory) the frame holds still while
       // the photo fades into a line drawing of its machine, which then shrinks onto the 3D pivot; otherwise the frame
@@ -136,13 +139,14 @@ export function ProvenGallery({
       const handoff = "handoff" in section.dataset;
       section.style.setProperty("--pg-close", rr.toFixed(4));
       last.style.opacity = handoff && rr > 0 ? String(1 - ease(clamp(rr / 0.7))) : "";
+      // once faded out it must not count as "green under the logo" for the header
+      last.style.visibility = handoff && rr >= 0.7 ? "hidden" : "";
       const r = handoff ? 0 : ease(rr);
       const H = r > 0 ? box.h1 * (1 - r) : lerp(box.h0, box.h1, q);
-      if (y > slide) {
-        last.style.width = `${lerp(box.w0, box.w1, q)}px`;
-        last.style.height = `${H}px`;
-      }
-      last.style.transform = `translate3d(0, ${r > 0 ? box.dy - (box.h1 - H) / 2 : box.dy * q}px, 0)`;
+      // always set, so a quick scroll back up never leaves the photo at its smaller size
+      last.style.width = `${lerp(box.w0, box.w1, q)}px`;
+      last.style.height = `${H}px`;
+      last.style.transform = `translate3d(${(rtl ? -1 : 1) * box.inset * q}px, ${r > 0 ? box.dy - (box.h1 - H) / 2 : box.dy * q}px, 0)`;
       h1.style.opacity = String(1 - clamp(q * 2.2));
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;
       const t2 = clamp((q - 0.45) / 0.55);
