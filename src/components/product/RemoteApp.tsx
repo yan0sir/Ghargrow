@@ -23,9 +23,13 @@ const COPY: { id: Screen; en: [string, string]; ar: [string, string] }[] = [
 function Phone({ screen, alt }: { screen: Screen; alt: string }) {
   return (
     <div className="rp-phone">
-      <span className="rp-side" style={{ left: "-0.8%", top: "21%", height: "7%" }} />
-      <span className="rp-side" style={{ left: "-0.8%", top: "30%", height: "7%" }} />
-      <span className="rp-side" style={{ right: "-0.8%", top: "25%", height: "11%" }} />
+      {/* action button, volume up, volume down, then the side button */}
+      <span className="rp-side rp-left" style={{ top: "20.6%", height: "4.5%" }} />
+      <span className="rp-side rp-left" style={{ top: "28.6%", height: "7.4%" }} />
+      <span className="rp-side rp-left" style={{ top: "38.1%", height: "7.4%" }} />
+      <span className="rp-side rp-right" style={{ top: "31.1%", height: "11.7%" }} />
+      <span className="rp-band" style={{ top: "10.5%" }} />
+      <span className="rp-band" style={{ bottom: "10.5%" }} />
       <div className="rp-screen">
         {COPY.map((c) => (
           <Image
@@ -38,6 +42,8 @@ function Phone({ screen, alt }: { screen: Screen; alt: string }) {
             className={`transition-opacity duration-300 motion-reduce:transition-none ${c.id === screen ? "" : "opacity-0"}`}
           />
         ))}
+        {/* sits in the blank gap between the clock and the battery */}
+        <span className="rp-island" />
       </div>
     </div>
   );
@@ -96,7 +102,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
 
       <div className="relative isolate grid place-items-center overflow-hidden px-6 py-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[84px] lg:pb-6">
         <Image src="/media/img/pivot-circles.webp" alt="" fill sizes="(max-width:1024px) 100vw, 50vw" className="-z-10 object-cover" />
-        <div className="w-[min(300px,82vw)] [container-type:inline-size] lg:w-[min(350px,calc((100svh-112px)*0.479))]">
+        <div className="w-[min(300px,82vw)] [container-type:inline-size] lg:w-[min(350px,calc((100svh-112px)*0.476))]">
           <Phone screen={screen} alt={`iControlRemote: ${now[lang][0]}`} />
         </div>
       </div>
