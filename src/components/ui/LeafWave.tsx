@@ -3,12 +3,14 @@
 import { useEffect, useRef } from "react";
 
 /*
- * Moving backdrop for the light sections of Services and About: evenly spaced small leaves that tilt in a slow wave, like
- * wind crossing a field. They shrink away around text and photos, so only the empty space is filled, and they line up from one section to the next. Runs only while on screen; still for reduced
- * motion and lite mode. The section needs `relative isolate`.
+ * Moving backdrop for the light sections of Services and About: a field of tiny seeds that open into leaves as a slow wave
+ * passes over them, then close again. They shrink away around text and photos, so only the empty space is filled, and they
+ * line up from one section to the next. Runs only while on screen; still for reduced motion and lite mode. The section
+ * needs `relative isolate`.
  */
-const GAP = 46; // px between leaves
+const GAP = 36; // px between seeds
 const FRAME = 1000 / 30;
+const TONES = [0.2, 0.25, 0.3, 0.36]; // strength of the logo green, from seed to open leaf
 
 export function LeafWave() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -28,20 +30,26 @@ export function LeafWave() {
     const draw = (ms: number) => {
       const t = ms / 1000;
       ctx.clearRect(0, 0, W, H);
-      ctx.beginPath();
+      const paths = TONES.map(() => new Path2D());
       for (const { x, y, k } of leaves) {
-        const p = x * 0.0055 + y * 0.0035 - t * 0.85;
-        const gust = Math.sin(p) + 0.35 * Math.sin(p * 2.3 + y * 0.004);
-        const a = -0.95 + gust * 0.75;
-        const l = (8 + gust * 2) * k; // half length
+        // two slow waves crossing, so the front of the wave bends instead of running dead straight
+        const p = x * 0.0052 + y * 0.0042 + 0.9 * Math.sin(y * 0.0035 - x * 0.002 + t * 0.22) - t * 0.75;
+        const open = ((1 + Math.sin(p)) / 2) ** 2.2; // 0 seed, 1 open leaf
+        const a = -1.25 + open * 0.6;
+        const l = (1.7 + open * 10.3) * k; // half length
+        const f = 1.25 - open * 0.45; // seeds are round, leaves slender
         const c = Math.cos(a) * l,
           s = Math.sin(a) * l,
           Y = y - top;
-        ctx.moveTo(x - c, Y - s);
-        ctx.quadraticCurveTo(x + s * 0.75, Y - c * 0.75, x + c, Y + s);
-        ctx.quadraticCurveTo(x - s * 0.75, Y + c * 0.75, x - c, Y - s);
+        const path = paths[Math.min(TONES.length - 1, Math.floor(open * TONES.length))];
+        path.moveTo(x - c, Y - s);
+        path.quadraticCurveTo(x + s * f, Y - c * f, x + c, Y + s);
+        path.quadraticCurveTo(x - s * f, Y + c * f, x - c, Y - s);
       }
-      ctx.fill();
+      paths.forEach((path, i) => {
+        ctx.fillStyle = `rgb(67 120 14 / ${TONES[i]})`;
+        ctx.fill(path);
+      });
     };
     const loop = (ms: number) => {
       raf = requestAnimationFrame(loop);
@@ -82,7 +90,6 @@ export function LeafWave() {
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "rgb(67 120 14 / 0.22)"; // logo green
       plant();
       draw(still ? 0 : performance.now());
     };
