@@ -9,6 +9,7 @@ import { branches, site } from "@/content/site";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { IconArrow } from "@/components/ui/Icons";
 import { HeroIntro } from "@/components/ui/HeroIntro";
+import { FieldTexture } from "@/components/ui/FieldTexture";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -76,7 +77,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <>
       {/* Hero: title, the story on the end column, then a wide photo running off the end edge */}
-      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
+      <section className="relative isolate overflow-hidden border-b border-ink-900/10 bg-sand-50 text-ink-900">
+        <FieldTexture className="-end-[340px] -top-[260px] w-[760px] md:-end-[220px] md:-top-[380px] md:w-[1080px]" />
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl">{t.hero}</h1>
           <HeroIntro label={d.nav.about} text={d.about.story} />
@@ -89,14 +91,16 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Statement on light green */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate overflow-hidden border-t border-ink-900/10 bg-sand-50">
+        <FieldTexture kind="rows" side="start" />
         <div className="wrap section-y grid md:grid-cols-12">
           <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
         </div>
       </section>
 
       {/* How we work, with a photo, then the partner brands */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate overflow-hidden border-t border-ink-900/10 bg-sand-50">
+        <FieldTexture className="-start-[360px] bottom-10 w-[600px] md:-start-[440px] md:bottom-10 md:w-[860px]" />
         <div className="wrap section-y">
           <div className="grid items-center gap-12 md:grid-cols-12">
             <p className="h2 text-balance md:col-span-6">{t.how}</p>
@@ -124,7 +128,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Our people: the branches as rows beside a photo */}
-      <section className="bg-sand-50">
+      <section className="relative isolate overflow-hidden bg-sand-50">
+        <FieldTexture className="-end-[300px] -bottom-[380px] w-[680px] md:-end-[160px] md:-bottom-[520px] md:w-[980px]" />
         <div className="wrap section-y">
           <h2 className="h2 md:ms-[25%]">{t.peopleTitle}</h2>
           <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">
@@ -175,7 +180,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Careers */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate overflow-hidden border-t border-ink-900/10 bg-sand-50">
+        <FieldTexture kind="rows" side="end" />
         <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
           <div className="relative aspect-[4/5] overflow-hidden md:col-span-5">
             <Image src="/media/img/team-line.webp" alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />

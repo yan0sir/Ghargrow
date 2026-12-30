@@ -8,6 +8,7 @@ import { services } from "@/content/more";
 import { branches } from "@/content/site";
 import { ContactButton, WhatsAppButton } from "@/components/contact/ContactButton";
 import { HeroIntro } from "@/components/ui/HeroIntro";
+import { FieldTexture } from "@/components/ui/FieldTexture";
 import { IconArrow } from "@/components/ui/Icons";
 
 export function generateStaticParams() {
@@ -58,7 +59,8 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   return (
     <>
       {/* Hero: title, intro block, then a wide photo running off the end edge */}
-      <section className="border-b border-ink-900/10 bg-sand-50 text-ink-900">
+      <section className="relative isolate overflow-hidden border-b border-ink-900/10 bg-sand-50 text-ink-900">
+        <FieldTexture className="-end-[340px] -top-[260px] w-[760px] md:-end-[220px] md:-top-[380px] md:w-[1080px]" />
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl max-w-[16ch] text-balance">{d.services.title}</h1>
           <HeroIntro label={d.nav.services} text={d.services.lead} />
@@ -71,7 +73,8 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
       </section>
 
       {/* Statement */}
-      <section className="border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate overflow-hidden border-t border-ink-900/10 bg-sand-50">
+        <FieldTexture kind="rows" side="start" />
         <div className="wrap section-y grid md:grid-cols-12">
           <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
         </div>
@@ -79,7 +82,8 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
 
       {/* One block per service, photo side alternating */}
       {services.map((s, i) => (
-        <section key={s.id} id={s.id} className="scroll-mt-20 border-t border-ink-900/10 bg-sand-50">
+        <section key={s.id} id={s.id} className="relative isolate overflow-hidden scroll-mt-20 border-t border-ink-900/10 bg-sand-50">
+        {i % 2 ? <FieldTexture kind="rows" side="end" /> : <FieldTexture className="-start-[400px] -bottom-[360px] w-[700px] md:-start-[460px] md:-bottom-[420px] md:w-[1000px]" />}
           <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
             <div className={`md:col-span-6 ${i % 2 ? "md:order-2 md:col-start-7" : ""}`}>
               <h2 className="h2">{s.title[lang]}</h2>
@@ -122,7 +126,8 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
       </section>
 
       {/* Branches as rows beside a photo */}
-      <section className="bg-sand-50">
+      <section className="relative isolate overflow-hidden bg-sand-50">
+        <FieldTexture className="-end-[300px] -bottom-[380px] w-[680px] md:-end-[160px] md:-bottom-[520px] md:w-[980px]" />
         <div className="wrap section-y">
           <h2 className="h2 md:ms-[25%]">{t.branchesT}</h2>
           <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">

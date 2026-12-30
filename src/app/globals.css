@@ -564,3 +564,23 @@ html:not(.lite) .lite-only {
     transform: translateY(8px);
   }
 }
+
+/* ── Field drawings behind the light sections (ui/FieldTexture) ── */
+.field-pivot {
+  color: rgb(67 120 14 / 0.24);
+}
+.field-rows {
+  color: rgb(67 120 14 / 0.36);
+}
+/* the rows fade into the page colour towards the text */
+.field-fade {
+  --to: left;
+  background: linear-gradient(to var(--to), rgb(241 238 233 / 0) 8%, var(--sand-50) 62%);
+}
+[data-side="start"] > .field-fade,
+[dir="rtl"] [data-side="end"] > .field-fade {
+  --to: right;
+}
+[dir="rtl"] [data-side="start"] > .field-fade {
+  --to: left;
+}
