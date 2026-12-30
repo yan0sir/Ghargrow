@@ -565,22 +565,39 @@ html:not(.lite) .lite-only {
   }
 }
 
-/* ── Field drawings behind the light sections (ui/FieldTexture) ── */
-.field-pivot {
-  color: rgb(67 120 14 / 0.24);
+/* ── Sand grain and wheat shadows behind the light sections (ui/FieldTexture) ── */
+.field-grain {
+  background: url(/media/texture/sand-grain.webp) 0 0 / 150px;
+  container-type: size;
 }
-.field-rows {
-  color: rgb(67 120 14 / 0.36);
+/* the picture grows out of its bottom right corner; the others are flips of it */
+.field-shadow {
+  --x: 1;
+  --y: 1;
+  position: absolute;
+  /* no taller than its section, so it fades out instead of being cut off */
+  width: clamp(460px, 62vw, max(100cqh, 640px));
+  aspect-ratio: 1;
+  background-size: cover;
+  transform: scale(var(--x), var(--y));
 }
-/* the rows fade into the page colour towards the text */
-.field-fade {
-  --to: left;
-  background: linear-gradient(to var(--to), rgb(241 238 233 / 0) 8%, var(--sand-50) 62%);
+.field-shadow[data-from^="top"] {
+  --y: -1;
+  top: 0;
 }
-[data-side="start"] > .field-fade,
-[dir="rtl"] [data-side="end"] > .field-fade {
-  --to: right;
+.field-shadow[data-from^="bottom"] {
+  bottom: 0;
 }
-[dir="rtl"] [data-side="start"] > .field-fade {
-  --to: left;
+.field-shadow[data-from$="end"] {
+  inset-inline-end: 0;
+}
+.field-shadow[data-from$="start"] {
+  --x: -1;
+  inset-inline-start: 0;
+}
+[dir="rtl"] .field-shadow[data-from$="end"] {
+  --x: -1;
+}
+[dir="rtl"] .field-shadow[data-from$="start"] {
+  --x: 1;
 }
