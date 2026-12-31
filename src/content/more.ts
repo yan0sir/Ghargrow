@@ -47,6 +47,8 @@ export const parts: Part[] = [
   p("pickup-cylinder-markant", "Pickup Cylinder (Piston Rod)", "اسطوانة اللاقط (ذراع المكبس)", "baler", "pickup-cylinder", "CLAAS MARKANT 55 & 650"),
   p("rubber-coupling-markant", "Rubber Coupling", "وصلة مطاطية", "baler", "rubber-coupling", "CLAAS MARKANT 55 & 650"),
   p("main-wire-reel-markant", "Main Wire Reel (Large)", "بكرة السلك الرئيسية (كبيرة)", "baler", "pulley", "CLAAS MARKANT"),
+  p("baler-needle-markant", "Baler Needle", "إبرة المكبس", "baler", "baler-needle", "CLAAS MARKANT 55 & 650"),
+  p("coupling-shaft-markant", "Coupling Shaft", "عمود الوصل", "baler", "coupling-shaft", "CLAAS MARKANT 650"),
   p("thermal-grease-ep2", "Thermal Grease EP2", "شحم حراري EP2", "general", "grease", "All agricultural machinery"),
 ];
 
