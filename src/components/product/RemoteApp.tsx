@@ -21,50 +21,62 @@ const COPY: { id: Screen; en: [string, string]; ar: [string, string] }[] = [
 ];
 
 /*
- * What each screen shows, in three points. `view` is the part of the computer screen to move in on: left and top edge as a
- * share of the picture, then the zoom. The phone stands over the lower right corner, or the lower left in Arabic, so a view
- * whose subject would end up behind it has a second left edge for Arabic.
+ * What each screen shows, in three points. `desk` and `phone` are the part of each picture that stays bright while the rest
+ * goes darker: left, top, width and height as shares of the picture. `scrolled` shows the phone further down the same page.
  */
-type Point = { view: [left: number, top: number, zoom: number, leftAr?: number]; en: [string, string]; ar: [string, string] };
+type Box = [left: number, top: number, width: number, height: number];
+type Point = { desk: Box; phone: Box; scrolled?: true; en: [string, string]; ar: [string, string] };
 const POINTS: Record<Screen, Point[]> = {
   status: [
-    { view: [0, 0.1, 1.5], en: ["Where it is", "The arm is at 180°, drawn on a satellite map of the field."], ar: ["أين هو الآن", "الذراع عند 180°، مرسومة على صورة الحقل من القمر الصناعي."] },
-    { view: [0.22, 0.333, 1.5, 0.1], en: ["How it is doing", "Cable, power and GPS are OK, and it has run for 2,686 hours."], ar: ["كيف حاله", "الكابل والكهرباء وGPS سليمة، وقد عمل 2,686 ساعة."] },
-    { view: [0.5, 0.13, 2], en: ["Start, stop, reverse", "One tap each. Green shows what is on: here it is off, set to reverse."], ar: ["تشغيل وإيقاف وعكس", "ضغطة واحدة لكل منها. الأخضر هو الوضع الحالي: هنا متوقف واتجاهه معكوس."] },
+    { desk: [0.003, 0.06, 0.658, 0.505], phone: [0.025, 0.338, 0.95, 0.447], en: ["Where it is", "The arm is at 180°, drawn on a satellite map of the field."], ar: ["أين هو الآن", "الذراع عند 180°، مرسومة على صورة الحقل من القمر الصناعي."] },
+    { desk: [0.352, 0.666, 0.296, 0.334], phone: [0.083, 0.577, 0.834, 0.286], scrolled: true, en: ["How it is doing", "Cable, power and GPS are OK, and it has run for 2,686 hours."], ar: ["كيف حاله", "الكابل والكهرباء وGPS سليمة، وقد عمل 2,686 ساعة."] },
+    { desk: [0.677, 0.16, 0.32, 0.36], phone: [0.025, 0.792, 0.95, 0.176], en: ["Start, stop, reverse", "One tap each. Green shows what is on: here it is off, set to reverse."], ar: ["تشغيل وإيقاف وعكس", "ضغطة واحدة لكل منها. الأخضر هو الوضع الحالي: هنا متوقف واتجاهه معكوس."] },
   ],
   schedule: [
-    { view: [0, 0.06, 1.9], en: ["Choose the job", "Each line is one job. The first one here starts the pivot."], ar: ["اختر المهمة", "كل سطر مهمة واحدة. الأول هنا يشغّل المحور."] },
-    { view: [0.16, 0.06, 1.7], en: ["Choose the time and days", "This one runs at 09:00, every day of the week."], ar: ["اختر الوقت والأيام", "هذه المهمة تبدأ الساعة 09:00 كل أيام الأسبوع."] },
-    { view: [0, 0.13, 1.25], en: ["Add up to six", "Fill in the lines you need, then send them to the pivot."], ar: ["أضف حتى ست مهام", "املأ الأسطر التي تحتاجها، ثم أرسلها إلى المحور."] },
+    { desk: [0.004, 0.168, 0.162, 0.07], phone: [0.04, 0.439, 0.94, 0.052], en: ["Choose the job", "Each line is one job. The first one here starts the pivot."], ar: ["اختر المهمة", "كل سطر مهمة واحدة. الأول هنا يشغّل المحور."] },
+    { desk: [0.17, 0.165, 0.562, 0.076], phone: [0.03, 0.502, 0.955, 0.127], en: ["Choose the time and days", "This one runs at 09:00, every day of the week."], ar: ["اختر الوقت والأيام", "هذه المهمة تبدأ الساعة 09:00 كل أيام الأسبوع."] },
+    { desk: [0, 0.16, 0.74, 0.67], phone: [0.03, 0.434, 0.955, 0.566], en: ["Add up to six", "Fill in the lines you need, then send them to the pivot."], ar: ["أضف حتى ست مهام", "املأ الأسطر التي تحتاجها، ثم أرسلها إلى المحور."] },
   ],
   alerts: [
-    { view: [0, 0.1, 1.5], en: ["14 things to watch", "Pressure, power, GPS, battery, a cut cable, lost contact and more."], ar: ["14 أمراً للمراقبة", "الضغط والكهرباء وGPS والبطارية وقطع الكابل وانقطاع الاتصال وغيرها."] },
-    { view: [0.31, 0.06, 1.45], en: ["Four levels", "Set each one to none, info, low or high."], ar: ["أربعة مستويات", "اضبط كل واحد على: بلا، معلومة، منخفض أو مرتفع."] },
-    { view: [0, 0.04, 1.12], en: ["An example", "On this pivot a stop is set to high, and the rest are off."], ar: ["مثال", "في هذا المحور التوقف مضبوط على مرتفع، والبقية مطفأة."] },
+    { desk: [0.002, 0.146, 0.16, 0.72], phone: [0.03, 0.42, 0.26, 0.58], en: ["14 things to watch", "Pressure, power, GPS, battery, a cut cable, lost contact and more."], ar: ["14 أمراً للمراقبة", "الضغط والكهرباء وGPS والبطارية وقطع الكابل وانقطاع الاتصال وغيرها."] },
+    { desk: [0.328, 0.146, 0.558, 0.72], phone: [0.295, 0.43, 0.65, 0.57], en: ["Four levels", "Set each one to none, info, low or high."], ar: ["أربعة مستويات", "اضبط كل واحد على: بلا، معلومة، منخفض أو مرتفع."] },
+    { desk: [0.002, 0.148, 0.884, 0.048], phone: [0.03, 0.42, 0.915, 0.053], en: ["An example", "On this pivot a stop is set to high, and the rest are off."], ar: ["مثال", "في هذا المحور التوقف مضبوط على مرتفع، والبقية مطفأة."] },
   ],
   pump: [
-    { view: [0.17, 0.2, 1.5], en: ["Pressure now", "The needle shows it live. This demo pump is off, so it reads 0 bar."], ar: ["الضغط الآن", "يعرضه المؤشر مباشرة. مضخة العرض متوقفة، لذلك يقرأ 0 بار."] },
-    { view: [0.26, 0.28, 2.2, 0.16], en: ["Low, right or high", "Orange is low, green is the working range and red is high."], ar: ["منخفض أو مناسب أو مرتفع", "البرتقالي منخفض، والأخضر نطاق العمل، والأحمر مرتفع."] },
-    { view: [0.3, 0.444, 1.8, 0.12], en: ["By hand or automatic", "Start and stop it yourself, or set a pressure. Here it is 2.6 bar."], ar: ["يدوياً أو تلقائياً", "شغّلها وأوقفها بنفسك، أو حدّد ضغطاً. هنا 2.6 بار."] },
+    { desk: [0.3, 0.2, 0.405, 0.585], phone: [0.095, 0.25, 0.8, 0.51], en: ["Pressure now", "The needle shows it live. This demo pump is off, so it reads 0 bar."], ar: ["الضغط الآن", "يعرضه المؤشر مباشرة. مضخة العرض متوقفة، لذلك يقرأ 0 بار."] },
+    { desk: [0.3, 0.32, 0.13, 0.45], phone: [0.095, 0.395, 0.27, 0.285], en: ["Low, right or high", "Orange is low, green is the working range and red is high."], ar: ["منخفض أو مناسب أو مرتفع", "البرتقالي منخفض، والأخضر نطاق العمل، والأحمر مرتفع."] },
+    { desk: [0.338, 0.79, 0.326, 0.21], phone: [0.04, 0.775, 0.93, 0.21], en: ["By hand or automatic", "Start and stop it yourself, or set a pressure. Here it is 2.6 bar."], ar: ["يدوياً أو تلقائياً", "شغّلها وأوقفها بنفسك، أو حدّد ضغطاً. هنا 2.6 بار."] },
   ],
 };
 
 /* every screen stays loaded, so switching is instant */
-function Screens({ kind, screen, alt }: { kind: "desktop" | "phone"; screen: Screen; alt: string }) {
-  return COPY.map((c) => (
-    <Image
-      key={c.id}
-      src={`/media/app/icr-${kind}-${c.id}.webp`}
-      alt={c.id === screen ? alt : ""}
-      aria-hidden={c.id !== screen}
-      fill
-      unoptimized
-      className={`transition-opacity duration-300 motion-reduce:transition-none ${c.id === screen ? "" : "opacity-0"}`}
-    />
-  ));
+type Shot = Screen | "readings";
+const SHOTS: Record<"desktop" | "phone", Shot[]> = {
+  desktop: ["status", "schedule", "alerts", "pump"],
+  phone: ["status", "readings", "schedule", "alerts", "pump"],
+};
+function Screens({ kind, shot, light, alt }: { kind: "desktop" | "phone"; shot: Shot; light?: Box; alt: string }) {
+  const [left, top, width, height] = (light ?? [0, 0, 1, 1]).map((v) => `${v * 100}%`);
+  return (
+    <>
+      {SHOTS[kind].map((id) => (
+        <Image
+          key={id}
+          src={`/media/app/icr-${kind}-${id}.webp`}
+          alt={id === shot ? alt : ""}
+          aria-hidden={id !== shot}
+          fill
+          unoptimized
+          className={`transition-opacity duration-300 motion-reduce:transition-none ${id === shot ? "" : "opacity-0"}`}
+        />
+      ))}
+      {/* clear in the middle; its wide shadow darkens everything around it */}
+      <span className="rd-light" style={{ left, top, width, height }} />
+    </>
+  );
 }
 
-function Phone({ screen, alt }: { screen: Screen; alt: string }) {
+function Phone({ shot, light, alt }: { shot: Shot; light?: Box; alt: string }) {
   return (
     <div className="rp-phone">
       {/* action button, volume up, volume down, then the side button */}
@@ -75,7 +87,7 @@ function Phone({ screen, alt }: { screen: Screen; alt: string }) {
       <span className="rp-band" style={{ top: "10.5%" }} />
       <span className="rp-band" style={{ bottom: "10.5%" }} />
       <div className="rp-screen">
-        <Screens kind="phone" screen={screen} alt={alt} />
+        <Screens kind="phone" shot={shot} light={light} alt={alt} />
         {/* sits in the blank strip above the app */}
         <span className="rp-island" />
       </div>
@@ -117,8 +129,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
     setAuto(false);
     setPoint(!auto && point === i ? null : i);
   };
-  const [left, top, zoom, leftAr] = point === null ? [0, 0, 1] : POINTS[screen][point].view;
-  const x = ar ? (leftAr ?? left) : left;
+  const lit = point === null ? undefined : POINTS[screen][point];
 
   return (
     <section id="icontrolremote" className="grid bg-sand-50 lg:min-h-svh lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
@@ -172,9 +183,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
         <div ref={demo} className="rd-pair">
           <div className="rd-desk">
             <div className="rd-screen">
-              <div className="rd-view" style={{ transform: `scale(${zoom}) translate(${-x * 100}%, ${-top * 100}%)` }}>
-                <Screens kind="desktop" screen={screen} alt={ar ? `iControlRemote على الحاسوب: ${now.ar[0]}` : `iControlRemote on a computer: ${now.en[0]}`} />
-              </div>
+              <Screens kind="desktop" shot={screen} light={lit?.desk} alt={ar ? `iControlRemote على الحاسوب: ${now.ar[0]}` : `iControlRemote on a computer: ${now.en[0]}`} />
             </div>
           </div>
           <div className="rd-foot" />
@@ -190,7 +199,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
               ))}
             </ul>
             <div className="rd-phone">
-              <Phone screen={screen} alt={ar ? `iControlRemote على الهاتف: ${now.ar[0]}` : `iControlRemote on a phone: ${now.en[0]}`} />
+              <Phone shot={lit?.scrolled ? "readings" : screen} light={lit?.phone} alt={ar ? `iControlRemote على الهاتف: ${now.ar[0]}` : `iControlRemote on a phone: ${now.en[0]}`} />
             </div>
           </div>
         </div>
