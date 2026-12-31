@@ -425,7 +425,7 @@ export function FarmStory() {
   return (
     <section ref={root} className="relative bg-[#f1eee9]">
       <div data-stage className="relative h-svh overflow-hidden bg-[#f1eee9]">
-        <h2 className="h2 absolute inset-x-0 top-[12svh] px-[var(--gutter)] text-center md:top-[10svh]">{t.title}</h2>
+        <h2 className="h2 absolute inset-x-0 top-[var(--below-nav)] px-[var(--gutter)] text-center">{t.title}</h2>
         {/* 2D illustration the last gallery photo turns into before the 3D takes over (desktop, shown by the script) */}
         <div data-ill aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden">
           <div className="absolute top-0 left-0 origin-top-left">

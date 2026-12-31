@@ -81,7 +81,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <PlannerSection lang={lang} />
 
       {/* Map */}
-      <section className="section-y border-t border-ink-900/10 bg-sand-50 lg:pb-10">
+      <section className="section-y border-t border-ink-900/10 bg-sand-50 lg:pt-[calc(var(--below-nav)+8px)] lg:pb-10">
         <div className="wrap">
           <LibyaMap title={<SplitHeading className="h2 lg:-mt-2">{d.home.mapTitle}</SplitHeading>} />
         </div>

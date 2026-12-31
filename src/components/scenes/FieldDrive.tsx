@@ -110,7 +110,7 @@ export function FieldDrive() {
       <div data-drive-stage data-no-reveal className="sticky top-0 h-svh overflow-clip">
         <ul data-drive-list className="absolute inset-0">
           {services.map((s, i) => (
-            <li key={s.id} data-drive-card className="absolute inset-x-0 top-[14svh] mx-auto w-[84vw] will-change-transform md:top-[15svh] md:w-[min(80vw,146svh)]">
+            <li key={s.id} data-drive-card className="absolute inset-x-0 top-[max(14svh,var(--below-nav))] mx-auto w-[84vw] will-change-transform md:top-[max(15svh,var(--below-nav))] md:w-[min(80vw,146svh)]">
               <Link
                 href={href(`/services#${s.id}`, lang)}
                 onFocus={(e) => reach(i, e.currentTarget)}

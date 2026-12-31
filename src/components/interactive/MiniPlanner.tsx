@@ -102,7 +102,7 @@ export function MiniPlanner() {
   const qty = (x: { slug: string; qty: number }) => `× ${x.qty.toLocaleString("en")}${BAGS.has(x.slug) ? (ar ? " كيس" : x.qty === 1 ? " bag" : " bags") : ""}`;
 
   return (
-    <div ref={panel} data-no-reveal className="flex min-h-[480px] min-w-0 flex-col rounded-card bg-green-800 text-sand-50 lg:h-[min(600px,calc(100svh-130px))] lg:min-h-[540px]">
+    <div ref={panel} data-no-reveal className="flex min-h-[480px] min-w-0 flex-col rounded-card bg-green-800 text-sand-50 lg:h-[min(600px,calc(100svh-var(--below-nav)-32px))] lg:min-h-[540px]">
       {/* where you are; steps already answered can be reopened */}
       <ol className="grid grid-cols-4 gap-1.5 px-5 pt-5 sm:px-7 sm:pt-6">
         {STEPS.map((name, i) => (

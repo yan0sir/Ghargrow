@@ -133,7 +133,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
 
   return (
     <section id="icontrolremote" className="grid bg-sand-50 lg:min-h-svh lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-      <div className="flex flex-col justify-end px-[var(--gutter)] pt-14 pb-6 lg:pt-[max(84px,calc((100svh-690px)/2))] lg:pb-0 lg:ps-[max(var(--gutter),calc((100vw-1440px)/2+var(--gutter)))] lg:pe-14 lg:[@media(max-height:760px)]:pt-[74px]">
+      <div className="flex flex-col justify-end px-[var(--gutter)] pt-14 pb-6 lg:pt-[max(var(--below-nav),calc((100svh-690px)/2))] lg:pb-0 lg:ps-[max(var(--gutter),calc((100vw-1440px)/2+var(--gutter)))] lg:pe-14 lg:[@media(max-height:760px)]:pt-[calc(var(--nav)+20px)]">
         <h2 className="h2 max-w-[12ch] lg:[@media(max-height:760px)]:text-[44px]" style={{ color }}>{ar ? "شغّل المحور من أي مكان" : "Run the pivot from anywhere"}</h2>
         <p className="mt-5 max-w-[500px] lg:[@media(max-height:760px)]:mt-3 text-[17px] leading-[1.55] text-ink-900/85">
           {ar
@@ -177,7 +177,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
         </p>
       </div>
 
-      <div className="relative isolate grid place-items-center overflow-hidden px-6 py-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[84px] lg:pb-6">
+      <div className="relative isolate grid place-items-center overflow-hidden px-6 py-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[var(--below-nav)] lg:pb-6">
         <Image src="/media/img/pivot-circles.webp" alt="" fill sizes="(max-width:1024px) 100vw, 50vw" className="-z-10 object-cover" />
         {/* the computer; under it what you are looking at, and the phone, standing over the computer's corner */}
         <div ref={demo} className="rd-pair">

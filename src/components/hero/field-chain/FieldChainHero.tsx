@@ -335,7 +335,7 @@ export function FieldChainHero() {
                   data-dot
                   type="button"
                   onClick={() => jump.current(i + 1)}
-                  className="border-b-2 border-transparent py-1.5 text-[14px] text-sand-50/70 transition-colors hover:text-sand-50 focus-visible:outline-2 focus-visible:outline-sand-50 aria-[current=step]:border-sand-50 aria-[current=step]:text-sand-50 md:text-[15px]"
+                  className="rounded-none border-b-2 border-transparent py-1.5 text-[14px] text-sand-50/70 transition-colors hover:text-sand-50 focus-visible:outline-2 focus-visible:outline-sand-50 aria-[current=step]:border-sand-50 aria-[current=step]:text-sand-50 md:text-[15px]"
                 >
                   {s.verb[lang]}
                 </button>

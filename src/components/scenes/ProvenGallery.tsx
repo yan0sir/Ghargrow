@@ -145,7 +145,7 @@ export function ProvenGallery({
       // always set, so a quick scroll back up never leaves the photo at its smaller size
       last.style.width = `${lerp(box.w0, box.w1, q)}px`;
       last.style.height = `${H}px`;
-      last.style.borderRadius = `${20 * (mq.matches ? q : 1)}px`; // square while it touches the screen's edges
+      last.style.borderRadius = `${15 * (mq.matches ? q : 1)}px`; // square while it touches the screen's edges
       last.style.transform = `translate3d(${(rtl ? -1 : 1) * box.inset * q}px, ${r > 0 ? box.dy - (box.h1 - H) / 2 : box.dy * q}px, 0)`;
       h1.style.opacity = String(1 - clamp(q * 2.2));
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;
@@ -179,7 +179,7 @@ export function ProvenGallery({
     <section ref={root} data-pg className="relative bg-[#f1eee9]">
       <div
         ref={stage}
-        className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-[13svh] pb-[11svh] md:pt-[15svh]"
+        className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-[max(13svh,var(--below-nav))] pb-[11svh] md:pt-[max(15svh,var(--below-nav))]"
       >
         <h2 ref={head1} className="wrap w-full h2 md:mx-0 md:w-1/2 md:pe-4 whitespace-pre-line text-black!">
           {title}

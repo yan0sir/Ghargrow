@@ -19,6 +19,9 @@
   --ink-400: #67635c; /* ≥4.5:1 on sand-50 and sand-100 (WCAG AA) */
   --whatsapp: var(--green-700); /* WhatsApp buttons use the brand green */
   --gutter: clamp(16px, 3vw, 40px);
+  /* the fixed menu bar's height, and where a section that fills the screen starts its content below it */
+  --nav: 64px;
+  --below-nav: calc(var(--nav) + clamp(20px, 5svh, 48px));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -43,8 +46,15 @@
   --font-sans: var(--font-inter), var(--font-plex-arabic), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), var(--font-plex-arabic), ui-monospace, monospace;
   --radius-none: 0;
-  --radius-control: 12px; /* buttons, fields, chips you can press */
-  --radius-card: 20px; /* cards, photos, panels */
+  --radius-md: 5px;
+  --radius-control: 9px; /* buttons, fields, chips you can press */
+  --radius-card: 15px; /* cards, photos, panels */
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav: 72px;
+  }
 }
 
 /* everything you can press or fill in has the same rounded corners; a rounded-* class still wins */
@@ -53,8 +63,12 @@
   select,
   textarea,
   input:not([type="range"]),
-  a:is([class*="bg-"], .border) {
-    border-radius: 12px;
+  a:is([class*="bg-"], .border):not([class*="border-b"]) {
+    border-radius: 9px;
+  }
+  /* tabs marked by a line underneath keep that line straight */
+  button[class*="border-b-2"] {
+    border-radius: 0;
   }
 }
 
@@ -382,7 +396,7 @@ html:not(.lite) .lite-only {
     margin-block: 6px;
     padding: 6px;
     border: 1px solid rgb(20 20 15 / 0.15);
-    border-radius: 12px;
+    border-radius: 9px;
     background: var(--sand-50);
     box-shadow: 0 16px 40px rgb(20 34 10 / 0.28);
   }
@@ -392,7 +406,7 @@ html:not(.lite) .lite-only {
     justify-content: space-between;
     min-height: 44px;
     padding: 0 14px;
-    border-radius: 8px;
+    border-radius: 6px;
     background: transparent;
     font-size: 16px;
     outline: none;
@@ -486,7 +500,7 @@ html:not(.lite) .lite-only {
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   [data-planner]:not([data-still]) [data-planner-stage] {
     position: sticky;
-    top: min(0px, calc(100svh - 640px));
+    top: min(0px, calc(100svh - 660px));
   }
   [data-planner]:not([data-still]) [data-planner-hold] {
     height: 70svh;
@@ -514,7 +528,7 @@ html:has([data-planner][data-still]) [data-turn-next] {
   height: 30px;
   appearance: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--sand-50);
   transition: transform 0.2s;
 }
@@ -522,7 +536,7 @@ html:has([data-planner][data-still]) [data-turn-next] {
   width: 16px;
   height: 30px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--sand-50);
 }
 .land-range:active::-webkit-slider-thumb {

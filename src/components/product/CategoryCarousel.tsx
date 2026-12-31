@@ -108,7 +108,7 @@ export function CategoryCarousel({ items, view, rtl }: { items: CarouselItem[]; 
 
   return (
     <section ref={root} className="relative bg-sand-50" style={{ height: `calc(100svh + ${(n - 1) * 80}svh)` }}>
-      <div className="sticky top-0 flex h-svh items-center overflow-hidden bg-sand-50">
+      <div className="sticky top-0 flex h-svh items-center overflow-hidden bg-sand-50 pt-[var(--below-nav)] pb-[clamp(20px,4svh,40px)]">
         <div className="wrap">
           <div className="relative grid grid-cols-1 items-end overflow-hidden rounded-card border border-ink-900/10 md:grid-cols-[1fr_calc(var(--cu)*12)_1fr] [--cu:min(7vw,3.9svh)] md:[--cu:min(4.1667vw,6.4svh)]">
             {(["start-0 top-0 rounded-ss-card border-s border-t", "end-0 top-0 rounded-se-card border-e border-t", "start-0 bottom-0 rounded-es-card border-s border-b", "end-0 bottom-0 rounded-ee-card border-e border-b"] as const).map((c) => (

@@ -91,7 +91,7 @@ export function LibyaMap({ title }: { title?: React.ReactNode }) {
   );
 
   return (
-    <div className={`grid gap-10 lg:grid-cols-12 ${title ? "lg:h-[clamp(430px,calc(100svh-136px),640px)] lg:grid-rows-1 lg:gap-x-12" : "lg:items-center"}`}>
+    <div className={`grid gap-10 lg:grid-cols-12 ${title ? "lg:h-[clamp(430px,calc(100svh-168px),640px)] lg:grid-rows-1 lg:gap-x-12" : "lg:items-center"}`}>
       {/* map on the start side, locations on the end side */}
       <div className={title ? "flex min-h-0 flex-col gap-12 lg:col-span-5 lg:gap-6" : "lg:col-span-6"}>
         {title}

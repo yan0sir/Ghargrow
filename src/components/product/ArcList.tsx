@@ -98,7 +98,7 @@ export function ArcList({
 
   return (
     <div ref={wrap} style={{ height: `${100 + perItemVh * (n - 1)}vh` }} className="relative">
-      <div className="sticky top-0 flex h-svh items-center overflow-hidden">
+      <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-[var(--nav)]">
         <div className="wrap grid w-full items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div>
             {aside}

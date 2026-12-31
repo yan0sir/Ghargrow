@@ -57,7 +57,7 @@
 }
 /* the computer: a plain dark screen on a stand, with the captures' own shape (1424 x 892) */
 .rd-pair {
-  width: min(100%, 860px, calc((100svh - 150px) * 1.02));
+  width: min(100%, 860px, calc((100svh - var(--below-nav) - 48px) * 0.99));
 }
 .rd-desk,
 .rd-foot {
@@ -112,9 +112,9 @@
   flex: 1;
   align-self: flex-end;
   min-height: 186px;
-  padding-block: 6px;
+  padding-block: 12px;
   background: var(--color-sand-50, #f1eee9);
-  border-radius: 20px;
+  border-radius: 15px;
   overflow: hidden;
 }
 .rd-point {
@@ -122,6 +122,7 @@
   min-height: 42px;
   padding: 8px 14px;
   border-inline-start: 4px solid transparent;
+  border-radius: 0;
   color: var(--color-ink-900, #1a1a1a);
   text-align: start;
 }

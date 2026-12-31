@@ -94,7 +94,7 @@ export function CategoryAccordion() {
 
   return (
     <section ref={root} className="relative bg-sand-50" style={{ height: `calc(100svh + ${(n - 1) * STEP * 100}svh)` }}>
-      <div className="wrap sticky top-0 flex h-svh flex-col pt-[88px] pb-5 md:pb-[4svh]">
+      <div className="wrap sticky top-0 flex h-svh flex-col pt-[var(--below-nav)] pb-5 md:pb-[4svh]">
         <div className="grid min-h-0 flex-1 content-start gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:content-stretch md:gap-0">
           {/* the categories */}
           <div className="order-2 flex min-h-0 flex-col justify-center md:order-none md:pe-[clamp(32px,4vw,64px)]">
@@ -147,7 +147,7 @@ export function CategoryAccordion() {
               <h2 className="h2">{d.products.title}</h2>
               {allProducts}
             </div>
-            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] rounded-card border border-ink-900/15 bg-[#56743a] md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
+            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] rounded-card border border-ink-900/15 bg-[#56743a] md:mx-0 md:w-[min(52vw,calc(100svh-var(--below-nav)-4svh-24px))]">
               <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
                 {categories.map((c, i) => {
                   const slug = LEAD[c.slug];
