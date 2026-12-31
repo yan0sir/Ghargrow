@@ -1,6 +1,6 @@
 /* The iPhone around the iControlRemote screenshots: burgundy metal edge, thin black border, camera island.
    Measured in --u, one pixel of a 384-wide phone, so it keeps its proportions at any size. The screen has the
-   screenshots' own shape (1242 x 2688), and its corners stay clear of their clock and battery. */
+   screenshots' own shape (1242 x 2688). */
 .rp-phone {
   --u: calc(100cqw / 384);
   position: relative;
@@ -54,4 +54,52 @@
   background:
     radial-gradient(circle at 83% 50%, #12162c 0 4%, #0a0c18 7%, transparent 10%),
     #030303;
+}
+/* the computer behind it: a plain dark screen on a stand, with the captures' own shape (1424 x 892) */
+.rd-pair {
+  position: relative;
+  width: min(100%, 860px, calc((100svh - 150px) * 1.15));
+  padding-bottom: 19%;
+}
+.rd-desk {
+  width: 94%;
+  padding: 1.3%;
+  border-radius: 10px;
+  background: #0b0c0c;
+  box-shadow:
+    inset 0 0 0 1px #3a3d3d,
+    0 40px 70px -20px rgb(0 0 0 / 0.6);
+}
+.rd-screen {
+  position: relative;
+  aspect-ratio: 1424 / 892;
+  overflow: hidden;
+  background: #59636a;
+}
+.rd-foot {
+  width: 30%;
+  height: 34px;
+  margin-inline-start: 26%;
+  background: linear-gradient(#1a1c1c, #3a3d3d 80%, #222424);
+  clip-path: polygon(22% 0, 78% 0, 82% 78%, 100% 84%, 100% 100%, 0 100%, 0 84%, 18% 78%);
+}
+.rd-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 27%;
+  container-type: inline-size;
+}
+@media (max-width: 1023px) {
+  .rd-pair {
+    width: min(100%, 620px);
+    padding-bottom: 46%;
+  }
+  .rd-desk {
+    width: 100%;
+  }
+  .rd-phone {
+    right: 4%;
+    width: 40%;
+  }
 }
