@@ -212,7 +212,7 @@ export function MiniPlanner() {
             {ar ? `معداتك المقترحة: ${cropName}، ${ha.toLocaleString("en")} هكتار` : `Suggested for ${ha.toLocaleString("en")} ha of ${cropName.toLowerCase()}`}
           </h3>
           <div className="mt-3 grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(0,1fr)_260px] md:gap-6">
-            <div className="h-[240px] min-w-0 bg-sand-50 md:h-auto md:min-h-[260px]">
+            <div className="h-[240px] min-w-0 md:h-auto md:min-h-[260px]">
               {shown && (
                 <PlanStage
                   kind={RIG_BY_SLUG[shown.slug]}

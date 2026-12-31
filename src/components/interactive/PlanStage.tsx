@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { hayField } from "@/components/three/hayField";
 import { BUILD, shortPivotRig, type Rig, type RigKind } from "@/components/product/rigs";
 
 /**
  * The planner's 3D view: one suggested machine at a time, turning slowly and free to drag round.
  * It uses the same models as the product pages (product/rigs.ts), held on their overview.
+ * It stands in the same field as the category stage further up the page (CategoryAccordion.tsx), which turns with it.
  * Whatever its size, the machine is framed from its own bounds so that no angle it shows is cropped;
  * pivots, which are far longer than they are high, swing gently side-on instead of turning right round.
  */
@@ -54,12 +56,12 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
     key.shadow.bias = -0.0004;
     Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 45 });
     scene.add(key);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.35 }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    scene.add(floor);
+    const field = hayField(window.matchMedia("(max-width: 767px)").matches);
+    scene.add(field.group);
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /** how far above the ground the camera looks from: high enough that only field shows behind the machine */
+    const ABOVE = (26 * Math.PI) / 180;
     let now: Shown | null = null;
     let drag = 0,
       spin = 0;
@@ -91,7 +93,9 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
       table.visible = false;
       scene.add(table);
       const pose = rig.poses[0];
-      const dir = pose.pos.clone().sub(pose.tgt.clone().multiplyScalar(rig.scale)).normalize();
+      const dir = pose.pos.clone().sub(pose.tgt.clone().multiplyScalar(rig.scale));
+      dir.setY(0).normalize().multiplyScalar(Math.cos(ABOVE)).setY(Math.sin(ABOVE));
+      field.group.visible = false;
       now = { rig, table, ready: false, long: false, angle: 0, box: new THREE.Box3(), dir };
       drag = spin = 0;
       setReady(false);
@@ -200,10 +204,14 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
         s.long = d.x > 5 * Math.max(d.y, d.z);
         s.ready = true;
         frame(s);
+        const metre = camera.position.length() / 15;
+        field.lay(d.z / 2 / metre + 1.7, metre);
+        field.group.visible = true;
         setReady(true);
       }
       if (!still && !held) spin += dt;
       s.table.rotation.y = drag + (s.long ? Math.sin(spin * 0.35) * 0.3 : spin * 0.35);
+      field.group.rotation.y = s.table.rotation.y;
       renderer.render(scene, camera);
     };
     tick();
@@ -219,8 +227,7 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       el.removeEventListener("keydown", keys);
-      floor.geometry.dispose();
-      floor.material.dispose();
+      field.dispose();
       env.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -239,9 +246,14 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
       tabIndex={0}
       role="img"
       aria-label={`${name}. ${hint}`}
-      className="relative size-full cursor-grab touch-pan-y select-none focus-visible:outline-2 focus-visible:-outline-offset-4! focus-visible:outline-green-700! active:cursor-grabbing"
+      className="relative size-full cursor-grab touch-pan-y border border-ink-900/15 bg-[#56743a] select-none focus-visible:-outline-offset-4! focus-visible:outline-2 focus-visible:outline-sand-50 active:cursor-grabbing"
     >
-      <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[13px] text-ink-900/70">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-ink-900/80 to-transparent" />
+      {/* green corner squares, as on the category stage */}
+      {["-start-[6px] -top-[6px]", "-end-[6px] -top-[6px]", "-start-[6px] -bottom-[6px]", "-end-[6px] -bottom-[6px]"].map((p) => (
+        <span key={p} aria-hidden className={`absolute size-3 bg-green-700 ${p}`} />
+      ))}
+      <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-mono text-[13px] text-sand-50">
         {ready ? hint : loading}
       </p>
     </div>
