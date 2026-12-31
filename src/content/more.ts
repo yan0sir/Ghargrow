@@ -43,12 +43,10 @@ export const parts: Part[] = [
   p("primary-hydraulic-filter", "Primary Hydraulic Filter", "فلتر الهيدروليك الرئيسي", "tractor", "hydraulic-filter"),
   p("diesel-filter-axion930", "Secondary Diesel Fuel Filter", "فلتر الديزل الثانوي", "tractor", "fuel-filter", "CLAAS AXION 930"),
   p("main-hydraulic-filter-arion620", "Main Hydraulic Filter", "فلتر الهيدروليك الأساسي", "tractor", "main-filter", "CLAAS ARION 620"),
-  p("isosys-filter-axion930", "ISOSYS Hydraulic Circuit Filter", "فلتر دائرة الهيدروليك ISOSYS", "tractor", undefined, "CLAAS AXION 930"),
   p("pickup-sprocket-markant", "Pickup Chain Sprocket with Gearbox", "ترس سلسلة اللاقط مع علبة التروس", "baler", "sprocket", "CLAAS MARKANT 650"),
   p("pickup-cylinder-markant", "Pickup Cylinder (Piston Rod)", "اسطوانة اللاقط (ذراع المكبس)", "baler", "pickup-cylinder", "CLAAS MARKANT 55 & 650"),
   p("rubber-coupling-markant", "Rubber Coupling", "وصلة مطاطية", "baler", "rubber-coupling", "CLAAS MARKANT 55 & 650"),
-  p("pulley", "Pulley", "بكرة", "baler", "pulley"),
-  p("bearing", "Bearing", "رولمان (محمل)", "general", "bearing"),
+  p("main-wire-reel-markant", "Main Wire Reel (Large)", "بكرة السلك الرئيسية (كبيرة)", "baler", "pulley", "CLAAS MARKANT"),
   p("thermal-grease-ep2", "Thermal Grease EP2", "شحم حراري EP2", "general", "grease", "All agricultural machinery"),
 ];
 
