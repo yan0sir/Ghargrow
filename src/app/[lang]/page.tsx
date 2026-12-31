@@ -84,7 +84,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="section-y border-t border-ink-900/10 bg-sand-50">
         <div className="wrap">
           <SplitHeading className="h2 mb-12 max-w-3xl">{d.home.mapTitle}</SplitHeading>
-          <LibyaMap />
+          <LibyaMap tractor />
         </div>
       </section>
 

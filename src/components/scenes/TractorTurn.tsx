@@ -7,12 +7,17 @@ import { ScrollTrigger } from "@/lib/gsap";
 /**
  * The tractor of the services scene (FieldDrive.tsx) carries on into the planner: it sets off, turns to face the
  * reader, then heads down to the other side and parks under the planner's headline.
+ * From there it goes on once more, when the planner lets go of the page: past the reader again and over to the space
+ * above the branches ([data-turn-next] in LibyaMap.tsx). On phones, where the planner is too tall to cross, it drives
+ * into that space from the side instead.
  * The turn is a set of renders from scripts/claas/turn_view.py whose first frame matches FieldDrive's tractor exactly,
  * so one takes over from the other the moment that scene lets go of the page.
  * The frame is laid out where it parks; until it gets there it is moved from that spot, so afterwards it just scrolls
  * with the page. Lite mode and reduced motion show it already parked (see [data-planner] in globals.css).
  */
 const FRAMES = 64;
+/** the frames of the second drive follow those of the first */
+const MORE = 47;
 /** the renders' size, and how much wider and higher they are than the side view's own box */
 const PIC = { w: 1000, h: 664 };
 const PAD_W = 1.16;
@@ -40,11 +45,24 @@ const YAW = [
   [1, 150],
 ];
 
+/** the second drive: the way across, and the degrees turned */
+const WAY2 = [
+  [0.18, 0.72],
+  [0.4, 0.62],
+];
+const YAW2 = [
+  [0, 150],
+  [0.1, 142],
+  [0.38, 88],
+  [0.72, 40],
+  [1, 30],
+];
+
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const yawAt = (t: number) => {
-  const i = Math.max(1, YAW.findIndex(([u]) => u >= t));
-  const [a, b] = [YAW[i - 1], YAW[i]];
+const yawAt = (keys: number[][], t: number) => {
+  const i = Math.max(1, keys.findIndex(([u]) => u >= t));
+  const [a, b] = [keys[i - 1], keys[i]];
   return ((a[1] + ((t - a[0]) / (b[0] - a[0])) * (b[1] - a[1])) * Math.PI) / 180;
 };
 /** a rounded line through all the points */
@@ -77,12 +95,14 @@ export function TractorTurn({ className = "" }: { className?: string }) {
     const driveStage = drive?.querySelector<HTMLElement>("[data-drive-stage]");
     const first = drive?.querySelector<HTMLElement>("[data-drive-tractor]");
     const body = drive?.querySelector<HTMLElement>("[data-drive-body]");
+    const next = document.querySelector<HTMLElement>("[data-turn-next]");
     const ctx = pic.getContext("2d")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const phone = window.matchMedia("(max-width: 1023px)");
     const imgs: HTMLImageElement[] = [];
     let near = false;
     let still = false;
+    let more = false;
     let raf = 0;
     let drawn = -1;
 
@@ -92,6 +112,7 @@ export function TractorTurn({ className = "" }: { className?: string }) {
       // the first and last frames are fetched before the ones between them; phones take every other one
       const step = phone.matches ? 2 : 1;
       const list = still ? [FRAMES - 1] : [0, FRAMES - 1, ...Array.from({ length: FRAMES - 2 }, (_, i) => i + 1).filter((i) => i % step === 0)];
+      if (more && !still) for (let i = phone.matches ? 88 : FRAMES; i < FRAMES + MORE; i += step) list.push(i);
       for (const i of list) {
         if (imgs[i]) continue;
         const img = new Image();
@@ -114,6 +135,8 @@ export function TractorTurn({ className = "" }: { className?: string }) {
     const update = () => {
       raf = 0;
       let t = 1;
+      let t2 = 0;
+      let frame = FRAMES - 1;
       let move = "";
       if (!still && driveStage && body) {
         const vw = document.documentElement.clientWidth;
@@ -138,16 +161,51 @@ export function TractorTurn({ className = "" }: { className?: string }) {
           const k = ((b.width * PAD_W + (w - b.width * PAD_W) * smooth(t)) / w) * (1 + (phone.matches ? 0 : 0.1) * Math.sin(Math.PI * t));
           move = `translate3d(${x - rest.x}px,${y - (from.top + rest.y)}px,0) scale(${k})`;
         }
+        if (t > 0.3 && !more) {
+          more = true;
+          load();
+        }
+        frame = Math.round(t * (FRAMES - 1));
+        if (t === 1 && next) {
+          // the second stop: centred in its space, with the wheels on the branches' row
+          const n = next.getBoundingClientRect();
+          const w2 = Math.min(1.1 * n.width, 1.6 * n.height);
+          const to = { x: n.left + n.width / 2, y: n.bottom - ((w2 * PIC.h) / PIC.w) * 0.44 };
+          let x = to.x;
+          let y = to.y;
+          let from2 = 0;
+          if (phone.matches) {
+            const start = Math.min(vh, to.y - at.bottom); // not before the first stop has left the screen
+            t2 = clamp((start - to.y) / (start - 0.55 * vh));
+            const out = rtl ? vw + w2 * 0.5 : -w2 * 0.5;
+            x = out + (to.x - out) * (1 - (1 - t2) ** 2);
+            from2 = 0.5;
+          } else {
+            const gone2 = pin + stage.offsetHeight - section.getBoundingClientRect().bottom;
+            t2 = clamp(gone2 / (to.y + gone2 - 0.42 * vh));
+            if (t2 < 1) {
+              const way = WAY2.map(([a, b]) => [(rtl ? 1 - a : a) * vw, b * vh]);
+              x = along([rest.x, ...way.map((p) => p[0]), to.x], t2);
+              y = along([rest.y + pin, ...way.map((p) => p[1]), 0.42 * vh], t2);
+            }
+          }
+          if (t2 > 0) {
+            const k = ((w + (w2 - w) * (phone.matches ? 1 : smooth(t2))) / w) * (1 + (phone.matches ? 0 : 0.08) * Math.sin(Math.PI * t2));
+            move = `translate3d(${x - rest.x}px,${y - (from.top + rest.y)}px,0) scale(${k})`;
+            t2 = from2 + (1 - from2) * t2;
+            frame = FRAMES - 1 + Math.round(t2 * MORE);
+          }
+        }
       }
       const live = still || t > 0;
-      draw(Math.round(t * (FRAMES - 1)));
+      draw(frame);
       const shown = live && drawn >= 0;
       box.style.visibility = shown ? "visible" : "hidden";
       if (first) first.style.visibility = shown && !still ? "hidden" : "";
       box.style.transform = move;
       box.style.willChange = move ? "transform" : "";
       // the shadow follows the outline on the ground, which opens up as the view rises a little
-      const yaw = yawAt(t);
+      const yaw = t2 > 0 ? yawAt(YAW2, t2) : yawAt(YAW, t);
       const [c, n] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))];
       const rise = 0.19 * smooth(Math.min(1, t / 0.6));
       shadow.style.transform = `translate(-50%,-50%) scale(${c + 0.42 * n},${Math.max(1, ((n + 0.42 * c) * rise * 1.69) / 0.1)})`;

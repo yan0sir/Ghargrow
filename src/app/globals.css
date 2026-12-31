@@ -532,6 +532,10 @@ html:not(.lite) .lite-only {
   }
 }
 
+html:has([data-planner][data-still]) [data-turn-next] {
+  display: none;
+}
+
 /* ── Land size slider on the dark planner panel (MiniPlanner.tsx) ── */
 .land-range {
   --track: linear-gradient(to right, var(--sand-50) var(--fill), rgb(241 238 233 / 0.28) var(--fill));

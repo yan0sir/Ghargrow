@@ -29,7 +29,8 @@ const outline: [number, number][] = [
 ];
 const outlinePath = "M" + outline.map(([lo, la]) => px(lo, la).map((n) => n.toFixed(1)).join(",")).join(" L") + " Z";
 
-export function LibyaMap() {
+/** tractor: leaves room above the branches for the home page's tractor to park in (scenes/TractorTurn.tsx) */
+export function LibyaMap({ tractor = false }: { tractor?: boolean }) {
   const { d, lang } = useSite();
   const [active, setActive] = useState<Branch>(branches[0]);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -87,9 +88,9 @@ export function LibyaMap() {
   );
 
   return (
-    <div className="grid gap-10 md:grid-cols-12 md:items-center">
+    <div className={`grid gap-10 lg:grid-cols-12 ${tractor ? "" : "lg:items-center"}`}>
       {/* map on the start side, locations on the end side */}
-      <div className="md:col-span-6">
+      <div className="lg:col-span-6">
         <svg ref={svgRef} viewBox={`0 0 ${VW} ${VH}`} className="mx-auto w-[min(100%,560px)]" role="img" aria-label="Map of Libya with Ghargrow branches">
           <defs>
             <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -140,7 +141,9 @@ export function LibyaMap() {
           })}
         </svg>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 md:col-span-6">
+      <div className="flex min-w-0 flex-col justify-end lg:col-span-6">
+        {tractor && <div data-turn-next aria-hidden className="h-[56vw] max-h-[340px] lg:-mt-28 lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1" />}
+        <ul className="grid gap-2 sm:grid-cols-3">
         {branches.map((b) => {
           const on = b.id === active.id;
           return (
@@ -148,7 +151,7 @@ export function LibyaMap() {
               key={b.id}
               onMouseEnter={() => setActive(b)}
               onFocus={() => setActive(b)}
-              className={`flex min-h-[150px] flex-col justify-between p-6 md:min-h-[220px] transition-colors duration-300 md:p-7 ${b.hq ? "sm:col-span-2" : ""} ${
+              className={`flex min-h-[130px] min-w-0 flex-col justify-between p-5 transition-colors duration-300 sm:min-h-[190px] sm:p-4 xl:p-5 ${
                 on ? "bg-green-700 text-sand-50" : "bg-sand-50 text-ink-900"
               }`}
             >
@@ -160,7 +163,7 @@ export function LibyaMap() {
                   <span aria-hidden className={`size-3 shrink-0 rounded-full ${on ? "bg-green-300" : "bg-green-700"}`} />
                   {b.city[lang]}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] sm:flex-col sm:items-start sm:text-[13px] lg:text-[12px] xl:text-[13px] 2xl:text-[15px]">
                   <a dir="ltr" href={`tel:${b.phone}`} className="inline-flex items-center gap-2 py-1 font-mono whitespace-nowrap hover:underline">
                     <IconPhone /> {b.phoneDisplay}
                   </a>
@@ -178,6 +181,7 @@ export function LibyaMap() {
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }
