@@ -167,9 +167,9 @@ export function TractorTurn({ className = "" }: { className?: string }) {
         }
         frame = Math.round(t * (FRAMES - 1));
         if (t === 1 && next) {
-          // the second stop: centred in its space, with the wheels on the branches' row
+          // the second stop: centred in its space, with the wheels on the branches' row and its top level with the title
           const n = next.getBoundingClientRect();
-          const w2 = Math.min(1.1 * n.width, 1.6 * n.height);
+          const w2 = Math.min(1.18 * n.width, 1.75 * n.height);
           const to = { x: n.left + n.width / 2, y: n.bottom - ((w2 * PIC.h) / PIC.w) * 0.44 };
           let x = to.x;
           let y = to.y;

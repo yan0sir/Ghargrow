@@ -29,8 +29,11 @@ const outline: [number, number][] = [
 ];
 const outlinePath = "M" + outline.map(([lo, la]) => px(lo, la).map((n) => n.toFixed(1)).join(",")).join(" L") + " Z";
 
-/** tractor: leaves room above the branches for the home page's tractor to park in (scenes/TractorTurn.tsx) */
-export function LibyaMap({ tractor = false }: { tractor?: boolean }) {
+/**
+ * With a title (home page) everything shares one screen: the title and the tractor that parks above the branches
+ * (scenes/TractorTurn.tsx) start on one line, the map and the branches end on another.
+ */
+export function LibyaMap({ title }: { title?: React.ReactNode }) {
   const { d, lang } = useSite();
   const [active, setActive] = useState<Branch>(branches[0]);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -88,10 +91,11 @@ export function LibyaMap({ tractor = false }: { tractor?: boolean }) {
   );
 
   return (
-    <div className={`grid gap-10 lg:grid-cols-12 ${tractor ? "" : "lg:items-center"}`}>
+    <div className={`grid gap-10 lg:grid-cols-12 ${title ? "lg:h-[clamp(430px,calc(100svh-136px),640px)] lg:grid-rows-1 lg:gap-x-12" : "lg:items-center"}`}>
       {/* map on the start side, locations on the end side */}
-      <div className="lg:col-span-6">
-        <svg ref={svgRef} viewBox={`0 0 ${VW} ${VH}`} className="mx-auto w-[min(100%,560px)]" role="img" aria-label="Map of Libya with Ghargrow branches">
+      <div className={title ? "flex min-h-0 flex-col gap-12 lg:col-span-5 lg:gap-6" : "lg:col-span-6"}>
+        {title}
+        <svg ref={svgRef} viewBox={`0 0 ${VW} ${title ? 513 : VH}`} preserveAspectRatio={lang === "ar" ? "xMaxYMax" : "xMinYMax"} className={title ? "mx-auto w-[min(100%,560px)] lg:mx-0 lg:min-h-0 lg:w-full lg:flex-1" : "mx-auto w-[min(100%,560px)]"} role="img" aria-label="Map of Libya with Ghargrow branches">
           <defs>
             <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
               <circle cx="5" cy="5" r="1.4" fill="#43780e" opacity="0.35" />
@@ -141,8 +145,8 @@ export function LibyaMap({ tractor = false }: { tractor?: boolean }) {
           })}
         </svg>
       </div>
-      <div className="flex min-w-0 flex-col justify-end lg:col-span-6">
-        {tractor && <div data-turn-next aria-hidden className="h-[56vw] max-h-[340px] lg:-mt-28 lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1" />}
+      <div className={`flex min-w-0 flex-col justify-end ${title ? "lg:min-h-0 lg:col-span-7" : "lg:col-span-6"}`}>
+        {title && <div data-turn-next aria-hidden className="h-[56vw] max-h-[340px] lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1" />}
         <ul className="grid gap-2 sm:grid-cols-3">
         {branches.map((b) => {
           const on = b.id === active.id;
@@ -151,7 +155,7 @@ export function LibyaMap({ tractor = false }: { tractor?: boolean }) {
               key={b.id}
               onMouseEnter={() => setActive(b)}
               onFocus={() => setActive(b)}
-              className={`flex min-h-[130px] min-w-0 flex-col justify-between p-5 transition-colors duration-300 sm:min-h-[190px] sm:p-4 xl:p-5 ${
+              className={`flex min-h-[130px] min-w-0 flex-col justify-between p-5 transition-colors duration-300 sm:min-h-[170px] sm:p-4 xl:p-5 ${
                 on ? "bg-green-700 text-sand-50" : "bg-sand-50 text-ink-900"
               }`}
             >
