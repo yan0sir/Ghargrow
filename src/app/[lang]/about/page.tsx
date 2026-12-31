@@ -4,8 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale, href, locales } from "@/lib/i18n";
 import { getDict } from "@/content/dict";
-import { brands } from "@/content/catalog";
 import { branches, site } from "@/content/site";
+import { Partners } from "@/components/about/Partners";
 import { ContactButton } from "@/components/contact/ContactButton";
 import { IconArrow } from "@/components/ui/Icons";
 import { HeroIntro } from "@/components/ui/HeroIntro";
@@ -77,7 +77,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <>
       {/* Hero: title, the story on the end column, then a wide photo running off the end edge */}
-      <section className="relative isolate border-b border-ink-900/10 bg-sand-50 text-ink-900">
+      <section className="relative isolate bg-sand-50 text-ink-900">
         <LeafWave />
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl">{t.hero}</h1>
@@ -91,7 +91,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Statement on light green */}
-      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate bg-sand-50">
         <LeafWave />
         <div className="wrap section-y grid md:grid-cols-12">
           <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
@@ -99,7 +99,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* How we work, with a photo, then the partner brands */}
-      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate bg-sand-50">
         <LeafWave />
         <div className="wrap section-y">
           <div className="grid items-center gap-12 md:grid-cols-12">
@@ -108,22 +108,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               <Image src="/media/img/pivot-spray.webp" alt="A Western centre pivot irrigating a field" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
             </div>
           </div>
-          <div className="mt-20 border-t border-ink-900/15 pt-8 md:mt-28">
-            <h2 className="sr-only">{t.partners}</h2>
-            <ul className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-              {(["claas", "western", "arcusin"] as const).map((b) => (
-                <li key={b}>
-                  <Link
-                    href={href(`/products/${b === "claas" ? "tractors-machinery" : b === "western" ? "irrigation" : "bale-handling"}`, lang)}
-                    className="group flex flex-col gap-3"
-                  >
-                    <Image src={brands[b].logo!} alt={brands[b].name} width={600} height={120} className={`${b === "arcusin" ? "h-12" : "h-7"} w-auto max-w-[70%] object-contain object-left rtl:object-right`} />
-                    <span className="text-[14px] text-ink-700 transition-colors group-hover:text-green-700">{brands[b].role[lang]}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Partners title={t.partners} />
         </div>
       </section>
 
@@ -137,10 +122,10 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
             </div>
             <div className="md:col-span-9">
-              <ul className="divide-y divide-ink-900/15 border-y border-ink-900/15">
+              <ul>
                 {branches.map((b) => (
                   <li key={b.id}>
-                    <Link href={href("/contact", lang)} className="group grid grid-cols-[1fr_auto] items-center gap-4 py-5 md:grid-cols-3">
+                    <Link href={href("/contact", lang)} className="group -mx-4 grid grid-cols-[1fr_auto] items-center gap-4 rounded-card px-4 py-5 transition-colors hover:bg-sand-200 md:grid-cols-3">
                       <span className="h3">{b.city[lang]}</span>
                       <span className="hidden text-ink-700 md:block">{b.hq ? t.hq : t.branch}</span>
                       <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-ink-900 group-hover:text-green-700">
@@ -180,7 +165,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </section>
 
       {/* Careers */}
-      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate bg-sand-50">
         <LeafWave />
         <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
           <div className="relative aspect-[4/5] overflow-hidden rounded-card md:col-span-5">
@@ -206,9 +191,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             {t.closeTitle[1]}
           </h2>
           <div className="md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
-            <ul className="divide-y divide-sand-50/15 border-y border-sand-50/15">
+            <ul>
               {t.closeList.map((x) => (
-                <li key={x} className="flex items-center gap-3 py-4 text-[16px]">
+                <li key={x} className="flex items-center gap-3 py-2 text-[17px]">
                   <span aria-hidden className="size-2 shrink-0 bg-green-300" />
                   {x}
                 </li>

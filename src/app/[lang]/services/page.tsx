@@ -59,7 +59,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   return (
     <>
       {/* Hero: title, intro block, then a wide photo running off the end edge */}
-      <section className="relative isolate border-b border-ink-900/10 bg-sand-50 text-ink-900">
+      <section className="relative isolate bg-sand-50 text-ink-900">
         <LeafWave />
         <div className="wrap pt-32 md:pt-40">
           <h1 className="display-xl max-w-[16ch] text-balance">{d.services.title}</h1>
@@ -73,7 +73,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
       </section>
 
       {/* Statement */}
-      <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
+      <section className="relative isolate bg-sand-50">
         <LeafWave />
         <div className="wrap section-y grid md:grid-cols-12">
           <p className="h2 text-balance md:col-span-8 md:col-start-5">{t.statement}</p>
@@ -82,15 +82,15 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
 
       {/* One block per service, photo side alternating */}
       {services.map((s, i) => (
-        <section key={s.id} id={s.id} className="relative isolate scroll-mt-20 border-t border-ink-900/10 bg-sand-50">
+        <section key={s.id} id={s.id} className="relative isolate scroll-mt-20 bg-sand-50">
           <LeafWave />
           <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
             <div className={`md:col-span-6 ${i % 2 ? "md:order-2 md:col-start-7" : ""}`}>
               <h2 className="h2">{s.title[lang]}</h2>
               <p className="lead mt-6 max-w-[520px] text-ink-700">{s.body[lang]}</p>
-              <ul className="mt-8 max-w-[520px] divide-y divide-ink-900/10 border-y border-ink-900/10">
+              <ul className="mt-6 max-w-[520px]">
                 {s.points.map((pt, k) => (
-                  <li key={k} className="flex items-center gap-4 py-3.5 text-[16px]">
+                  <li key={k} className="flex items-center gap-4 py-2 text-[17px]">
                     <span aria-hidden className="size-2 shrink-0 bg-green-700" />
                     {pt[lang]}
                   </li>
@@ -134,10 +134,10 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
             <div className="relative aspect-[3/4] overflow-hidden rounded-card md:col-span-3">
               <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
             </div>
-            <ul className="divide-y divide-ink-900/15 self-start border-y border-ink-900/15 md:col-span-9">
+            <ul className="self-start md:col-span-9">
               {branches.map((b) => (
                 <li key={b.id}>
-                  <Link href={href("/contact", lang)} className="group grid grid-cols-[1fr_auto] items-center gap-4 py-5 md:grid-cols-3">
+                  <Link href={href("/contact", lang)} className="group -mx-4 grid grid-cols-[1fr_auto] items-center gap-4 rounded-card px-4 py-5 transition-colors hover:bg-sand-200 md:grid-cols-3">
                     <span className="h3">{b.city[lang]}</span>
                     <span className="hidden text-ink-700 md:block">{b.hq ? t.hq : t.branch}</span>
                     <span className="inline-flex items-center justify-end gap-2 text-[14px] font-medium text-ink-900 group-hover:text-green-700">
