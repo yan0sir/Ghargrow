@@ -239,9 +239,9 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
       tabIndex={0}
       role="img"
       aria-label={`${name}. ${hint}`}
-      className="relative size-full cursor-grab touch-pan-y select-none focus-visible:outline-2 focus-visible:outline-green-700! active:cursor-grabbing"
+      className="relative size-full cursor-grab touch-pan-y select-none focus-visible:outline-2 focus-visible:-outline-offset-4! focus-visible:outline-green-700! active:cursor-grabbing"
     >
-      <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-[13px] text-ink-900/70">
+      <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[13px] text-ink-900/70">
         {ready ? hint : loading}
       </p>
     </div>
