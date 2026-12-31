@@ -92,16 +92,19 @@ export function MiniPlanner() {
     setSent(true);
   };
 
-  const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand-50";
-  const field = "w-full min-w-0 rounded-none border-0 border-b border-sand-50/45 bg-transparent py-1.5 text-[16px] text-sand-50 outline-none transition-colors hover:border-sand-50/80 focus:border-sand-50 focus:shadow-[0_1px_0_0_var(--sand-50)]";
+  /** the suggested equipment is shown on sand, so the machines stand out; the questions stay on green */
+  const light = step === 3;
+  const ring = `focus-visible:outline-2 focus-visible:outline-offset-2 ${light ? "focus-visible:outline-green-700!" : "focus-visible:outline-sand-50"}`;
+  const field = "w-full min-w-0 rounded-none border-0 border-b border-ink-900/45 bg-transparent py-1.5 text-[16px] text-ink-900 outline-none transition-colors hover:border-ink-900/80 focus:border-green-700 focus:shadow-[0_1px_0_0_var(--green-700)]";
   const choice = (on: boolean) =>
     `border transition-colors duration-200 ${ring} ${on ? "border-sand-50 bg-sand-50 text-green-800" : "border-sand-50/30 text-sand-50 hover:border-sand-50 hover:bg-sand-50/10"}`;
   const main = `min-h-12 bg-sand-50 px-6 text-[16px] font-medium whitespace-nowrap text-green-800 transition-colors hover:bg-green-700 hover:text-sand-50 disabled:pointer-events-none disabled:opacity-45 ${ring}`;
+  const submit = `min-h-12 bg-green-700 px-6 text-[16px] font-medium whitespace-nowrap text-sand-50 transition-colors hover:bg-green-800 ${ring}`;
   const question = "text-[30px] leading-[1.1] font-normal tracking-tight text-balance outline-none md:text-[40px]";
   const qty = (x: { slug: string; qty: number }) => `× ${x.qty.toLocaleString("en")}${BAGS.has(x.slug) ? (ar ? " كيس" : x.qty === 1 ? " bag" : " bags") : ""}`;
 
   return (
-    <div ref={panel} data-no-reveal className="flex min-h-[480px] min-w-0 flex-col bg-green-800 text-sand-50 lg:h-[min(600px,calc(100svh-130px))] lg:min-h-[540px]">
+    <div ref={panel} data-no-reveal className={`flex min-h-[480px] min-w-0 flex-col transition-colors duration-300 ${light ? "bg-sand-50 text-ink-900" : "bg-green-800 text-sand-50"} lg:h-[min(600px,calc(100svh-130px))] lg:min-h-[540px]`}>
       {/* where you are; steps already answered can be reopened */}
       <ol className="grid grid-cols-4 gap-1.5 px-5 pt-5 sm:px-7 sm:pt-6">
         {STEPS.map((name, i) => (
@@ -111,7 +114,7 @@ export function MiniPlanner() {
               disabled={i > open}
               aria-current={i === step ? "step" : undefined}
               onClick={() => go(i)}
-              className={`w-full border-t-2 pt-2 pb-1 text-start text-[12px] leading-tight transition-colors sm:text-[14px] ${ring} ${i <= step ? "border-sand-50" : "border-sand-50/25"} ${i === step ? "text-sand-50" : "text-sand-50/70 enabled:hover:text-sand-50"}`}
+              className={`w-full border-t-2 pt-2 pb-1 text-start text-[12px] leading-tight transition-colors sm:text-[14px] ${ring} ${light ? "border-green-700" : i <= step ? "border-sand-50" : "border-sand-50/25"} ${light ? (i === step ? "text-ink-900" : "text-ink-900/70 enabled:hover:text-ink-900") : i === step ? "text-sand-50" : "text-sand-50/70 enabled:hover:text-sand-50"}`}
             >
               {name}
             </button>
@@ -208,7 +211,7 @@ export function MiniPlanner() {
         </div>
       ) : (
         <div className="planner-in flex min-h-0 flex-1 flex-col px-5 pt-5 pb-5 sm:px-7 sm:pb-6">
-          <h3 ref={heading} tabIndex={-1} className="text-[17px] text-sand-50/85 outline-none">
+          <h3 ref={heading} tabIndex={-1} className="text-[17px] text-ink-900/80 outline-none">
             {ar ? `معداتك المقترحة: ${cropName}، ${ha.toLocaleString("en")} هكتار` : `Suggested for ${ha.toLocaleString("en")} ha of ${cropName.toLowerCase()}`}
           </h3>
           <div className="mt-3 grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(0,1fr)_260px] md:gap-6">
@@ -231,27 +234,27 @@ export function MiniPlanner() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setPicked(x.slug)}
-                      className={`flex min-h-11 w-full flex-col justify-center gap-x-3 px-2.5 py-1.5 text-start md:py-0 text-[14px] leading-tight transition-colors md:min-h-[31px] md:flex-row md:items-center md:justify-between ${ring} ${on ? "bg-sand-50 text-green-800" : "hover:bg-sand-50/10"}`}
+                      className={`flex min-h-11 w-full flex-col justify-center gap-x-3 px-2.5 py-1.5 text-start md:py-0 text-[14px] leading-tight transition-colors md:min-h-[31px] md:flex-row md:items-center md:justify-between ${ring} ${on ? "bg-green-700 text-sand-50" : "hover:bg-ink-900/5"}`}
                     >
                       <span>{findProduct(x.slug)!.name}</span>
-                      <span className={`whitespace-nowrap tabular-nums ${on ? "" : "text-sand-50/75"}`}>{qty(x)}</span>
+                      <span className={`whitespace-nowrap tabular-nums ${on ? "" : "text-ink-900/70"}`}>{qty(x)}</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
           </div>
-          <form onSubmit={send} className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-sand-50/15 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <label className="text-[14px] text-sand-50/80">
+          <form onSubmit={send} className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-ink-900/15 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <label className="text-[14px] text-ink-900/75">
               {ar ? "اسمك" : "Your name"}
               <input required value={name} onChange={(e) => setName(e.target.value)} className={field} autoComplete="name" />
             </label>
-            <label className="text-[14px] text-sand-50/80">
+            <label className="text-[14px] text-ink-900/75">
               {ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"}
               <input required type="tel" value={contact} onChange={(e) => setContact(e.target.value)} className={`${field} ${ar ? "text-right" : ""}`} autoComplete="tel" />
             </label>
-            <button className={`col-span-2 sm:col-span-1 ${main}`}>{ar ? "أرسل لي السعر" : "Get my quote"}</button>
-            <p role="status" className="col-span-2 text-[14px] text-sand-50/85 empty:hidden sm:col-span-3">
+            <button className={`col-span-2 sm:col-span-1 ${submit}`}>{ar ? "أرسل لي السعر" : "Get my quote"}</button>
+            <p role="status" className="col-span-2 text-[14px] text-ink-900/80 empty:hidden sm:col-span-3">
               {sent ? (ar ? "فتحنا واتساب وفيه خطتك. اضغط إرسال هناك لتصل إلى فريقنا." : "WhatsApp opened with your plan. Press send there and it reaches our team.") : ""}
             </p>
           </form>
