@@ -1,4 +1,4 @@
-/* The iPhone around the iControlRemote screenshots: burgundy metal edge, thin black border, camera island.
+/* The iPhone around the iControlRemote screenshots: black metal edge, thin black border, camera island.
    Measured in --u, one pixel of a 384-wide phone, so it keeps its proportions at any size. The screen has the
    screenshots' own shape (1242 x 2688). */
 .rp-phone {
@@ -7,10 +7,10 @@
   width: 100%;
   padding: calc(var(--u) * 11);
   border-radius: calc(var(--u) * 63);
-  background: linear-gradient(100deg, #6d474d, #4a2c32 30%, #57363c 70%, #7a5359);
+  background: linear-gradient(100deg, #3b3c3e, #1b1c1d 30%, #242527 70%, #454648);
   box-shadow:
-    inset 0 0 0 calc(var(--u) * 1) #351f24,
-    inset 0 0 calc(var(--u) * 1.5) calc(var(--u) * 2.4) #a47c81,
+    inset 0 0 0 calc(var(--u) * 1) #0c0c0d,
+    inset 0 0 calc(var(--u) * 1.5) calc(var(--u) * 2.4) #5d5f62,
     0 40px 70px -20px rgb(0 0 0 / 0.6),
     0 12px 24px -8px rgb(0 0 0 / 0.4);
 }
@@ -19,8 +19,8 @@
   z-index: -1;
   width: calc(var(--u) * 8);
   border-radius: calc(var(--u) * 2);
-  background: linear-gradient(90deg, #3d2429, #83595f 35%, #4a2c32);
-  box-shadow: inset 0 0 0 calc(var(--u) * 0.6) #351f24;
+  background: linear-gradient(90deg, #141415, #4a4b4e 35%, #1b1c1d);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.6) #0c0c0d;
 }
 .rp-left {
   left: calc(var(--u) * -4);
@@ -34,7 +34,7 @@
   position: absolute;
   inset-inline: 0;
   height: calc(var(--u) * 4);
-  background: rgb(150 118 122 / 0.75);
+  background: rgb(95 97 100 / 0.75);
 }
 .rp-screen {
   position: relative;
@@ -55,14 +55,15 @@
     radial-gradient(circle at 83% 50%, #12162c 0 4%, #0a0c18 7%, transparent 10%),
     #030303;
 }
-/* the computer behind it: a plain dark screen on a stand, with the captures' own shape (1424 x 892) */
+/* the computer: a plain dark screen on a stand, with the captures' own shape (1424 x 892) */
 .rd-pair {
-  position: relative;
-  width: min(100%, 860px, calc((100svh - 150px) * 1.15));
-  padding-bottom: 19%;
+  width: min(100%, 860px, calc((100svh - 150px) * 1.02));
+}
+.rd-desk,
+.rd-foot {
+  width: 94%;
 }
 .rd-desk {
-  width: 94%;
   padding: 1.3%;
   border-radius: 10px;
   background: #0b0c0c;
@@ -76,30 +77,84 @@
   overflow: hidden;
   background: #59636a;
 }
+/* moves in on the part being explained */
+.rd-view {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+}
+/* as wide as the computer, with the stand drawn in its middle */
 .rd-foot {
-  width: 30%;
   height: 34px;
-  margin-inline-start: 26%;
+}
+.rd-foot::before {
+  content: "";
+  display: block;
+  width: 32%;
+  height: 100%;
+  margin-inline: auto;
   background: linear-gradient(#1a1c1c, #3a3d3d 80%, #222424);
   clip-path: polygon(22% 0, 78% 0, 82% 78%, 100% 84%, 100% 100%, 0 100%, 0 84%, 18% 78%);
 }
+.rd-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3%;
+  padding-inline-end: 8%;
+}
+.rd-points {
+  flex: 1;
+  align-self: flex-end;
+  min-height: 186px;
+  padding-block: 6px;
+  background: var(--color-sand-50, #f1eee9);
+}
+.rd-point {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-inline-start: 4px solid transparent;
+  color: var(--color-ink-900, #1a1a1a);
+  text-align: start;
+}
+.rd-point:hover {
+  background: #ebe6dd;
+}
+.rd-point[aria-pressed="true"] {
+  border-color: #43780e;
+}
 .rd-phone {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+  flex: none;
   width: 27%;
+  margin-top: -18%;
   container-type: inline-size;
 }
 @media (max-width: 1023px) {
   .rd-pair {
     width: min(100%, 620px);
-    padding-bottom: 46%;
   }
-  .rd-desk {
+  .rd-desk,
+  .rd-foot {
     width: 100%;
   }
+  .rd-row {
+    align-items: flex-start;
+    margin-top: 16px;
+    padding-inline-end: 0;
+  }
+  .rd-points {
+    align-self: flex-start;
+    min-height: 232px;
+  }
   .rd-phone {
-    right: 4%;
     width: 40%;
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-view {
+    transition: none;
   }
 }

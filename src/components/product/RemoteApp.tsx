@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ContactButton } from "@/components/contact/ContactButton";
 import type { Locale } from "@/lib/i18n";
 import "./remote-app.css";
@@ -19,6 +19,35 @@ const COPY: { id: Screen; en: [string, string]; ar: [string, string] }[] = [
   { id: "alerts", en: ["Choose your alerts", "Decide what matters: a stop, low pressure, lost power or a cut cable."], ar: ["اختر تنبيهاتك", "حدّد ما يهمك: التوقف أو انخفاض الضغط أو انقطاع الكهرباء أو قطع الكابل."] },
   { id: "pump", en: ["Run the pump too", "With the pump option fitted, start it and watch its pressure from the same place."], ar: ["شغّل المضخة أيضاً", "مع خيار المضخة، شغّلها وراقب ضغطها من المكان نفسه."] },
 ];
+
+/*
+ * What each screen shows, in three points. `view` is the part of the computer screen to move in on: left and top edge as a
+ * share of the picture, then the zoom. The phone stands over the lower right corner, or the lower left in Arabic, so a view
+ * whose subject would end up behind it has a second left edge for Arabic.
+ */
+type Point = { view: [left: number, top: number, zoom: number, leftAr?: number]; en: [string, string]; ar: [string, string] };
+const POINTS: Record<Screen, Point[]> = {
+  status: [
+    { view: [0, 0.1, 1.5], en: ["Where it is", "The arm is at 180°, drawn on a satellite map of the field."], ar: ["أين هو الآن", "الذراع عند 180°، مرسومة على صورة الحقل من القمر الصناعي."] },
+    { view: [0.22, 0.333, 1.5, 0.1], en: ["How it is doing", "Cable, power and GPS are OK, and it has run for 2,686 hours."], ar: ["كيف حاله", "الكابل والكهرباء وGPS سليمة، وقد عمل 2,686 ساعة."] },
+    { view: [0.5, 0.13, 2], en: ["Start, stop, reverse", "One tap each. Green shows what is on: here it is off, set to reverse."], ar: ["تشغيل وإيقاف وعكس", "ضغطة واحدة لكل منها. الأخضر هو الوضع الحالي: هنا متوقف واتجاهه معكوس."] },
+  ],
+  schedule: [
+    { view: [0, 0.06, 1.9], en: ["Choose the job", "Each line is one job. The first one here starts the pivot."], ar: ["اختر المهمة", "كل سطر مهمة واحدة. الأول هنا يشغّل المحور."] },
+    { view: [0.16, 0.06, 1.7], en: ["Choose the time and days", "This one runs at 09:00, every day of the week."], ar: ["اختر الوقت والأيام", "هذه المهمة تبدأ الساعة 09:00 كل أيام الأسبوع."] },
+    { view: [0, 0.13, 1.25], en: ["Add up to six", "Fill in the lines you need, then send them to the pivot."], ar: ["أضف حتى ست مهام", "املأ الأسطر التي تحتاجها، ثم أرسلها إلى المحور."] },
+  ],
+  alerts: [
+    { view: [0, 0.1, 1.5], en: ["14 things to watch", "Pressure, power, GPS, battery, a cut cable, lost contact and more."], ar: ["14 أمراً للمراقبة", "الضغط والكهرباء وGPS والبطارية وقطع الكابل وانقطاع الاتصال وغيرها."] },
+    { view: [0.31, 0.06, 1.45], en: ["Four levels", "Set each one to none, info, low or high."], ar: ["أربعة مستويات", "اضبط كل واحد على: بلا، معلومة، منخفض أو مرتفع."] },
+    { view: [0, 0.04, 1.12], en: ["An example", "On this pivot a stop is set to high, and the rest are off."], ar: ["مثال", "في هذا المحور التوقف مضبوط على مرتفع، والبقية مطفأة."] },
+  ],
+  pump: [
+    { view: [0.17, 0.2, 1.5], en: ["Pressure now", "The needle shows it live. This demo pump is off, so it reads 0 bar."], ar: ["الضغط الآن", "يعرضه المؤشر مباشرة. مضخة العرض متوقفة، لذلك يقرأ 0 بار."] },
+    { view: [0.26, 0.28, 2.2, 0.16], en: ["Low, right or high", "Orange is low, green is the working range and red is high."], ar: ["منخفض أو مناسب أو مرتفع", "البرتقالي منخفض، والأخضر نطاق العمل، والأحمر مرتفع."] },
+    { view: [0.3, 0.444, 1.8, 0.12], en: ["By hand or automatic", "Start and stop it yourself, or set a pressure. Here it is 2.6 bar."], ar: ["يدوياً أو تلقائياً", "شغّلها وأوقفها بنفسك، أو حدّد ضغطاً. هنا 2.6 بار."] },
+  ],
+};
 
 /* every screen stays loaded, so switching is instant */
 function Screens({ kind, screen, alt }: { kind: "desktop" | "phone"; screen: Screen; alt: string }) {
@@ -59,6 +88,38 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
   const [screen, setScreen] = useState<Screen>("status");
   const now = COPY.find((c) => c.id === screen)!;
 
+  /* the demo starts on the whole screen, then goes through the points by itself until someone picks one */
+  const [point, setPoint] = useState<number | null>(null);
+  const [auto, setAuto] = useState(true);
+  const demo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!auto || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        clearTimeout(timer);
+        if (e.isIntersecting) timer = window.setTimeout(() => setPoint((p) => (p === null ? 0 : p === 2 ? null : p + 1)), point === null ? 2200 : 5000);
+      },
+      { threshold: 0.4 },
+    );
+    seen.observe(demo.current!);
+    return () => {
+      clearTimeout(timer);
+      seen.disconnect();
+    };
+  }, [auto, point, screen]);
+  const show = (id: Screen) => {
+    setScreen(id);
+    setPoint(null);
+    setAuto(true);
+  };
+  const pick = (i: number) => {
+    setAuto(false);
+    setPoint(!auto && point === i ? null : i);
+  };
+  const [left, top, zoom, leftAr] = point === null ? [0, 0, 1] : POINTS[screen][point].view;
+  const x = ar ? (leftAr ?? left) : left;
+
   return (
     <section id="icontrolremote" className="grid bg-sand-50 lg:min-h-svh lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
       <div className="flex flex-col justify-end px-[var(--gutter)] pt-14 pb-6 lg:pt-[max(84px,calc((100svh-690px)/2))] lg:pb-0 lg:ps-[max(var(--gutter),calc((100vw-1440px)/2+var(--gutter)))] lg:pe-14 lg:[@media(max-height:760px)]:pt-[74px]">
@@ -77,7 +138,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
                 <button
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setScreen(c.id)}
+                  onClick={() => show(c.id)}
                   className={`h-full min-h-14 w-full border px-3 py-2 text-start transition-colors lg:border-0 lg:border-s-4 lg:px-5 lg:[@media(max-height:760px)]:py-2 lg:py-3 ${on ? "border-green-700 bg-green-700 text-sand-50 lg:bg-transparent lg:text-ink-900" : "border-ink-900/20 text-ink-900 hover:bg-sand-100 lg:border-transparent"}`}
                 >
                   <span className="block text-[16px] leading-tight font-medium lg:text-[20px]">{c[lang][0]}</span>
@@ -107,16 +168,30 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
 
       <div className="relative isolate grid place-items-center overflow-hidden px-6 py-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[84px] lg:pb-6">
         <Image src="/media/img/pivot-circles.webp" alt="" fill sizes="(max-width:1024px) 100vw, 50vw" className="-z-10 object-cover" />
-        {/* the computer, with the phone standing over its lower corner */}
-        <div dir="ltr" className="rd-pair">
+        {/* the computer; under it what you are looking at, and the phone, standing over the computer's corner */}
+        <div ref={demo} className="rd-pair">
           <div className="rd-desk">
             <div className="rd-screen">
-              <Screens kind="desktop" screen={screen} alt={ar ? `iControlRemote على الحاسوب: ${now.ar[0]}` : `iControlRemote on a computer: ${now.en[0]}`} />
+              <div className="rd-view" style={{ transform: `scale(${zoom}) translate(${-x * 100}%, ${-top * 100}%)` }}>
+                <Screens kind="desktop" screen={screen} alt={ar ? `iControlRemote على الحاسوب: ${now.ar[0]}` : `iControlRemote on a computer: ${now.en[0]}`} />
+              </div>
             </div>
           </div>
           <div className="rd-foot" />
-          <div className="rd-phone">
-            <Phone screen={screen} alt={ar ? `iControlRemote على الهاتف: ${now.ar[0]}` : `iControlRemote on a phone: ${now.en[0]}`} />
+          <div className="rd-row">
+            <ul className="rd-points">
+              {POINTS[screen].map((p, i) => (
+                <li key={p.en[0]}>
+                  <button type="button" aria-pressed={point === i} onClick={() => pick(i)} className="rd-point">
+                    <span className="block text-[16px] leading-[1.3] font-medium">{p[lang][0]}</span>
+                    {point === i && <span className="mt-0.5 block text-[14px] leading-[1.4] text-ink-900/80">{p[lang][1]}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="rd-phone">
+              <Phone screen={screen} alt={ar ? `iControlRemote على الهاتف: ${now.ar[0]}` : `iControlRemote on a phone: ${now.en[0]}`} />
+            </div>
           </div>
         </div>
       </div>
