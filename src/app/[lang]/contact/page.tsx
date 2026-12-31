@@ -52,7 +52,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   return (
     <>
       {/* on phones: title, form, then the other ways to reach us */}
-      <section id="form" className="grid bg-sand-50 pt-[var(--nav)] lg:min-h-svh lg:grid-cols-2 lg:grid-rows-[1fr_auto]">
+      <section id="form" className="grid bg-sand-50 pt-[var(--nav)] lg:min-h-svh lg:grid-cols-[39fr_61fr] lg:grid-rows-[1fr_auto]">
         <div className="px-[var(--gutter)] pt-8 pb-8 lg:pt-12">
           <h1 className="display-xl">{d.nav.contact}</h1>
           <p className="lead mt-5 max-w-[460px] text-ink-700">{t.heroP}</p>

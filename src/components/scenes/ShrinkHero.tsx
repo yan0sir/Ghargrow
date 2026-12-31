@@ -21,7 +21,7 @@ export function ShrinkHero({ children, className = "" }: { children: React.React
       const p = still ? 0 : Math.min(1, Math.max(0, window.scrollY / (h * 0.75)));
       const e = 1 - (1 - p) ** 2;
       const side = e * 0.6 * (copy ? parseFloat(getComputedStyle(copy).paddingLeft) : 24); // stays outside the copy's own margin
-      const round = Math.min(1, p * 4) * (parseFloat(getComputedStyle(s).getPropertyValue("--radius-card")) || 15);
+      const round = Math.min(1, p * 4) * (parseFloat(getComputedStyle(s).getPropertyValue("--radius-card")) || 5);
       s.style.clipPath = p > 0 ? `inset(0 ${side}px round ${round}px)` : "";
       if (copy) copy.style.opacity = String(1 - e * 0.65);
     };

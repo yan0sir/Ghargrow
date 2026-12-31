@@ -47,8 +47,8 @@
   --font-mono: var(--font-geist-mono), var(--font-plex-arabic), ui-monospace, monospace;
   --radius-none: 0;
   --radius-md: 5px;
-  --radius-control: 9px; /* buttons, fields, chips you can press */
-  --radius-card: 15px; /* cards, photos, panels */
+  --radius-control: 5px; /* buttons, fields, chips you can press */
+  --radius-card: 5px; /* cards, photos, panels */
 }
 
 @media (min-width: 1024px) {
@@ -64,7 +64,7 @@
   textarea,
   input:not([type="range"]),
   a:is([class*="bg-"], .border):not([class*="border-b"]) {
-    border-radius: 9px;
+    border-radius: 5px;
   }
   /* tabs marked by a line underneath keep that line straight */
   button[class*="border-b-2"] {
@@ -396,7 +396,7 @@ html:not(.lite) .lite-only {
     margin-block: 6px;
     padding: 6px;
     border: 1px solid rgb(20 20 15 / 0.15);
-    border-radius: 9px;
+    border-radius: 5px;
     background: var(--sand-50);
     box-shadow: 0 16px 40px rgb(20 34 10 / 0.28);
   }
@@ -406,7 +406,7 @@ html:not(.lite) .lite-only {
     justify-content: space-between;
     min-height: 44px;
     padding: 0 14px;
-    border-radius: 6px;
+    border-radius: 5px;
     background: transparent;
     font-size: 16px;
     outline: none;
@@ -528,7 +528,7 @@ html:has([data-planner][data-still]) [data-turn-next] {
   height: 30px;
   appearance: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   background: var(--sand-50);
   transition: transform 0.2s;
 }
@@ -536,7 +536,7 @@ html:has([data-planner][data-still]) [data-turn-next] {
   width: 16px;
   height: 30px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   background: var(--sand-50);
 }
 .land-range:active::-webkit-slider-thumb {

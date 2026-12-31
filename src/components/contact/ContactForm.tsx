@@ -6,7 +6,7 @@ import { branches } from "@/content/site";
 
 /** What people write to us about; the choice is sent with the message. */
 const TOPICS = [
-  { id: "general", en: "A question", ar: "سؤال عام" },
+  { id: "general", en: "General inquiry", ar: "استفسار عام" },
   { id: "machines", en: "Machines", ar: "المعدات" },
   { id: "irrigation", en: "Irrigation", ar: "الري" },
   { id: "service", en: "Parts and service", ar: "قطع الغيار والصيانة" },

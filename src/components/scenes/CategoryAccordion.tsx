@@ -170,8 +170,8 @@ export function CategoryAccordion() {
                   );
                 })}
               </div>
-              {/* green dots on the rounded corners */}
-              {["start-0 top-0", "end-0 top-0", "start-0 bottom-0", "end-0 bottom-0"].map((p) => (
+              {/* green dots centred on the corners, half in and half out */}
+              {["-start-[7px] -top-[7px]", "-end-[7px] -top-[7px]", "-start-[7px] -bottom-[7px]", "-end-[7px] -bottom-[7px]"].map((p) => (
                 <span key={p} aria-hidden className={`absolute z-20 size-3 rounded-full bg-green-700 ${p}`} />
               ))}
               <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-2/5 rounded-b-[inherit] bg-linear-to-t from-ink-900/80 to-transparent" />

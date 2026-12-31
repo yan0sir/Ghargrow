@@ -249,8 +249,8 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
       className="relative size-full cursor-grab rounded-card [&_canvas]:rounded-[inherit] touch-pan-y border border-ink-900/15 bg-[#56743a] select-none focus-visible:-outline-offset-4! focus-visible:outline-2 focus-visible:outline-sand-50 active:cursor-grabbing"
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 rounded-b-[inherit] bg-linear-to-t from-ink-900/80 to-transparent" />
-      {/* green dots on the rounded corners, as on the category stage */}
-      {["start-0 top-0", "end-0 top-0", "start-0 bottom-0", "end-0 bottom-0"].map((p) => (
+      {/* green dots centred on the corners, half in and half out, as on the category stage */}
+      {["-start-[7px] -top-[7px]", "-end-[7px] -top-[7px]", "-start-[7px] -bottom-[7px]", "-end-[7px] -bottom-[7px]"].map((p) => (
         <span key={p} aria-hidden className={`absolute size-3 rounded-full bg-green-700 ${p}`} />
       ))}
       <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-mono text-[13px] text-sand-50">

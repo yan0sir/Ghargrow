@@ -114,7 +114,7 @@
   min-height: 186px;
   padding-block: 12px;
   background: var(--color-sand-50, #f1eee9);
-  border-radius: 15px;
+  border-radius: 5px;
   overflow: hidden;
 }
 .rd-point {

@@ -145,7 +145,7 @@ export function ProvenGallery({
       // always set, so a quick scroll back up never leaves the photo at its smaller size
       last.style.width = `${lerp(box.w0, box.w1, q)}px`;
       last.style.height = `${H}px`;
-      last.style.borderRadius = `${15 * (mq.matches ? q : 1)}px`; // square while it touches the screen's edges
+      last.style.borderRadius = `${5 * (mq.matches ? q : 1)}px`; // square while it touches the screen's edges
       last.style.transform = `translate3d(${(rtl ? -1 : 1) * box.inset * q}px, ${r > 0 ? box.dy - (box.h1 - H) / 2 : box.dy * q}px, 0)`;
       h1.style.opacity = String(1 - clamp(q * 2.2));
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;

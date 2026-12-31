@@ -126,9 +126,9 @@ export function MiniPlanner() {
             <>
               <h3 ref={heading} tabIndex={-1} className={question}>{ar ? "كم مساحة أرضك؟" : "How big is your land?"}</h3>
               <div className="my-auto py-8">
-                <p className="text-[84px] leading-none font-normal tracking-tight tabular-nums md:text-[132px]" aria-hidden>
+                <p className="text-[52px] leading-none font-normal tracking-tight tabular-nums md:text-[72px]" aria-hidden>
                   {ha.toLocaleString("en")}
-                  <span className="ms-3 text-[24px] tracking-normal md:text-[32px]">{ar ? "هكتار" : "ha"}</span>
+                  <span className="ms-2 text-[20px] tracking-normal md:text-[24px]">{ar ? "هكتار" : "ha"}</span>
                 </p>
                 <input
                   type="range"

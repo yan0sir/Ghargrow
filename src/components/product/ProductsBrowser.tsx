@@ -142,8 +142,8 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
               </div>
               {/* a thin rule between the two */}
               <span aria-hidden className="pointer-events-none absolute inset-y-6 start-1/2 hidden w-px bg-ink-900/10 md:block" />
-              {/* green dots on the rounded corners */}
-              {["start-0 top-0", "end-0 top-0", "start-0 bottom-0", "end-0 bottom-0"].map((k) => (
+              {/* green dots centred on the corners, half in and half out */}
+              {["-start-[7px] -top-[7px]", "-end-[7px] -top-[7px]", "-start-[7px] -bottom-[7px]", "-end-[7px] -bottom-[7px]"].map((k) => (
                 <span key={k} aria-hidden className={`absolute z-20 size-3 rounded-full bg-green-700 ${k}`} />
               ))}
             </div>
