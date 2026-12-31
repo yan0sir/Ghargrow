@@ -84,7 +84,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <HeroIntro label={d.nav.about} text={d.about.story} />
         </div>
         <div className="mt-16 md:ms-[calc(var(--gutter)+16.66%)] md:mt-24">
-          <div className="relative aspect-[16/9] overflow-hidden">
+          <div className="relative aspect-[16/9] overflow-hidden md:rounded-s-card">
             <Image src="/media/img/team-field.webp" alt="The Ghargrow team in a farm field" fill priority sizes="(max-width:768px) 100vw, 85vw" className="object-cover" />
           </div>
         </div>
@@ -104,7 +104,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="wrap section-y">
           <div className="grid items-center gap-12 md:grid-cols-12">
             <p className="h2 text-balance md:col-span-6">{t.how}</p>
-            <div className="relative aspect-[4/5] overflow-hidden md:col-span-5 md:col-start-8">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-card md:col-span-5 md:col-start-8">
               <Image src="/media/img/pivot-spray.webp" alt="A Western centre pivot irrigating a field" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
             </div>
           </div>
@@ -133,7 +133,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="wrap section-y">
           <h2 className="h2 md:ms-[25%]">{t.peopleTitle}</h2>
           <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">
-            <div className="relative aspect-[3/4] overflow-hidden md:col-span-3">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-card md:col-span-3">
               <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
             </div>
             <div className="md:col-span-9">
@@ -165,7 +165,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="wrap section-y">
           <h2 className="sr-only">{d.about.values}</h2>
           <p className="h2 max-w-[24ch] text-balance text-sand-50!">{t.valuesLead}</p>
-          <ol className="mt-16 grid gap-px bg-sand-50/15 md:mt-24 md:grid-cols-2">
+          <ol className="mt-16 grid gap-px overflow-hidden rounded-card border border-sand-50/15 bg-sand-50/15 md:mt-24 md:grid-cols-2">
             {values.map((v, i) => (
               <li key={v.t} className="flex min-h-[280px] flex-col justify-between gap-10 bg-green-900 p-6 md:min-h-[360px] md:p-10">
                 <span className="font-display text-[clamp(40px,4vw,56px)] leading-none font-medium text-green-300">{i + 1}</span>
@@ -183,7 +183,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section className="relative isolate border-t border-ink-900/10 bg-sand-50">
         <LeafWave />
         <div className="wrap section-y grid items-center gap-12 md:grid-cols-12">
-          <div className="relative aspect-[4/5] overflow-hidden md:col-span-5">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-card md:col-span-5">
             <Image src="/media/img/team-line.webp" alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
           </div>
           <div className="md:col-span-5 md:col-start-8">

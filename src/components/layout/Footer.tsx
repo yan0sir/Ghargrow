@@ -39,7 +39,7 @@ export function Footer() {
             <p className="mt-3 max-w-[400px] text-[15px] leading-[1.5] text-white/70">
               {ar ? "معدات جديدة ومعارض ونصائح موسمية. مرة في الشهر، دون إزعاج." : "New machines, expos and seasonal tips. Once a month, no spam."}
             </p>
-            <form onSubmit={subscribe} className="mt-6 flex max-w-[440px] border-b border-white/40 focus-within:border-green-300">
+            <form onSubmit={subscribe} className="mt-6 flex max-w-[440px] rounded-control border border-white/40 ps-4 pe-2 focus-within:border-green-300">
               <label htmlFor="ft-email" className="sr-only">{ar ? "بريدك الإلكتروني" : "Your email"}</label>
               <input
                 id="ft-email"

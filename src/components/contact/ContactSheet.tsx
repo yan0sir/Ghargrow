@@ -91,7 +91,7 @@ export function ContactSheet() {
       <div
         ref={panel}
         data-lenis-prevent
-        className="absolute inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto bg-sand-50 md:inset-y-0 md:inset-x-auto md:end-0 md:max-h-none md:w-[520px]"
+        className="absolute inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto rounded-t-card bg-sand-50 md:rounded-s-card md:rounded-e-none md:inset-y-0 md:inset-x-auto md:end-0 md:max-h-none md:w-[520px]"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink-900/10 bg-sand-50/95 px-6 py-4 backdrop-blur">
           <span className="eyebrow text-green-700">
@@ -111,7 +111,7 @@ export function ContactSheet() {
 
           {/* a general inquiry with nothing on the list: say both ways are open */}
           {count === 0 && (contact.kind === "general" || !contact.kind) && (
-            <div className="border border-ink-900/15 bg-white p-5">
+            <div className="rounded-card border border-ink-900/15 bg-white p-5">
               <p className="h3">{d.contact.emptyTitle}</p>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-700">{d.contact.emptyNote}</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -147,7 +147,7 @@ export function ContactSheet() {
           <div>
             <p className="eyebrow mb-4 text-ink-400">{d.contact.formIntro}</p>
             {state === "sent" ? (
-              <div className="bg-green-100 p-6">
+              <div className="rounded-card bg-green-100 p-6">
                 <p className="h3">{d.contact.sent}</p>
                 <p className="mt-2 text-sm">{d.contact.sentNote}</p>
               </div>
@@ -166,7 +166,7 @@ export function ContactSheet() {
                 />
                 <label className="block">
                   <span className="mb-1 block text-sm text-ink-700">{d.contact.branch}</span>
-                  <select name="branch" className="select h-12 w-full rounded-none border border-ink-900/45 bg-white px-3 text-ink-900 focus:border-green-700">
+                  <select name="branch" className="select h-12 w-full border border-ink-900/45 bg-white px-3 text-ink-900 focus:border-green-700">
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.city[lang]}

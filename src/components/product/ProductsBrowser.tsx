@@ -98,8 +98,8 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
 
           {/* the stage: two products at a time */}
           <div className="md:sticky md:top-[100px] md:self-start">
-            <div className="relative w-full border border-ink-900/15 bg-white md:w-[min(54vw,calc((100svh-300px)*1.96))]">
-              <div className="overflow-hidden">
+            <div className="relative w-full rounded-card border border-ink-900/15 bg-white md:w-[min(54vw,calc((100svh-300px)*1.96))]">
+              <div className="overflow-hidden rounded-[inherit]">
                 <div key={c.slug} dir="ltr" className="flex transition-transform duration-[700ms] ease-[cubic-bezier(.625,.05,0,1)]" style={{ transform: `translateX(${(-at * 100) / per}%)` }}>
                   {items.map((p, i) => (
                     <div key={p.href} className="relative aspect-[1/1.02] w-full shrink-0 md:w-1/2">
@@ -125,7 +125,7 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
                           <p className="h3 group-hover:text-green-700">{p.name}</p>
                           <ul className="mt-3 flex flex-wrap gap-2">
                             {p.chips.slice(0, 3).map((t) => (
-                              <li key={t} dir="auto" className="border border-ink-900/60 px-2 py-0.5 font-mono text-[11px] text-ink-900 md:text-[12px]">
+                              <li key={t} dir="auto" className="rounded-md border border-ink-900/60 px-2 py-0.5 font-mono text-[11px] text-ink-900 md:text-[12px]">
                                 {t}
                               </li>
                             ))}
@@ -142,9 +142,9 @@ export function ProductsBrowser({ cats, title, explore, view, viewItem, prev, ne
               </div>
               {/* a thin rule between the two */}
               <span aria-hidden className="pointer-events-none absolute inset-y-6 start-1/2 hidden w-px bg-ink-900/10 md:block" />
-              {/* green corner squares */}
-              {["-start-[6px] -top-[6px]", "-end-[6px] -top-[6px]", "-start-[6px] -bottom-[6px]", "-end-[6px] -bottom-[6px]"].map((k) => (
-                <span key={k} aria-hidden className={`absolute z-20 size-3 bg-green-700 ${k}`} />
+              {/* green dots on the rounded corners */}
+              {["start-0 top-0", "end-0 top-0", "start-0 bottom-0", "end-0 bottom-0"].map((k) => (
+                <span key={k} aria-hidden className={`absolute z-20 size-3 rounded-full bg-green-700 ${k}`} />
               ))}
             </div>
 

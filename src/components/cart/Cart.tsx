@@ -212,7 +212,7 @@ export function AddButton({ slug }: { slug: string }) {
 export function Stepper({ value, onChange, label, dark = false, onZero }: { value: number; onChange: (n: number) => void; label: string; dark?: boolean; onZero?: () => void }) {
   const b = `grid size-10 place-items-center transition ${dark ? "hover:bg-white/10" : "hover:bg-ink-900/5"}`;
   return (
-    <div className={`inline-flex h-12 items-center border ${dark ? "border-white/25" : "border-ink-900/20"}`} role="group" aria-label={label}>
+    <div className={`inline-flex h-12 items-center overflow-hidden rounded-control border ${dark ? "border-white/25" : "border-ink-900/20"}`} role="group" aria-label={label}>
       <button type="button" className={b} onClick={() => (value <= 1 && onZero ? onZero() : onChange(Math.max(1, value - 1)))} aria-label="−">
         −
       </button>
@@ -258,7 +258,7 @@ function CartDrawer() {
       <aside
         role="dialog"
         aria-label={t.title}
-        className={`absolute inset-y-0 end-0 flex w-full max-w-[460px] flex-col bg-sand-50 transition-transform duration-500 ${
+        className={`absolute inset-y-0 end-0 flex w-full max-w-[460px] flex-col overflow-hidden bg-sand-50 sm:rounded-s-card transition-transform duration-500 ${
           open ? "translate-x-0 shadow-2xl" : "translate-x-full rtl:-translate-x-full"
         }`}
       >
@@ -283,7 +283,7 @@ function CartDrawer() {
                 const p = resolve(i.slug, lang)!;
                 return (
                   <li key={i.slug} className="flex gap-4 py-5">
-                    <Link href={href(p.link, lang)} onClick={() => setOpen(false)} className="relative size-20 shrink-0 overflow-hidden bg-sand-200">
+                    <Link href={href(p.link, lang)} onClick={() => setOpen(false)} className="relative size-20 shrink-0 overflow-hidden rounded-card bg-sand-200">
                       <Image src={p.image} alt="" fill sizes="80px" className="object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">

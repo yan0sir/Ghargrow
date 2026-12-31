@@ -87,7 +87,7 @@ export function FeatureRail({ items, olive, title }: { items: Item[]; olive: str
             </h2>
             {items.map((f, i) => (
               <article key={f.key} className={`w-[min(78vw,340px)] shrink-0 px-7 md:w-[min(28vw,400px)] ${i ? "border-s border-ink-900/15" : "ps-0"}`}>
-                <div className="relative aspect-square overflow-hidden rounded-none bg-sand-200">
+                <div className="relative aspect-square overflow-hidden rounded-card bg-sand-200">
                   <Image src={f.image} alt="" fill sizes="(max-width:768px) 78vw, 28vw" draggable={false} className="object-cover" />
                 </div>
                 <h3 className="mt-6 text-[20px] leading-tight text-ink-900">{f.title}</h3>

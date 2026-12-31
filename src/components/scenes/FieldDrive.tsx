@@ -117,10 +117,10 @@ export function FieldDrive() {
                 className={`group flex flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-green-700 md:gap-[3vw] ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}
               >
                 <div data-drive-photo className="relative h-[32svh] shrink-0 max-md:[@media(max-height:720px)]:h-[27svh] md:order-2 md:h-[45svh] md:w-[48%]">
-                  <div className="absolute inset-0 overflow-hidden">
+                  <div className="absolute inset-0 overflow-hidden rounded-card">
                     <Image src={s.image} alt="" fill loading="eager" fetchPriority="low" sizes="(max-width:768px) 84vw, 40vw" className="object-cover object-[50%_38%] transition-transform duration-700 group-hover:scale-[1.04]" />
                   </div>
-                  <span className="absolute start-0 top-0 grid size-9 place-items-center bg-green-700 text-[17px] font-medium text-sand-50 tabular-nums md:size-11 md:text-[20px]">{i + 1}</span>
+                  <span className="absolute start-0 top-0 grid size-9 place-items-center rounded-ss-card rounded-ee-control bg-green-700 text-[17px] font-medium text-sand-50 tabular-nums md:size-11 md:text-[20px]">{i + 1}</span>
                 </div>
                 <div className="min-w-0 flex-1 md:order-1">
                   <p className="text-[40px] leading-none font-normal tracking-tight text-balance text-ink-900 transition-colors duration-300 group-hover:text-green-700 md:text-[min(6.2vw,11svh)] md:leading-[0.98]">

@@ -201,7 +201,7 @@ export function Quiz() {
                       className={opt(on)}
                     >
                       {o[lang as Lang]}
-                      <span className={`grid size-6 place-items-center border text-sm ${on ? "border-ink-900" : "border-white/40"}`}>{on ? "✓" : ""}</span>
+                      <span className={`grid size-6 place-items-center rounded-md border text-sm ${on ? "border-ink-900" : "border-white/40"}`}>{on ? "✓" : ""}</span>
                     </button>
                   );
                 })}
@@ -336,8 +336,8 @@ export function Quiz() {
               {plan.map((l) => {
                 const p = findProduct(l.slug)!;
                 return (
-                  <li key={l.slug} className="flex items-center gap-3 border border-white/15 p-1.5 sm:p-2.5">
-                    <Link href={href(productHref(p), lang)} className="relative size-14 shrink-0 overflow-hidden bg-white/5">
+                  <li key={l.slug} className="flex items-center gap-3 rounded-card border border-white/15 p-1.5 sm:p-2.5">
+                    <Link href={href(productHref(p), lang)} className="relative size-14 shrink-0 overflow-hidden rounded-control bg-white/5">
                       <Image src={p.card ?? p.image} alt="" fill sizes="56px" className="object-cover" />
                     </Link>
                     <div className="min-w-0 flex-1">

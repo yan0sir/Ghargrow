@@ -147,8 +147,8 @@ export function CategoryAccordion() {
               <h2 className="h2">{d.products.title}</h2>
               {allProducts}
             </div>
-            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] border border-ink-900/15 bg-[#56743a] md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
-              <div className="absolute inset-0 overflow-hidden">
+            <div className="relative mx-auto aspect-square w-[min(100%,38svh)] rounded-card border border-ink-900/15 bg-[#56743a] md:mx-0 md:w-[min(52vw,calc(100svh-88px-4svh-24px))]">
+              <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
                 {categories.map((c, i) => {
                   const slug = LEAD[c.slug];
                   return (
@@ -170,11 +170,11 @@ export function CategoryAccordion() {
                   );
                 })}
               </div>
-              {/* green corner squares */}
-              {["-start-[6px] -top-[6px]", "-end-[6px] -top-[6px]", "-start-[6px] -bottom-[6px]", "-end-[6px] -bottom-[6px]"].map((p) => (
-                <span key={p} aria-hidden className={`absolute z-20 size-3 bg-green-700 ${p}`} />
+              {/* green dots on the rounded corners */}
+              {["start-0 top-0", "end-0 top-0", "start-0 bottom-0", "end-0 bottom-0"].map((p) => (
+                <span key={p} aria-hidden className={`absolute z-20 size-3 rounded-full bg-green-700 ${p}`} />
               ))}
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-2/5 bg-linear-to-t from-ink-900/80 to-transparent" />
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-2/5 rounded-b-[inherit] bg-linear-to-t from-ink-900/80 to-transparent" />
               {/* what's in it */}
               <ul key={on} className="absolute inset-x-4 bottom-3 z-20 flex animate-[fade_.45s_ease] flex-wrap justify-center gap-x-4 gap-y-0.5 font-mono text-[11px] text-sand-50 md:inset-x-8 md:bottom-6 md:text-[13px]">
                 {products

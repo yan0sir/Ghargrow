@@ -75,7 +75,7 @@ export function PivotSimulator({ dark = false }: { dark?: boolean }) {
   return (
     <div ref={root} className={`grid gap-10 md:grid-cols-12 ${fg}`}>
       <div className="md:col-span-7">
-        <div className={`relative aspect-square w-full max-w-[640px] ${dark ? "bg-[#c8b48a]/20" : "bg-[#e8dcc4]"}`}>
+        <div className={`relative aspect-square w-full max-w-[640px] overflow-hidden rounded-card ${dark ? "bg-[#c8b48a]/20" : "bg-[#e8dcc4]"}`}>
           <svg viewBox="0 0 400 400" className="absolute inset-0 size-full" role="img" aria-label={detail}>
             <defs>
               <pattern id="rows" width="8" height="8" patternUnits="userSpaceOnUse">

@@ -38,7 +38,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
         </div>
       </header>
       <div className="wrap max-w-5xl!">
-        <div className="relative aspect-[16/9] overflow-hidden bg-sand-200">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-sand-200">
           <Image src={p.cover} alt="" fill priority sizes="100vw" className="object-cover" />
         </div>
         <div className="mx-auto max-w-2xl space-y-6 py-16 text-lg">
@@ -49,7 +49,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
         {p.gallery && (
           <div className="grid gap-4 pb-28 md:grid-cols-2">
             {p.gallery.map((g) => (
-              <div key={g} className="relative aspect-[4/3] overflow-hidden bg-sand-200">
+              <div key={g} className="relative aspect-[4/3] overflow-hidden rounded-card bg-sand-200">
                 <Image src={g} alt="" fill sizes="50vw" className="object-cover" />
               </div>
             ))}

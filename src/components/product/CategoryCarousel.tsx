@@ -110,8 +110,8 @@ export function CategoryCarousel({ items, view, rtl }: { items: CarouselItem[]; 
     <section ref={root} className="relative bg-sand-50" style={{ height: `calc(100svh + ${(n - 1) * 80}svh)` }}>
       <div className="sticky top-0 flex h-svh items-center overflow-hidden bg-sand-50">
         <div className="wrap">
-          <div className="relative grid grid-cols-1 items-end overflow-hidden border border-ink-900/10 md:grid-cols-[1fr_calc(var(--cu)*12)_1fr] [--cu:min(7vw,3.9svh)] md:[--cu:min(4.1667vw,6.4svh)]">
-            {(["start-0 top-0 border-s border-t", "end-0 top-0 border-e border-t", "start-0 bottom-0 border-s border-b", "end-0 bottom-0 border-e border-b"] as const).map((c) => (
+          <div className="relative grid grid-cols-1 items-end overflow-hidden rounded-card border border-ink-900/10 md:grid-cols-[1fr_calc(var(--cu)*12)_1fr] [--cu:min(7vw,3.9svh)] md:[--cu:min(4.1667vw,6.4svh)]">
+            {(["start-0 top-0 rounded-ss-card border-s border-t", "end-0 top-0 rounded-se-card border-e border-t", "start-0 bottom-0 rounded-es-card border-s border-b", "end-0 bottom-0 rounded-ee-card border-e border-b"] as const).map((c) => (
               <span key={c} aria-hidden className={`pointer-events-none absolute size-[calc(var(--cu)*0.6)] border-ink-900 ${c}`} />
             ))}
 
@@ -173,7 +173,7 @@ export function CategoryCarousel({ items, view, rtl }: { items: CarouselItem[]; 
             <div className="relative z-10 order-3 flex flex-col items-start gap-5 px-5 pt-4 pb-5 md:order-none md:self-start md:px-[calc(var(--cu)*0.5)] md:pt-[calc(var(--cu)*0.5)]">
               <ul key={active} className="flex animate-[fade_.45s_ease] flex-wrap gap-[11px]">
                 {it.chips.map((c) => (
-                  <li key={c} dir="auto" className="border border-ink-900/70 px-[11px] py-[3px] font-mono text-[13px] leading-normal text-ink-900 md:text-[15px]">
+                  <li key={c} dir="auto" className="rounded-md border border-ink-900/70 px-[11px] py-[3px] font-mono text-[13px] leading-normal text-ink-900 md:text-[15px]">
                     {c}
                   </li>
                 ))}

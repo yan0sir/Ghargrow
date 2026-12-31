@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
               <Image src={p.cutout} alt={p.name} fill priority sizes="(max-width:768px) 90vw, 64vw" className="object-contain object-right drop-shadow-[0_40px_40px_rgba(20,20,15,0.25)] rtl:object-left" />
             </div>
           ) : (
-            <div className="relative z-10 mt-6 min-h-0 flex-1 overflow-hidden bg-sand-200">
+            <div className="relative z-10 mt-6 min-h-0 flex-1 overflow-hidden rounded-card bg-sand-200">
               <Image src={p.image} alt={p.name} fill priority sizes="100vw" className="object-cover" />
             </div>
           )}
@@ -151,7 +151,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
               {p.gallery.slice(0, 4).map((g, i) => (
                 <div
                   key={g}
-                  className={`relative overflow-hidden bg-sand-200 ${
+                  className={`relative overflow-hidden rounded-card bg-sand-200 ${
                     i === 0 ? "col-span-2 aspect-[16/10] md:col-span-8" : i === 1 ? "aspect-[4/5] md:col-span-4" : "aspect-[4/3] md:col-span-6"
                   }`}
                 >
@@ -181,9 +181,9 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
           {fits.length > 0 && (
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:col-span-7">
               {fits.map((x) => (
-                <li key={x.id} className="bg-white/5 p-3">
+                <li key={x.id} className="rounded-card bg-white/5 p-3">
                   {x.image && (
-                    <div className="relative aspect-square overflow-hidden">
+                    <div className="relative aspect-square overflow-hidden rounded-control">
                       <Image src={x.image} alt="" fill sizes="20vw" className="object-cover" />
                     </div>
                   )}

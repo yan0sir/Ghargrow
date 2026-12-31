@@ -49,7 +49,7 @@ export function PageHero({
       </div>
       {image && (
         <div className="wrap relative min-h-0 w-full flex-1 pb-0">
-          <div className="relative h-full overflow-hidden bg-sand-200">
+          <div className="relative h-full overflow-hidden rounded-card bg-sand-200">
             <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
           </div>
         </div>

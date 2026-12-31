@@ -150,7 +150,7 @@ export function RemoteApp({ lang, color }: { lang: Locale; color: string }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => show(c.id)}
-                  className={`h-full min-h-14 w-full border px-3 py-2 text-start transition-colors lg:border-0 lg:border-s-4 lg:px-5 lg:[@media(max-height:760px)]:py-2 lg:py-3 ${on ? "border-green-700 bg-green-700 text-sand-50 lg:bg-transparent lg:text-ink-900" : "border-ink-900/20 text-ink-900 hover:bg-sand-100 lg:border-transparent"}`}
+                  className={`h-full min-h-14 w-full border px-3 py-2 text-start transition-colors lg:rounded-none lg:border-0 lg:border-s-4 lg:px-5 lg:[@media(max-height:760px)]:py-2 lg:py-3 ${on ? "border-green-700 bg-green-700 text-sand-50 lg:bg-transparent lg:text-ink-900" : "border-ink-900/20 text-ink-900 hover:bg-sand-100 lg:border-transparent"}`}
                 >
                   <span className="block text-[16px] leading-tight font-medium lg:text-[20px]">{c[lang][0]}</span>
                   {on && <span className="mt-1.5 hidden max-w-[440px] text-[16px] leading-[1.5] text-ink-900/80 lg:block">{c[lang][1]}</span>}

@@ -155,7 +155,7 @@ export function LibyaMap({ title }: { title?: React.ReactNode }) {
               key={b.id}
               onMouseEnter={() => setActive(b)}
               onFocus={() => setActive(b)}
-              className={`flex min-h-[130px] min-w-0 flex-col justify-between p-5 transition-colors duration-300 sm:min-h-[170px] sm:p-4 xl:p-5 ${
+              className={`flex min-h-[130px] min-w-0 rounded-card flex-col justify-between p-5 transition-colors duration-300 sm:min-h-[170px] sm:p-4 xl:p-5 ${
                 on ? "bg-green-700 text-sand-50" : "bg-sand-50 text-ink-900"
               }`}
             >

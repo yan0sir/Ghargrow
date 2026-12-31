@@ -93,7 +93,8 @@ export function MiniPlanner() {
   };
 
   const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand-50";
-  const field = "w-full min-w-0 rounded-none border-0 border-b border-sand-50/45 bg-transparent py-1.5 text-[16px] text-sand-50 outline-none transition-colors hover:border-sand-50/80 focus:border-sand-50 focus:shadow-[0_1px_0_0_var(--sand-50)]";
+  const field =
+    "mt-1.5 h-12 w-full min-w-0 border-2 border-green-700/55 bg-white px-4 text-[17px] text-ink-900 outline-none transition-[border-color,box-shadow] hover:border-green-700 focus:border-green-700 focus:shadow-[0_0_0_4px_var(--green-300)]";
   const choice = (on: boolean) =>
     `border transition-colors duration-200 ${ring} ${on ? "border-sand-50 bg-sand-50 text-green-800" : "border-sand-50/30 text-sand-50 hover:border-sand-50 hover:bg-sand-50/10"}`;
   const main = `min-h-12 bg-sand-50 px-6 text-[16px] font-medium whitespace-nowrap text-green-800 transition-colors hover:bg-green-700 hover:text-sand-50 disabled:pointer-events-none disabled:opacity-45 ${ring}`;
@@ -101,7 +102,7 @@ export function MiniPlanner() {
   const qty = (x: { slug: string; qty: number }) => `× ${x.qty.toLocaleString("en")}${BAGS.has(x.slug) ? (ar ? " كيس" : x.qty === 1 ? " bag" : " bags") : ""}`;
 
   return (
-    <div ref={panel} data-no-reveal className="flex min-h-[480px] min-w-0 flex-col bg-green-800 text-sand-50 lg:h-[min(600px,calc(100svh-130px))] lg:min-h-[540px]">
+    <div ref={panel} data-no-reveal className="flex min-h-[480px] min-w-0 flex-col rounded-card bg-green-800 text-sand-50 lg:h-[min(600px,calc(100svh-130px))] lg:min-h-[540px]">
       {/* where you are; steps already answered can be reopened */}
       <ol className="grid grid-cols-4 gap-1.5 px-5 pt-5 sm:px-7 sm:pt-6">
         {STEPS.map((name, i) => (
@@ -111,7 +112,7 @@ export function MiniPlanner() {
               disabled={i > open}
               aria-current={i === step ? "step" : undefined}
               onClick={() => go(i)}
-              className={`w-full border-t-2 pt-2 pb-1 text-start text-[12px] leading-tight transition-colors sm:text-[14px] ${ring} ${i <= step ? "border-sand-50" : "border-sand-50/25"} ${i === step ? "text-sand-50" : "text-sand-50/70 enabled:hover:text-sand-50"}`}
+              className={`w-full rounded-none border-t-2 pt-2 pb-1 text-start text-[12px] leading-tight transition-colors sm:text-[14px] ${ring} ${i <= step ? "border-sand-50" : "border-sand-50/25"} ${i === step ? "text-sand-50" : "text-sand-50/70 enabled:hover:text-sand-50"}`}
             >
               {name}
             </button>
@@ -241,17 +242,17 @@ export function MiniPlanner() {
               })}
             </ul>
           </div>
-          <form onSubmit={send} className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-sand-50/15 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <label className="text-[14px] text-sand-50/80">
+          <form onSubmit={send} className="mt-4 grid grid-cols-2 gap-3 rounded-card bg-sand-50 p-4 text-ink-900 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <label className="text-[15px] font-medium">
               {ar ? "اسمك" : "Your name"}
               <input required value={name} onChange={(e) => setName(e.target.value)} className={field} autoComplete="name" />
             </label>
-            <label className="text-[14px] text-sand-50/80">
+            <label className="text-[15px] font-medium">
               {ar ? "الهاتف أو واتساب" : "Phone or WhatsApp"}
               <input required type="tel" value={contact} onChange={(e) => setContact(e.target.value)} className={`${field} ${ar ? "text-right" : ""}`} autoComplete="tel" />
             </label>
-            <button className={`col-span-2 sm:col-span-1 ${main}`}>{ar ? "أرسل لي السعر" : "Get my quote"}</button>
-            <p role="status" className="col-span-2 text-[14px] text-sand-50/85 empty:hidden sm:col-span-3">
+            <button className="col-span-2 h-12 bg-green-700 px-6 text-[16px] font-medium whitespace-nowrap text-sand-50 transition-colors hover:bg-green-900 sm:col-span-1">{ar ? "أرسل لي السعر" : "Get my quote"}</button>
+            <p role="status" className="col-span-2 text-[14px] text-ink-700 empty:hidden sm:col-span-3">
               {sent ? (ar ? "فتحنا واتساب وفيه خطتك. اضغط إرسال هناك لتصل إلى فريقنا." : "WhatsApp opened with your plan. Press send there and it reaches our team.") : ""}
             </p>
           </form>

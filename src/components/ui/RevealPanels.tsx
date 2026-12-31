@@ -11,7 +11,7 @@ export function RevealPanels({ items, light, numbered = true, tall = false, clas
   const cols = items.length === 4 ? "md:grid-cols-4" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
   return (
     <ul
-      className={`grid border ${cols} ${className} ${light ? "border-sand-50/20 bg-sand-50/5" : "border-ink-900/15 bg-sand-50"}`}
+      className={`grid overflow-hidden rounded-card border ${cols} ${className} ${light ? "border-sand-50/20 bg-sand-50/5" : "border-ink-900/15 bg-sand-50"}`}
     >
       {items.map((it, i) => (
         <li

@@ -56,7 +56,7 @@ export function PartsCatalog() {
         <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((p) => (
             <li key={p.id} className="group flex flex-col">
-              <div className="relative aspect-square overflow-hidden bg-sand-200">
+              <div className="relative aspect-square overflow-hidden rounded-card bg-sand-200">
                 {p.image ? (
                   <Image src={p.image} alt={p.name[lang]} fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 ) : (
@@ -65,7 +65,7 @@ export function PartsCatalog() {
                     <img src="/media/logo/mark.png" alt="" className="w-16 opacity-20" />
                   </div>
                 )}
-                <span className="eyebrow absolute start-2 top-2 bg-sand-50/90 px-2 py-1 text-[10px] text-ink-700">
+                <span className="eyebrow absolute start-2.5 top-2.5 rounded-md bg-sand-50/90 px-2 py-1 text-[10px] text-ink-700">
                   {partSystems.find((s) => s.id === p.system)!.label[lang]}
                 </span>
               </div>
@@ -86,7 +86,7 @@ export function PartsCatalog() {
         </ul>
       )}
 
-      <div className="mt-24 grid items-center gap-6 bg-green-900 p-8 text-white md:grid-cols-2 md:p-14">
+      <div className="mt-24 grid items-center gap-6 rounded-card bg-green-900 p-8 text-white md:grid-cols-2 md:p-14">
         <div>
           <p className="h2 text-white!">{d.parts.photoTitle}</p>
           <p className="lead mt-4 text-white/75">{d.parts.photoLead}</p>

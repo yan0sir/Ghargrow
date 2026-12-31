@@ -43,6 +43,19 @@
   --font-sans: var(--font-inter), var(--font-plex-arabic), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), var(--font-plex-arabic), ui-monospace, monospace;
   --radius-none: 0;
+  --radius-control: 12px; /* buttons, fields, chips you can press */
+  --radius-card: 20px; /* cards, photos, panels */
+}
+
+/* everything you can press or fill in has the same rounded corners; a rounded-* class still wins */
+@layer base {
+  button,
+  select,
+  textarea,
+  input:not([type="range"]),
+  a:is([class*="bg-"], .border) {
+    border-radius: 12px;
+  }
 }
 
 /* Arabic: Plex Arabic first everywhere */
@@ -271,56 +284,6 @@ html:not(.lite) .lite-only {
   outline-color: var(--green-300);
 }
 
-/* ── Header: each item takes the tone of what is right behind it (data-on is set by Header's probe) ── */
-[data-tone-item] {
-  color: var(--ink-900);
-  transition: color 0.35s ease;
-}
-[data-tone-item][data-on="dark"] {
-  color: #fff;
-}
-[data-tone-item][data-active],
-[data-tone-item]:hover {
-  color: var(--green-700);
-}
-[data-tone-item][data-on="dark"][data-active],
-[data-tone-item][data-on="dark"]:hover {
-  color: var(--green-300);
-}
-[data-tone-item][data-on="dark"]:focus-visible {
-  outline-color: var(--green-300);
-}
-[data-tone-item] .logo-on-dark,
-[data-tone-item][data-on="dark"] .logo-on-light {
-  display: none;
-}
-[data-tone-item][data-on="dark"] .logo-on-dark {
-  display: block;
-}
-/* over the home hero's green field, or a brand-green section, the green mark would vanish, so the logo is all white there */
-[data-tone-item][data-on-green][data-on="dark"] .logo-on-dark,
-[data-on-land] [data-tone-item][data-on="dark"] .logo-on-dark {
-  filter: brightness(0) invert(1);
-}
-
-/* phones: once scrolled, the logo gets a solid sand bar so the page never runs under it */
-@media (max-width: 1023px) {
-  header[data-solid] {
-    background: color-mix(in srgb, var(--sand-50) 94%, transparent);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 1px 0 rgb(20 20 15 / 0.08);
-  }
-  header[data-solid] [data-tone-item] {
-    color: var(--ink-900);
-  }
-  header[data-solid] [data-tone-item] .logo-on-light {
-    display: block;
-  }
-  header[data-solid] [data-tone-item] .logo-on-dark {
-    display: none;
-  }
-}
-
 /* ── Proven gallery: with reduced motion / lite mode the sideways stage becomes a normal section with a swipeable row ── */
 [data-pg][data-still] > div {
   position: relative;
@@ -397,9 +360,6 @@ html:not(.lite) .lite-only {
   background-size: 16px;
   cursor: pointer;
 }
-.select-light {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1eee9' stroke-width='2'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
-}
 [dir="rtl"] .select {
   background-position: left 18px center;
 }
@@ -422,7 +382,7 @@ html:not(.lite) .lite-only {
     margin-block: 6px;
     padding: 6px;
     border: 1px solid rgb(20 20 15 / 0.15);
-    border-radius: 0;
+    border-radius: 12px;
     background: var(--sand-50);
     box-shadow: 0 16px 40px rgb(20 34 10 / 0.28);
   }
@@ -432,6 +392,7 @@ html:not(.lite) .lite-only {
     justify-content: space-between;
     min-height: 44px;
     padding: 0 14px;
+    border-radius: 8px;
     background: transparent;
     font-size: 16px;
     outline: none;
@@ -553,7 +514,7 @@ html:has([data-planner][data-still]) [data-turn-next] {
   height: 30px;
   appearance: none;
   border: 0;
-  border-radius: 0;
+  border-radius: 8px;
   background: var(--sand-50);
   transition: transform 0.2s;
 }
@@ -561,7 +522,7 @@ html:has([data-planner][data-still]) [data-turn-next] {
   width: 16px;
   height: 30px;
   border: 0;
-  border-radius: 0;
+  border-radius: 8px;
   background: var(--sand-50);
 }
 .land-range:active::-webkit-slider-thumb {

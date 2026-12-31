@@ -50,7 +50,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
       <section className="pb-24">
         <Reveal stagger={0.08} className="wrap grid grid-cols-2 gap-4 md:grid-cols-3">
           {p.gallery.map((g, i) => (
-            <div key={g} className={`relative overflow-hidden bg-sand-200 ${i % 4 === 0 ? "col-span-2 aspect-[16/9]" : "aspect-[4/5]"}`}>
+            <div key={g} className={`relative overflow-hidden rounded-card bg-sand-200 ${i % 4 === 0 ? "col-span-2 aspect-[16/9]" : "aspect-[4/5]"}`}>
               <Image src={g} alt="" fill sizes="(max-width:768px) 50vw, 33vw" className="object-cover" />
             </div>
           ))}

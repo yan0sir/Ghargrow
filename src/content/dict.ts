@@ -150,10 +150,6 @@ const en = {
   careers: {
     title: "Careers",
     lead: "Join the team building Libya's agricultural future.",
-    open: "Open roles",
-    general: "Don't see your role? Send us your CV.",
-    duties: "What you'll do",
-    applyHow: "Send your CV by email or WhatsApp with the role name.",
   },
   quiz: {
     title: "Find your machine",
@@ -348,10 +344,6 @@ const ar: Dict = {
   careers: {
     title: "الوظائف",
     lead: "انضم إلى الفريق الذي يبني مستقبل الزراعة في ليبيا.",
-    open: "الوظائف المتاحة",
-    general: "لا تجد وظيفتك؟ أرسل لنا سيرتك الذاتية.",
-    duties: "مهامك",
-    applyHow: "أرسل سيرتك الذاتية عبر البريد أو واتساب مع اسم الوظيفة.",
   },
   quiz: {
     title: "اعثر على معدتك",

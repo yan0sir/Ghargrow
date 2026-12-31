@@ -23,13 +23,13 @@ export function HighlightTabs({ items }: { items: Highlight[] }) {
   const h = items[i];
   return (
     <div className="grid gap-10 md:grid-cols-12 md:items-center">
-      <div className="relative aspect-[4/3] overflow-hidden bg-sand-200 md:col-span-8">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-sand-200 md:col-span-8">
         <div ref={img} className="absolute inset-0">
           <Image src={h.image} alt="" fill sizes="(max-width:768px) 100vw, 66vw" className="object-cover" />
         </div>
       </div>
       <div className="md:col-span-4">
-        <div role="tablist" className="inline-flex bg-sand-200 p-1">
+        <div role="tablist" className="inline-flex rounded-control bg-sand-200 p-1">
           {items.map((it, k) => (
             <button
               key={it.key}
@@ -68,11 +68,11 @@ export function Hotspots({ image, points }: { image: string; points: Hotspot[] }
               aria-expanded={open === k}
               aria-label={p.title[lang]}
             >
-              <span className="absolute inset-0 animate-ping bg-green-700/40" />
+              <span className="absolute inset-0 animate-ping rounded-control bg-green-700/40" />
               <IconPlus className={`relative size-4 transition ${open === k ? "rotate-45" : ""}`} />
             </button>
             {open === k && (
-              <div className="absolute start-6 top-6 z-10 w-60 bg-sand-50 p-4 shadow-xl">
+              <div className="absolute start-6 top-6 z-10 w-60 rounded-control bg-sand-50 p-4 shadow-xl">
                 <p className="h3">{p.title[lang]}</p>
                 <p className="mt-2 text-sm">{p.body[lang]}</p>
                 <button onClick={() => setOpen(null)} className="eyebrow mt-3 text-green-700">
@@ -106,7 +106,7 @@ export function StickyBuyBar({ name }: { name: string }) {
       }`}
     >
       <p className="flex flex-1 items-center truncate px-4 font-display text-lg text-ink-900">{name}</p>
-      <a href={`tel:${branches[0].phone}`} className="grid w-14 place-items-center bg-ink-900 text-white" aria-label={d.cta.call}>
+      <a href={`tel:${branches[0].phone}`} className="grid w-14 rounded-none place-items-center bg-ink-900 text-white" aria-label={d.cta.call}>
         <IconPhone />
       </a>
       <a href={waLink(site.defaultWhatsapp, msg)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-whatsapp px-4 text-sand-50">

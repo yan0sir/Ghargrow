@@ -68,7 +68,7 @@ export function ProvenGallery({
       text.style.opacity = "";
       h1.style.opacity = h1.style.transform = "";
       h2.style.opacity = h2.style.transform = h2.style.top = "";
-      last.style.width = last.style.height = last.style.transform = last.style.opacity = last.style.visibility = "";
+      last.style.width = last.style.height = last.style.transform = last.style.opacity = last.style.visibility = last.style.borderRadius = "";
       section.style.removeProperty("--pg-close");
     };
 
@@ -139,13 +139,13 @@ export function ProvenGallery({
       const handoff = "handoff" in section.dataset;
       section.style.setProperty("--pg-close", rr.toFixed(4));
       last.style.opacity = handoff && rr > 0 ? String(1 - ease(clamp(rr / 0.7))) : "";
-      // once faded out it must not count as "green under the logo" for the header
       last.style.visibility = handoff && rr >= 0.7 ? "hidden" : "";
       const r = handoff ? 0 : ease(rr);
       const H = r > 0 ? box.h1 * (1 - r) : lerp(box.h0, box.h1, q);
       // always set, so a quick scroll back up never leaves the photo at its smaller size
       last.style.width = `${lerp(box.w0, box.w1, q)}px`;
       last.style.height = `${H}px`;
+      last.style.borderRadius = `${20 * (mq.matches ? q : 1)}px`; // square while it touches the screen's edges
       last.style.transform = `translate3d(${(rtl ? -1 : 1) * box.inset * q}px, ${r > 0 ? box.dy - (box.h1 - H) / 2 : box.dy * q}px, 0)`;
       h1.style.opacity = String(1 - clamp(q * 2.2));
       h1.style.transform = `translate3d(0, ${-30 * q}px, 0)`;

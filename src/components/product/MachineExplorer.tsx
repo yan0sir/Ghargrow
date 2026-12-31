@@ -446,7 +446,7 @@ export function MachineExplorer({ lang, kind, name }: { lang: Locale; kind: RigK
             <svg width="1" height="1" className="absolute top-0 left-0 overflow-visible group-data-[flip]:-scale-x-100 max-md:hidden" aria-hidden>
               <path d="M5.7 -5.7 L46 -46 H64" fill="none" stroke="#c6f35c" strokeWidth="1.25" />
             </svg>
-            <span className="absolute top-[-46px] left-16 -translate-y-1/2 rounded-none border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur group-data-[flip]:right-16 group-data-[flip]:left-auto max-md:hidden">
+            <span className="absolute top-[-46px] left-16 -translate-y-1/2 rounded-md border border-[#c6f35c]/60 bg-black/35 px-3 py-1 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap uppercase backdrop-blur group-data-[flip]:right-16 group-data-[flip]:left-auto max-md:hidden">
               {ch.title[lang]}
             </span>
           </div>

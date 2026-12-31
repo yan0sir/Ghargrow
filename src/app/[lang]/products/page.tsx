@@ -55,7 +55,7 @@ export default async function ProductsPage({ params }: PageProps<"/[lang]/produc
           <p className="display text-white!">{d.home.quizTitle}</p>
           <div className="flex items-center justify-between gap-6 md:justify-end">
             <span className="lead">{d.cta.takeQuiz}</span>
-            <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden bg-white text-ink-900 transition group-hover:bg-green-500">
+            <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-card bg-white text-ink-900 transition group-hover:bg-green-500">
               <Image src="/media/logo/mark.png" alt="" width={40} height={37} className="opacity-0" />
               <IconArrow className="absolute size-6" />
             </span>

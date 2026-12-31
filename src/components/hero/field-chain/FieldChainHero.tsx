@@ -191,7 +191,6 @@ export function FieldChainHero() {
             pin: q("[data-stage]")[0],
             scrub: true,
             onUpdate: (st) => {
-              document.documentElement.toggleAttribute("data-on-land", st.progress < 0.985);
               // reaches the last machine a little before the next section starts to cover it
               pos.current = Math.min(N, (st.progress * LEN) / ((LEN - 1.35) / N));
             },
@@ -204,11 +203,9 @@ export function FieldChainHero() {
           if (lenis.current) lenis.current.scrollTo(top, { duration: 1.8, force: true });
           else window.scrollTo({ top, behavior: "smooth" });
         };
-        document.documentElement.toggleAttribute("data-on-land", window.scrollY < tl.scrollTrigger!.end); // the logo goes all white
         const next = root.current!.nextElementSibling as HTMLElement | null;
         if (next) Object.assign(next.style, { marginTop: "-100svh", position: "relative", zIndex: "30" });
         return () => {
-          document.documentElement.removeAttribute("data-on-land");
           if (next) Object.assign(next.style, { marginTop: "", position: "", zIndex: "" });
         };
       });
@@ -290,7 +287,7 @@ export function FieldChainHero() {
                         data-label
                         type="button"
                         onClick={() => jump.current(i + 1)}
-                        className="pointer-events-auto absolute bottom-0 left-0 -translate-x-1/2 bg-ink-900 px-2.5 py-1 text-[13px] leading-snug font-medium whitespace-nowrap text-sand-50 transition-colors hover:bg-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                        className="pointer-events-auto absolute bottom-0 left-0 -translate-x-1/2 rounded-md bg-ink-900 px-2.5 py-1 text-[13px] leading-snug font-medium whitespace-nowrap text-sand-50 transition-colors hover:bg-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                       >
                         {s.verb[lang]}
                         <span className="ms-2 hidden font-normal text-sand-50/70 md:inline">{p.name}</span>
@@ -301,7 +298,7 @@ export function FieldChainHero() {
                         {/* a thin leader down from the spot, clear of the machine behind it */}
                         <span className="absolute top-0 left-0 h-7 w-px bg-sand-50 shadow-[0_0_4px_rgb(20_34_10/.7)] md:h-12" />
                         <span className="absolute -top-[3px] -left-[3px] size-[7px] bg-sand-50 shadow-[0_0_4px_rgb(20_34_10/.7)]" />
-                        <span data-label className={`absolute top-7 left-0 -translate-x-1/2 px-2.5 py-1 text-[13px] leading-snug font-medium whitespace-nowrap md:top-12 md:text-[14px] ${k === "in" ? "border border-sand-50 bg-sand-50 text-ink-900" : "border border-sand-50 bg-green-700 text-sand-50"}`}>
+                        <span data-label className={`absolute top-7 left-0 -translate-x-1/2 rounded-md px-2.5 py-1 text-[13px] leading-snug font-medium whitespace-nowrap md:top-12 md:text-[14px] ${k === "in" ? "border border-sand-50 bg-sand-50 text-ink-900" : "border border-sand-50 bg-green-700 text-sand-50"}`}>
                           {(k === "in" ? s.before : s.after)[lang]}
                         </span>
                       </div>
@@ -321,7 +318,7 @@ export function FieldChainHero() {
                 return (
                   <div key={s.product} data-pin={`id${i + 1}`} className="invisible absolute top-0 left-0 opacity-0">
                     <span className="absolute bottom-0 left-0 h-7 w-px bg-sand-50 shadow-[0_0_4px_rgb(20_34_10/.7)] md:h-10" />
-                    <div data-label dir="ltr" className="absolute bottom-7 left-0 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 bg-sand-50 px-3 whitespace-nowrap text-ink-900 md:bottom-10 md:h-12">
+                    <div data-label dir="ltr" className="absolute bottom-7 left-0 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 rounded-control bg-sand-50 px-3 whitespace-nowrap text-ink-900 md:bottom-10 md:h-12">
                       <Image src={brand.logo!} alt={brand.name} width={600} height={120} className={`w-auto max-w-none shrink-0 ${logo}`} />
                       <span className="border-s border-ink-900/20 ps-2.5 text-[13px] font-medium md:text-[14px]">{p.name.replace(`${brand.name.split(" ")[0]} `, "")}</span>
                     </div>

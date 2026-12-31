@@ -29,17 +29,17 @@ export default async function ProjectsPage({ params }: PageProps<"/[lang]/projec
           <div className="md:col-span-4 md:col-start-9">
             <p className="text-[clamp(18px,1.5vw,22px)] leading-[1.45] text-ink-900/70">{d.projects.lead}</p>
             <Link href={href("/news", lang)} className="group mt-8 inline-flex h-14 items-stretch">
-              <span aria-hidden className="grid w-14 place-items-center bg-green-300 text-ink-900 transition group-hover:bg-green-700 group-hover:text-sand-50">
+              <span aria-hidden className="grid w-14 place-items-center rounded-s-control bg-green-300 text-ink-900 transition group-hover:bg-green-700 group-hover:text-sand-50">
                 <span className="rtl:-scale-x-100">↳</span>
               </span>
-              <span className="flex items-center border border-ink-900/15 px-6 text-[16px] text-ink-900 transition group-hover:border-ink-900">{d.news.title}</span>
+              <span className="flex items-center rounded-e-control border border-ink-900/15 px-6 text-[16px] text-ink-900 transition group-hover:border-ink-900">{d.news.title}</span>
             </Link>
           </div>
         </div>
         <Reveal stagger={0.1} className="mt-20 grid gap-x-6 gap-y-16 md:mt-auto md:grid-cols-3 md:pt-16">
           {projects.map((p) => (
             <Link key={p.slug} href={href(`/projects/${p.slug}`, lang)} className="group block">
-              <div className="relative aspect-[16/9] overflow-hidden bg-sand-200">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-sand-200">
                 <Image src={p.cover} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" />
               </div>
               <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink-900/80">

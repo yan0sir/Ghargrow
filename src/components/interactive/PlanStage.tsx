@@ -246,12 +246,12 @@ export default function PlanStage({ kind, name, hint, loading }: { kind: RigKind
       tabIndex={0}
       role="img"
       aria-label={`${name}. ${hint}`}
-      className="relative size-full cursor-grab touch-pan-y border border-ink-900/15 bg-[#56743a] select-none focus-visible:-outline-offset-4! focus-visible:outline-2 focus-visible:outline-sand-50 active:cursor-grabbing"
+      className="relative size-full cursor-grab rounded-card [&_canvas]:rounded-[inherit] touch-pan-y border border-ink-900/15 bg-[#56743a] select-none focus-visible:-outline-offset-4! focus-visible:outline-2 focus-visible:outline-sand-50 active:cursor-grabbing"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-ink-900/80 to-transparent" />
-      {/* green corner squares, as on the category stage */}
-      {["-start-[6px] -top-[6px]", "-end-[6px] -top-[6px]", "-start-[6px] -bottom-[6px]", "-end-[6px] -bottom-[6px]"].map((p) => (
-        <span key={p} aria-hidden className={`absolute size-3 bg-green-700 ${p}`} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 rounded-b-[inherit] bg-linear-to-t from-ink-900/80 to-transparent" />
+      {/* green dots on the rounded corners, as on the category stage */}
+      {["start-0 top-0", "end-0 top-0", "start-0 bottom-0", "end-0 bottom-0"].map((p) => (
+        <span key={p} aria-hidden className={`absolute size-3 rounded-full bg-green-700 ${p}`} />
       ))}
       <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-mono text-[13px] text-sand-50">
         {ready ? hint : loading}

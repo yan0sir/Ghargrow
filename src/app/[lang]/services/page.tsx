@@ -66,7 +66,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           <HeroIntro label={d.nav.services} text={d.services.lead} />
         </div>
         <div className="mt-16 md:ms-[calc(var(--gutter)+16.66%)] md:mt-24">
-          <div className="relative aspect-[16/9] overflow-hidden">
+          <div className="relative aspect-[16/9] overflow-hidden md:rounded-s-card">
             <Image src="/media/img/team-line.webp" alt="Ghargrow engineers in the field" fill priority sizes="(max-width:768px) 100vw, 85vw" className="object-cover" />
           </div>
         </div>
@@ -100,7 +100,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
                 {d.cta.inquire}
               </ContactButton>
             </div>
-            <div className={`relative aspect-[4/5] overflow-hidden md:col-span-5 ${i % 2 ? "md:order-1 md:col-start-1" : "md:col-start-8"}`}>
+            <div className={`relative aspect-[4/5] overflow-hidden rounded-card md:col-span-5 ${i % 2 ? "md:order-1 md:col-start-1" : "md:col-start-8"}`}>
               <Image src={s.image} alt="" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
             </div>
           </div>
@@ -111,7 +111,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
       <section data-tone="dark" className="bg-green-900 text-sand-50">
         <div className="wrap section-y">
           <p className="h2 max-w-[24ch] text-balance text-sand-50!">{t.coversLead}</p>
-          <ol className="mt-16 grid gap-px bg-sand-50/15 md:mt-24 md:grid-cols-3">
+          <ol className="mt-16 grid gap-px overflow-hidden rounded-card border border-sand-50/15 bg-sand-50/15 md:mt-24 md:grid-cols-3">
             {covers.map((v, i) => (
               <li key={v.t} className="flex min-h-[280px] flex-col justify-between gap-10 bg-green-900 p-6 md:min-h-[340px] md:p-10">
                 <span className="font-display text-[clamp(40px,4vw,56px)] leading-none font-medium text-green-300">{i + 1}</span>
@@ -131,7 +131,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         <div className="wrap section-y">
           <h2 className="h2 md:ms-[25%]">{t.branchesT}</h2>
           <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12">
-            <div className="relative aspect-[3/4] overflow-hidden md:col-span-3">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-card md:col-span-3">
               <Image src="/media/img/team-duo.webp" alt="" fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
             </div>
             <ul className="divide-y divide-ink-900/15 self-start border-y border-ink-900/15 md:col-span-9">

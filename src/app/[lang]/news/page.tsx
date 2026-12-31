@@ -31,7 +31,7 @@ export default async function NewsPage({ params }: PageProps<"/[lang]/news">) {
         <Reveal stagger={0.1} className="mt-16 grid gap-x-6 gap-y-16 md:mt-auto md:grid-cols-3 md:pt-16">
           {posts.map((p) => (
             <Link key={p.slug} href={href(`/news/${p.slug}`, lang)} className="group block">
-              <div className="relative aspect-[19/10] overflow-hidden bg-sand-200">
+              <div className="relative aspect-[19/10] overflow-hidden rounded-card bg-sand-200">
                 <Image src={p.cover} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" />
               </div>
               <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] text-ink-900">
