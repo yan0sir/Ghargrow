@@ -13,6 +13,7 @@ import { href } from "@/lib/i18n";
  * The page scrolls down, the stage is sticky. The services stand on the inside of a large drum, so each one comes
  * in at an angle, faces the reader square on, and turns away as it leaves. The wheels turn with the distance covered.
  * Arabic runs the other way, with a render of the tractor's other side so its lettering still reads.
+ * After the last service the tractor drives on into the planner (TractorTurn.tsx).
  * Lite mode and reduced motion get the three services as plain cards (see [data-drive][data-still] in globals.css).
  * The tractor's layers come from scripts/claas/side_view.py, which also prints the wheel positions used here.
  */
@@ -64,9 +65,10 @@ export function FieldDrive() {
         card.style.opacity = String(1 - 0.5 * Math.min(1, Math.abs(p)));
         card.style.transform = `translateZ(${r}px) rotateY(${-dir * p * STEP}deg) translateZ(${-r}px)`;
       });
-      const road = ((at * STEP * Math.PI) / 180) * r;
       wheels.forEach((w) => {
-        w.style.transform = `rotate(${(dir * road * 360) / (Math.PI * w.offsetWidth)}deg)`;
+        // whole turns by the last service, so the next scene's tractor (TractorTurn) takes over without a jump
+        const turns = Math.max(1, Math.round((((N - 1) * STEP * Math.PI) / 180) * r / (Math.PI * w.offsetWidth)));
+        w.style.transform = `rotate(${(dir * at * turns * 360) / (N - 1)}deg)`;
       });
     };
 

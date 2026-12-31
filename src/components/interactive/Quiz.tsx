@@ -18,7 +18,8 @@ import { IconArrow, IconPhone } from "@/components/ui/Icons";
  * The sizing rules below are rough planning figures, not quotes; the result says so.
  */
 type Lang = "en" | "ar";
-type Answers = { goals: string[]; crop?: string; ha: number; water?: string; region?: string };
+/** share: how much of the land is alfalfa when several crops are grown */
+type Answers = { goals: string[]; crop?: string; share?: number; ha: number; water?: string; region?: string };
 type Line = { slug: string; qty: number; why: { en: string; ar: string } };
 
 const GOALS = [
@@ -127,7 +128,7 @@ export function planFarm(a: Answers): Line[] {
 
   // inputs: 25 kg bags
   if (g.has("inputs") || (g.has("forage") && a.crop === "alfalfa")) {
-    if (a.crop === "alfalfa" || a.crop === "mixed") push("alfalfa-seeds", (ha * 25) / 25, "Sown at ~25 kg/ha, in 25 kg bags", "يُزرع بمعدل ~25 كغ/هكتار، أكياس 25 كغ");
+    if (a.crop === "alfalfa" || a.crop === "mixed") push("alfalfa-seeds", (ha * (a.share ?? 1) * 25) / 25, "Sown at ~25 kg/ha, in 25 kg bags", "يُزرع بمعدل ~25 كغ/هكتار، أكياس 25 كغ");
     push("sulphur-bentonite-90", (ha * 150) / 25, "~150 kg/ha to lower soil pH, in 25 kg bags", "~150 كغ/هكتار لخفض حموضة التربة، أكياس 25 كغ");
   }
   return out.filter((l) => findProduct(l.slug));

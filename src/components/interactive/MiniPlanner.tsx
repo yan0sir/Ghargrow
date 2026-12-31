@@ -36,13 +36,20 @@ const BAGS = new Set(["alfalfa-seeds", "sulphur-bentonite-90"]);
 const MIN = 5;
 const MAX = 1500;
 
+/** a plus turns into a tick, so a choice doesn't rest on colour alone */
+const Mark = ({ on }: { on: boolean }) => (
+  <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden>
+    <path d={on ? "M4 12.5l5.5 5.5L20 6.5" : "M12 4v16M4 12h16"} />
+  </svg>
+);
+
 export function MiniPlanner() {
   const { lang } = useSite();
   const l = lang as "en" | "ar";
   const ar = l === "ar";
   const { add } = useCart();
   const [goals, setGoals] = useState<string[]>([]);
-  const [crop, setCrop] = useState("");
+  const [crops, setCrops] = useState<string[]>([]);
   const [ha, setHa] = useState(100);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
@@ -52,13 +59,13 @@ export function MiniPlanner() {
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
-  const plan = useMemo(() => planFarm({ goals, crop, ha, water: "none" }), [goals, crop, ha]);
+  const plan = useMemo(() => planFarm({ goals, crop: crops.includes("alfalfa") ? "alfalfa" : crops[0], share: 1 / Math.max(1, crops.length), ha, water: "none" }), [goals, crops, ha]);
 
-  const cropName = CROPS.find((c) => c.id === crop)?.[l] ?? "";
+  const cropName = new Intl.ListFormat(l).format(CROPS.filter((c) => crops.includes(c.id)).map((c) => c[l]));
   const shown = plan.find((x) => x.slug === picked) ?? plan[0];
   const STEPS = ar ? ["المساحة", "المحصول", "الاحتياجات", "معداتك"] : ["Land size", "Crop", "Needs", "Your equipment"];
   /** the furthest step the answers so far allow */
-  const open = !crop ? 1 : !goals.length ? 2 : 3;
+  const open = !crops.length ? 1 : !goals.length ? 2 : 3;
 
   const go = (n: number) => {
     moved.current = true;
@@ -141,21 +148,23 @@ export function MiniPlanner() {
           {step === 1 && (
             <>
               <h3 ref={heading} tabIndex={-1} className={question}>{ar ? "ماذا تزرع؟" : "What are you growing?"}</h3>
-              <div className="my-auto grid gap-2 py-8 sm:grid-cols-3 sm:gap-3">
-                {CROPS.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={crop === c.id}
-                    onClick={() => {
-                      setCrop(c.id);
-                      go(2);
-                    }}
-                    className={`min-h-16 px-5 py-4 text-start text-[22px] sm:min-h-40 sm:self-stretch md:text-[26px] ${choice(crop === c.id)}`}
-                  >
-                    {c[l]}
-                  </button>
-                ))}
+              <p className="mt-2 text-[16px] text-sand-50/80">{ar ? "اختر واحداً أو أكثر." : "Pick one or more."}</p>
+              <div className="my-auto grid gap-2 py-6 sm:grid-cols-3 sm:gap-3">
+                {CROPS.map((c) => {
+                  const on = crops.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setCrops((x) => (on ? x.filter((y) => y !== c.id) : [...x, c.id]))}
+                      className={`flex min-h-16 items-center justify-between gap-3 px-5 py-4 text-start text-[22px] sm:min-h-40 md:text-[26px] ${choice(on)}`}
+                    >
+                      {c[l]}
+                      <Mark on={on} />
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
@@ -176,10 +185,7 @@ export function MiniPlanner() {
                       className={`flex min-h-14 items-center justify-between gap-3 px-5 text-start text-[18px] md:text-[20px] ${choice(on)}`}
                     >
                       {g[l]}
-                      {/* a plus turns into a tick, so the choice doesn't rest on colour alone */}
-                      <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden>
-                        <path d={on ? "M4 12.5l5.5 5.5L20 6.5" : "M12 4v16M4 12h16"} />
-                      </svg>
+                      <Mark on={on} />
                     </button>
                   );
                 })}

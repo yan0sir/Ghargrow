@@ -518,6 +518,20 @@ html:not(.lite) .lite-only {
   bottom: auto;
 }
 
+/* ── The planner holds still while the tractor drives in (TractorTurn.tsx) ── */
+[data-planner] {
+  overflow-x: clip;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  [data-planner]:not([data-still]) [data-planner-stage] {
+    position: sticky;
+    top: min(0px, calc(100svh - 640px));
+  }
+  [data-planner]:not([data-still]) [data-planner-hold] {
+    height: 70svh;
+  }
+}
+
 /* ── Land size slider on the dark planner panel (MiniPlanner.tsx) ── */
 .land-range {
   --track: linear-gradient(to right, var(--sand-50) var(--fill), rgb(241 238 233 / 0.28) var(--fill));
